@@ -59,6 +59,7 @@ async function predictGeographicRisk(gridLat, gridLon, category) {
     const factors = generateExplanation(vector, riskLevel);
 
     return {
+        id: `pred-${Math.round(gridLat * 1000)}_${Math.round(gridLon * 1000)}-${category.replace(/\s+/g, '_')}`,
         location: [gridLat, gridLon],
         category,
         riskScore,

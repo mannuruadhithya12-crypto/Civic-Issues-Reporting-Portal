@@ -8,6 +8,7 @@ const workloadService = require('../services/workloadService');
 const recommendationService = require('../services/recommendationService');
 const { calculateSLARisk } = require('../services/slaRiskService');
 const { explainHotspotIntelligence } = require('../services/gemini/hotspotIntelligence');
+const { explainPredictionIntelligence } = require('../services/gemini/predictionIntelligence');
 const { logAudit } = require('../services/auditService');
 
 /**
@@ -651,4 +652,116 @@ exports.explainHotspot = async (req, res) => {
     });
   }
 };
+
+/**
+ * Explain Prediction Endpoint (Admin Only)
+ * POST /api/admin/intelligence/predictions/:predictionId/explain
+ */
+exports.explainPrediction = async (req, res) => {
+  const { predictionId } = req.params;
+  const {
+    gridLat: bodyLat,
+    gridLon: bodyLon,
+    category: bodyCategory,
+    forceRefresh = false,
+    filters = {}
+  } = req.body || {};
+
+  if (!predictionId || typeof predictionId !== 'string' || predictionId.trim().length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: 'Valid prediction identifier is required.'
+    });
+  }
+
+  // Parse location and category from predictionId or request body
+  // Format: pred-12972_77595-Potholes or pred-12.972_77.595-Potholes
+  let lat = Number(bodyLat);
+  let lon = Number(bodyLon);
+  let category = bodyCategory;
+
+  if (isNaN(lat) || isNaN(lon) || !category) {
+    const match = predictionId.match(/^pred-?(-?\d+(?:\.\d+)?)[_,-](-?\d+(?:\.\d+)?)-(.+)$/i);
+    if (match) {
+      let rawLat = Number(match[1]);
+      let rawLon = Number(match[2]);
+      if (Math.abs(rawLat) > 90) rawLat = rawLat / 1000;
+      if (Math.abs(rawLon) > 180) rawLon = rawLon / 1000;
+      lat = rawLat;
+      lon = rawLon;
+      category = decodeURIComponent(match[3]).replace(/_/g, ' ');
+    }
+  }
+
+  if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    return res.status(400).json({
+      success: false,
+      message: `Invalid geographic coordinates for prediction '${predictionId}'. Latitude [-90, 90] and Longitude [-180, 180] required.`
+    });
+  }
+
+  if (!category || typeof category !== 'string' || category.trim().length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: `Invalid or missing category for prediction '${predictionId}'.`
+    });
+  }
+
+  try {
+    const status = getModelStatus();
+    if (status.status === 'NOT_TRAINED' || status.status === 'INSUFFICIENT_DATA') {
+      return res.status(400).json({
+        success: false,
+        message: 'Predictive model is unavailable or has insufficient training data. Please train the model.'
+      });
+    }
+
+    // Retrieve verified ML prediction from authoritative backend service
+    const prediction = await predictGeographicRisk(lat, lon, category);
+    if (!prediction || prediction.status === 'NOT_TRAINED') {
+      return res.status(404).json({
+        success: false,
+        message: `Prediction for location [${lat}, ${lon}] and category '${category}' could not be generated.`
+      });
+    }
+
+    // Generate explainable AI interpretation
+    const result = await explainPredictionIntelligence({
+      prediction,
+      filters,
+      forceRefresh: Boolean(forceRefresh),
+      geminiClient: req.geminiClient || null
+    });
+
+    // Record audit log
+    if (req.user) {
+      await logAudit({
+        req,
+        action: 'AI_PREDICTION_EXPLANATION',
+        targetType: 'PREDICTION',
+        targetId: prediction.id || predictionId,
+        targetLabel: `${category} Risk Prediction [${lat.toFixed(3)}, ${lon.toFixed(3)}]`,
+        details: {
+          predictionId: prediction.id || predictionId,
+          category,
+          riskLevel: prediction.riskLevel,
+          riskScore: prediction.riskScore,
+          aiAvailable: result.available,
+          cached: result.metadata?.cached || false,
+          modelVersion: result.metadata?.modelVersion || prediction.modelVersion
+        }
+      }).catch(() => {});
+    }
+
+    return res.status(200).json(result);
+  } catch (err) {
+    console.error(`[PredictionController] Explain error for ${predictionId}:`, err);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error processing prediction explanation',
+      error: err.message
+    });
+  }
+};
+
 

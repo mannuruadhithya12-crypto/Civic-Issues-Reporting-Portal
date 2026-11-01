@@ -19,6 +19,7 @@ router.post('/hotspots/:hotspotId/explain', intelligenceController.explainHotspo
 router.get('/priority', intelligenceController.getPriority);
 router.get('/duplicates', intelligenceController.getDuplicates);
 router.get('/predictions', intelligenceController.getPredictions);
+router.post('/predictions/:predictionId/explain', intelligenceController.explainPrediction);
 router.get('/decision-support', intelligenceController.getDecisionSupport);
 
 module.exports = router;

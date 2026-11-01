@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "test": "node test-security-and-duplicates.js && node test-hotspot-intelligence.js && node test-phase5-audit.js && node test-gemini-foundation.js && node test-gemini-issue-intelligence.js && node test-gemini-semantic-duplicates.js && node test-gemini-hotspot-intelligence.js",
+    "test": "node test-security-and-duplicates.js && node test-hotspot-intelligence.js && node test-phase5-audit.js && node test-gemini-foundation.js && node test-gemini-issue-intelligence.js && node test-gemini-semantic-duplicates.js && node test-gemini-hotspot-intelligence.js && node test-gemini-prediction-intelligence.js",
     "test:security": "node test-security-and-duplicates.js",
     "test:hotspots": "node test-hotspot-intelligence.js",
     "test:audit": "node test-phase5-audit.js",
@@ -13,6 +13,7 @@
     "test:gemini:intelligence": "node test-gemini-issue-intelligence.js",
     "test:gemini:duplicates": "node test-gemini-semantic-duplicates.js",
     "test:gemini:hotspots": "node test-gemini-hotspot-intelligence.js",
+    "test:gemini:predictions": "node test-gemini-prediction-intelligence.js",
     "test:gemini:smoke": "node scripts/geminiSmokeTest.js"
   },
   "dependencies": {

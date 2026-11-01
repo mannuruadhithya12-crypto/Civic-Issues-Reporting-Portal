@@ -10,6 +10,7 @@ router.get('/overview', predictionController.getOverview);
 router.get('/model-status', predictionController.getModelStatus);
 router.get('/geographic', predictionController.getGeographicPredictions);
 router.get('/categories', predictionController.getCategoryPredictions);
+router.post('/:predictionId/explain', require('../controllers/intelligenceController').explainPrediction);
 
 // Retrain model
 router.post('/train', predictionController.trainModel);

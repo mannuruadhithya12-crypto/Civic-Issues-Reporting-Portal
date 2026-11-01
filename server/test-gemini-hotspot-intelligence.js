@@ -47,6 +47,7 @@ const {
   HotspotExplanationCache
 } = require('./services/gemini/hotspotIntelligence');
 const intelligenceController = require('./controllers/intelligenceController');
+const { ERROR_CODES } = require('./services/gemini/responseValidator');
 const { auth, admin } = require('./middleware/auth');
 const jwt = require('jsonwebtoken');
 
