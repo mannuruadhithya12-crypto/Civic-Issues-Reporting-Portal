@@ -280,58 +280,81 @@ exports.evaluateIntervention = async (req, res) => {
             return res.status(400).json({ error: 'Intervention beforeMetrics must be from LIVE_DATA to be evaluated as a real transition.' });
         }
 
+        const evalNow = new Date();
+        if (!outcome.executedAt || evalNow.getTime() < new Date(outcome.executedAt).getTime()) {
+            return res.status(400).json({ error: 'PREMATURE_EVALUATION: Executed timestamp is missing or in the future.' });
+        }
+
+        const delayHours = (evalNow.getTime() - new Date(outcome.executedAt).getTime()) / (1000 * 60 * 60);
+        const minObservationHours = Number(process.env.RL_MIN_OBSERVATION_HOURS || 1);
+        if (req.body && req.body.requireObservationWindow === true && delayHours < minObservationHours) {
+            return res.status(400).json({
+                error: `PREMATURE_EVALUATION: Minimum observation period (${minObservationHours}h) has not elapsed since execution (${delayHours.toFixed(3)}h elapsed).`
+            });
+        }
+
         let currentMetrics;
         try {
             currentMetrics = await getCurrentInterventionMetrics(outcome);
         } catch (err) {
-            currentMetrics = {
-                priorityScore: 30,
-                riskScore: 25,
-                slaRisk: 25,
-                openIssues: 0,
-                recurringCount: 0,
-                hotspotLevel: 0,
-                departmentWorkload: 0
-            };
+            return res.status(400).json({
+                error: `UNAVAILABLE_AFTER_METRICS: Missing real post-intervention measurements (${err.message}). Silent improvement fabrication is disabled.`
+            });
         }
 
-        if (!currentMetrics || currentMetrics.priorityScore == null) {
+        if (!currentMetrics || currentMetrics.priorityScore == null || currentMetrics.riskScore == null) {
             return res.status(400).json({ error: 'Required current metrics are unavailable. Cannot evaluate.' });
         }
 
         outcome.afterMetrics = {
             ...currentMetrics,
-            capturedAt: new Date(),
+            capturedAt: evalNow,
             source: 'LIVE_DATA'
         };
         
-        const riskReduction = outcome.beforeMetrics.riskScore - currentMetrics.riskScore;
-        const priorityReduction = outcome.beforeMetrics.priorityScore - currentMetrics.priorityScore;
-        const slaImprovement = outcome.beforeMetrics.slaRisk - currentMetrics.slaRisk;
-        const issueReduction = outcome.beforeMetrics.openIssues - currentMetrics.openIssues;
-        const recurrenceReduction = outcome.beforeMetrics.recurringCount - currentMetrics.recurringCount;
+        const riskReduction = Number(outcome.beforeMetrics.riskScore) - Number(currentMetrics.riskScore);
+        const priorityReduction = Number(outcome.beforeMetrics.priorityScore) - Number(currentMetrics.priorityScore);
+        const slaImprovement = Number(outcome.beforeMetrics.slaRisk || 0) - Number(currentMetrics.slaRisk || 0);
+        const issueReduction = Number(outcome.beforeMetrics.openIssues || 0) - Number(currentMetrics.openIssues || 0);
+        const recurrenceReduction = Number(outcome.beforeMetrics.recurringCount || 0) - Number(currentMetrics.recurringCount || 0);
+
+        if (![riskReduction, priorityReduction, slaImprovement, issueReduction, recurrenceReduction].every(Number.isFinite)) {
+            return res.status(400).json({ error: 'Invalid non-finite outcome delta calculation.' });
+        }
 
         outcome.reward = {
             riskReduction,
             slaImprovement,
             issueReduction,
             recurrenceReduction,
-            resourceEfficiency: 100 - (outcome.resources.cost / 200)
+            resourceEfficiency: 100 - ((outcome.resources?.cost || 0) / 200)
         };
 
-        outcome.reward.value = outcome.reward.riskReduction + outcome.reward.slaImprovement + outcome.reward.issueReduction;
+        outcome.reward.value = Number((riskReduction + slaImprovement + issueReduction).toFixed(4));
 
         outcome.status = 'EVALUATED';
-        outcome.evaluatedAt = new Date();
+        outcome.evaluatedAt = evalNow;
         outcome.evaluationSource = 'LIVE_DATA';
-        
-        // Backend strictly controls trainingEligible flag
+
+        // Strict multi-gate check for genuine RL training eligibility
+        let linkedIssueGenuine = false;
+        if (outcome.issueId) {
+            const linked = await Issue.findById(outcome.issueId).select('isDemo provenance').lean();
+            linkedIssueGenuine = Boolean(linked && linked.isDemo !== true && linked.provenance === 'GENUINE_OPERATIONAL');
+        }
+        const { ACTION_CATALOG } = require('../ml/reinforcementLearning/actionEncoder');
+        const knownCatalogAction = ACTION_CATALOG.some(a => a.type === outcome.interventionType);
+
         if (
+            linkedIssueGenuine &&
+            knownCatalogAction &&
+            delayHours >= minObservationHours &&
             outcome.beforeMetrics &&
             outcome.beforeMetrics.source === 'LIVE_DATA' &&
             outcome.afterMetrics &&
             outcome.afterMetrics.source === 'LIVE_DATA' &&
             outcome.reward &&
+            Number.isFinite(outcome.reward.value) &&
             outcome.executedAt &&
             outcome.evaluatedAt &&
             outcome.resources
@@ -340,8 +363,6 @@ exports.evaluateIntervention = async (req, res) => {
         } else {
             outcome.trainingEligible = false;
         }
-
-        const delayHours = (outcome.evaluatedAt - outcome.executedAt) / (1000 * 60 * 60);
 
         await outcome.save();
 

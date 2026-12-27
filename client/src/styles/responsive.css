@@ -1,35 +1,129 @@
-/* Responsive Utilities */
+/* CivicConnect UI/UX 2.0 Responsive Rules (1920px down to 360px) */
+
+@media (max-width: 1024px) {
+  .cc-topbar {
+    padding: 0 16px;
+  }
+  .cc-content-scroll {
+    padding: 18px;
+  }
+  .cc-collapse-btn {
+    display: none;
+  }
+}
 
 @media (max-width: 768px) {
-  /* Hide elements on mobile */
   .hidden-md {
     display: none !important;
   }
-  
-  /* Stack flex containers on mobile */
+
   .flex-md-col {
     flex-direction: column !important;
   }
-  
-  /* Reset padding for smaller screens */
+
   .p-md-2 {
     padding: var(--spacing-2) !important;
+  }
+
+  .cc-mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .cc-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    width: 260px !important;
+    z-index: 1300;
+    box-shadow: var(--ui-shadow-lg);
+  }
+
+  .cc-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .cc-mobile-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.45);
+    z-index: 1250;
+  }
+
+  .cc-content-scroll {
+    padding: var(--ui-content-padding-mobile);
+    padding-bottom: 84px;
+  }
+
+  .cc-topbar-search-hide-mobile {
+    display: none;
+  }
+
+  .cc-mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background-color: var(--ui-surface);
+    border-top: 1px solid var(--ui-border);
+    z-index: 1100;
+    justify-content: space-around;
+    align-items: center;
+    padding: 0 4px;
+  }
+
+  .cc-mobile-bottom-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 56px;
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--ui-text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .cc-mobile-bottom-item.active {
+    color: var(--ui-primary);
+  }
+
+  .cc-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cc-responsive-grid-2,
+  .cc-responsive-grid-3 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .cc-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .cc-page-title {
+    font-size: 22px;
   }
 }
 
 @media (min-width: 769px) {
-  /* Hide elements on desktop */
   .hidden-lg {
     display: none !important;
   }
-  
-  /* Grid layouts for desktop */
+
   .grid-lg-2 {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: var(--spacing-6);
   }
-  
+
   .grid-lg-3 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

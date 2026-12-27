@@ -12,8 +12,6 @@ const Register = () => {
     const [confirmPassword, setConfirmPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const [role, setRole] = useState('citizen');
-    const [department, setDepartment] = useState('');
     const [acceptedTerms, setAcceptedTerms] = useState(false);
     const [language, setLanguage] = useState('English');
     
@@ -89,16 +87,12 @@ const Register = () => {
             setError('Please accept the Terms of Service and Privacy Policy.');
             return;
         }
-        if (role === 'worker' && !department) {
-            setError('Please select your department.');
-            return;
-        }
 
         const fullName = `${firstName.trim()} ${lastName.trim()}`;
 
         setIsLoading(true);
         try {
-            await register(fullName, email.trim(), '', password, role, department);
+            await register(fullName, email.trim(), '', password, 'citizen');
             alert('Account created successfully! Please sign in with your credentials.');
             navigate('/login');
         } catch (err) {
@@ -391,53 +385,13 @@ const Register = () => {
                                     </div>
                                 )}
 
-                                {/* Account Type Selector */}
+                                {/* Account Type Notice (Public registration restricted to Citizen role) */}
                                 <div className="login-form-group">
                                     <label className="login-field-label">Account Type</label>
-                                    <div className="login-input-wrapper">
-                                        <svg className="login-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                                        </svg>
-                                        <select
-                                            value={role}
-                                            onChange={(e) => {
-                                                setRole(e.target.value);
-                                                if (e.target.value !== 'worker') setDepartment('');
-                                            }}
-                                            className="login-input-field cursor-pointer bg-transparent outline-none"
-                                        >
-                                            <option value="citizen">Citizen</option>
-                                            <option value="worker">Municipal Field Worker</option>
-                                            <option value="admin">Administrator</option>
-                                        </select>
+                                    <div className="login-input-wrapper" style={{ backgroundColor: '#F8FAFC', color: '#334155', padding: '0.65rem 0.9rem', fontSize: '0.85rem' }}>
+                                        <span>Citizen Account (Staff & Admin accounts are provisioned by Municipal Admins)</span>
                                     </div>
                                 </div>
-
-                                {role === 'worker' && (
-                                    <div className="login-form-group animate-fadeIn">
-                                        <label className="login-field-label">Department</label>
-                                        <div className="login-input-wrapper">
-                                            <svg className="login-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                                            </svg>
-                                            <select
-                                                value={department}
-                                                onChange={(e) => setDepartment(e.target.value)}
-                                                required
-                                                className="login-input-field cursor-pointer bg-transparent outline-none"
-                                            >
-                                                <option value="" disabled>Select your department</option>
-                                                <option value="Sanitation">Sanitation</option>
-                                                <option value="Roads & Infrastructure">Roads & Infrastructure</option>
-                                                <option value="Utilities (Water/Power)">Utilities (Water/Power)</option>
-                                                <option value="Parks & Recreation">Parks & Recreation</option>
-                                                <option value="Public Safety">Public Safety</option>
-                                                <option value="Transportation">Transportation</option>
-                                                <option value="Other">Other</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                )}
 
                                 {/* Terms Checkbox */}
                                 <div className="flex items-center gap-2 mt-1">

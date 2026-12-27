@@ -8,7 +8,7 @@ const { logAudit } = require('../services/auditService');
 const mapCategory = (n) => {
     const type = (n.type || '').toLowerCase();
     const title = (n.title || '').toLowerCase();
-    
+
     if (type.includes('announcement') || title.includes('announcement')) return 'Announcements';
     if (type.includes('worker') || type.includes('assignment') || title.includes('worker')) return 'Workers';
     if (type.includes('operation') || type.includes('vehicle') || title.includes('operation')) return 'Operations';
@@ -28,13 +28,46 @@ const mapPriority = (n) => {
     return 'Normal';
 };
 
+const formatAdminMessage = (n) => {
+    const rawMsg = String(n.message || '');
+    const issueTitle = n.issue?.title || '';
+    const workerName = n.issue?.assignedTo?.name;
+
+    if (/an update occurred:\s*issue\.created/i.test(rawMsg)) {
+        return issueTitle
+            ? `New civic issue reported: ${issueTitle}`
+            : 'A new civic issue was submitted for operational review.';
+    }
+    if (/an update occurred:\s*issue\.assigned/i.test(rawMsg)) {
+        return workerName
+            ? `Assigned to ${workerName}: ${issueTitle}`
+            : `Task assigned for ${issueTitle || 'civic issue'}.`;
+    }
+    if (/an update occurred:\s*issue\./i.test(rawMsg)) {
+        return rawMsg.replace(/an update occurred:\s*issue\.([a-z_]+)/i, (_, ev) => `Issue ${ev.replace(/_/g, ' ')}`);
+    }
+    if (/^you have been assigned/i.test(rawMsg)) {
+        return workerName
+            ? `Task assigned to ${workerName}${issueTitle ? `: ${issueTitle}` : ''}`
+            : rawMsg.replace(/^you have been assigned/i, 'Worker assigned');
+    }
+    return rawMsg;
+};
+
+const formatAdminTitle = (n) => {
+    const rawTitle = String(n.title || '');
+    if (/^issue\.created$/i.test(rawTitle)) return 'New Civic Issue Reported';
+    if (/^issue\.assigned$/i.test(rawTitle)) return 'Worker Task Assigned';
+    if (/^issue\.resolved$/i.test(rawTitle)) return 'Civic Issue Resolved';
+    return rawTitle || 'Operational Update';
+};
+
 /**
  * GET /api/admin/notifications/center
  * Main aggregator for Admin Notification Center
  */
 exports.getAdminNotificationsCenter = async (req, res) => {
     try {
-        const userId = req.user._id || req.user.id;
         const {
             category = 'all',
             search = '',
@@ -44,8 +77,9 @@ exports.getAdminNotificationsCenter = async (req, res) => {
             limit = 10
         } = req.query;
 
-        // Fetch all notifications for admin (or all notifications in system if admin)
-        const allNotifications = await Notification.find({})
+        const isDemoFilter = req.isDemo ? { isDemo: true } : { isDemo: { $ne: true } };
+
+        const allNotifications = await Notification.find(isDemoFilter)
             .populate({
                 path: 'issue',
                 select: 'title description department status priority location locationName images createdAt assignedAt assignedBy sla statusHistory timeline createdBy',
@@ -57,18 +91,18 @@ exports.getAdminNotificationsCenter = async (req, res) => {
             .sort({ createdAt: -1 })
             .lean();
 
-        // 1. Calculate KPI Metrics
+        // 1. Calculate Honest KPI Metrics (no fake sparklines or percentage trends)
         const unreadList = allNotifications.filter(n => !n.read);
         const highPriorityList = allNotifications.filter(n => mapPriority(n) === 'High Priority');
         const workerList = allNotifications.filter(n => mapCategory(n) === 'Workers');
         const announcementList = allNotifications.filter(n => mapCategory(n) === 'Announcements');
 
         const kpis = {
-            unread: { count: unreadList.length, sparkline: [5, 8, 10, 12, 11, 14, unreadList.length], trend: '↑ 20% vs last week' },
-            total: { count: allNotifications.length, sparkline: [180, 200, 220, 230, 240, 248, allNotifications.length], trend: '↑ 12% vs last week' },
-            highPriority: { count: highPriorityList.length, sparkline: [35, 32, 30, 29, 28, 28, highPriorityList.length], trend: '↑ 8% vs last week' },
-            workerRelated: { count: workerList.length, sparkline: [40, 42, 45, 48, 50, 56, workerList.length], trend: '↑ 15% vs last week' },
-            announcements: { count: announcementList.length, sparkline: [15, 18, 20, 22, 24, 24, announcementList.length], trend: '↑ 33% vs last week' }
+            unread: { count: unreadList.length },
+            total: { count: allNotifications.length },
+            highPriority: { count: highPriorityList.length },
+            workerRelated: { count: workerList.length },
+            announcements: { count: announcementList.length }
         };
 
         // 2. Category Counts
@@ -81,9 +115,11 @@ exports.getAdminNotificationsCenter = async (req, res) => {
             announcements: announcementList.length
         };
 
-        // 3. Filter Notifications
+        // 3. Filter Notifications & apply Admin-perspective formatting
         let filtered = allNotifications.map(n => ({
             ...n,
+            title: formatAdminTitle(n),
+            message: formatAdminMessage(n),
             computedCategory: mapCategory(n),
             computedPriority: mapPriority(n)
         }));
@@ -186,7 +222,7 @@ exports.addNotificationComment = async (req, res) => {
         });
 
         await issue.save();
-        await logAudit(req.user._id, 'ADD_COMMENT', 'Issue', issue._id, `Added comment to issue ${issue.title}`);
+        await logAudit({ req, action: 'ADD_COMMENT', targetType: 'Issue', targetId: issue._id, targetLabel: `Added comment to issue ${issue.title}` });
 
         res.json({ success: true, message: 'Comment added successfully', data: issue });
     } catch (err) {
@@ -223,7 +259,7 @@ exports.assignWorkerFromNotification = async (req, res) => {
         });
 
         await issue.save();
-        await logAudit(req.user._id, 'ASSIGN_WORKER', 'Issue', issue._id, `Assigned worker ${worker.name} to issue ${issue.title}`);
+        await logAudit({ req, action: 'ASSIGN_WORKER', targetType: 'Issue', targetId: issue._id, targetLabel: `Assigned worker ${worker.name} to issue ${issue.title}` });
 
         res.json({ success: true, message: `Worker ${worker.name} assigned successfully`, data: issue });
     } catch (err) {

@@ -1,12 +1,13 @@
 const Issue = require('../models/Issue');
 const PREDICTION_CONFIG = require('../config/prediction');
 const { generateFeatures, vectorizeFeatures, calculateDistance } = require('../services/featureEngineeringService');
+const { buildGenuineOperationalFilter } = require('../services/provenanceService');
 
 async function buildDataset() {
   console.log("Building chronological ML dataset...");
   // 1. Get temporal bounds of all data
   const bounds = await Issue.aggregate([
-    { $match: { 'coordinates.coordinates': { $exists: true, $ne: [] } } },
+    { $match: buildGenuineOperationalFilter({ 'coordinates.coordinates': { $exists: true, $ne: [] } }) },
     {
       $group: {
         _id: null,
@@ -29,7 +30,7 @@ async function buildDataset() {
   // 2. Identify unique geographic grid centers from the actual data to avoid creating an infinite grid
   // Using coarse rounding for grid anchors
   const gridCentersAggregation = await Issue.aggregate([
-    { $match: { 'coordinates.coordinates': { $exists: true, $ne: [] } } },
+    { $match: buildGenuineOperationalFilter({ 'coordinates.coordinates': { $exists: true, $ne: [] } }) },
     {
       $addFields: {
         lon: { $arrayElemAt: ['$coordinates.coordinates', 0] },
@@ -76,14 +77,14 @@ async function buildDataset() {
 
         // But we actually need to filter by distance accurately.
         // Let's optimize: fetch all future issues in this time window and check their distance in JS.
-        const futureIssues = await Issue.find({
+        const futureIssues = await Issue.find(buildGenuineOperationalFilter({
             createdAt: { $gt: currentCutoff, $lte: horizonEnd },
             'coordinates.coordinates': { $exists: true, $ne: [] },
             $or: [
               { department: category },
               { 'aiAnalysis.category.value': category }
             ]
-        }).lean();
+        })).lean();
         
         let targetCount = 0;
         for (const fi of futureIssues) {
@@ -131,7 +132,7 @@ async function buildDataset() {
   console.log(`Built dataset: ${dataset.length} samples. Pos: ${positiveSamples}, Neg: ${negativeSamples}`);
 
   return {
-      status: "SUCCESS",
+      status: dataset.length < PREDICTION_CONFIG.MIN_TOTAL_SAMPLES ? "INSUFFICIENT_DATA" : "SUCCESS",
       samples: dataset.length,
       positiveSamples,
       negativeSamples,

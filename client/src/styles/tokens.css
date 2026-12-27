@@ -1,5 +1,84 @@
+/* CivicConnect UI/UX 2.0 Design Tokens & Preserved Base Tokens */
+
 :root {
-  /* Core Colors */
+  /* === UI/UX 2.0 Municipal Operations Tokens === */
+  --ui-primary: #2563EB;
+  --ui-primary-hover: #1D4ED8;
+  --ui-primary-light: #EFF6FF;
+  --ui-primary-border: #BFDBFE;
+
+  --ui-heading: #0F172A;
+  --ui-text: #1E293B;
+  --ui-text-secondary: #64748B;
+  --ui-text-muted: #94A3B8;
+
+  --ui-bg: #F8FAFC;
+  --ui-surface: #FFFFFF;
+  --ui-surface-subtle: #F1F5F9;
+  --ui-border: #E2E8F0;
+  --ui-border-strong: #CBD5E1;
+
+  --ui-success: #059669;
+  --ui-success-bg: #ECFDF5;
+  --ui-success-border: #A7F3D0;
+
+  --ui-warning: #D97706;
+  --ui-warning-bg: #FFFBEB;
+  --ui-warning-border: #FDE68A;
+
+  --ui-danger: #DC2626;
+  --ui-danger-bg: #FEF2F2;
+  --ui-danger-border: #FECACA;
+
+  --ui-ai: #7C3AED;
+  --ui-ai-bg: #F5F3FF;
+  --ui-ai-border: #DDD6FE;
+
+  /* Compatibility aliases for UI 2.0 component styles */
+  --cc-primary: var(--ui-primary);
+  --cc-primary-hover: var(--ui-primary-hover);
+  --cc-surface: var(--ui-surface);
+  --cc-bg-subtle: var(--ui-surface-subtle);
+  --cc-border: var(--ui-border);
+  --cc-text-heading: var(--ui-heading);
+  --cc-text-body: var(--ui-text);
+  --cc-text-secondary: var(--ui-text-secondary);
+  --cc-text-muted: var(--ui-text-muted);
+  --cc-success: var(--ui-success);
+  --cc-warning: var(--ui-warning);
+  --cc-danger: var(--ui-danger);
+
+  /* Spacing Scale (4px base) */
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+
+  /* Layout Dimensions */
+  --ui-sidebar-width: 248px;
+  --ui-sidebar-collapsed: 72px;
+  --ui-header-height: 64px;
+  --ui-card-padding: 20px;
+  --ui-card-gap: 20px;
+  --ui-content-padding: 24px;
+  --ui-content-padding-mobile: 16px;
+
+  /* Radii */
+  --ui-radius-sm: 6px;
+  --ui-radius-btn: 8px;
+  --ui-radius-card: 12px;
+  --ui-radius-pill: 9999px;
+
+  /* Elevation */
+  --ui-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ui-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ui-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --ui-shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
+
+  /* === Preserved Citizen & Legacy Tokens === */
   --color-primary-50: #eef2ff;
   --color-primary-100: #e0e7ff;
   --color-primary-500: #6366f1;
@@ -23,7 +102,6 @@
   --color-neutral-800: #1e293b;
   --color-neutral-900: #0f172a;
 
-  /* Semantic Colors */
   --color-success: #10b981;
   --color-success-bg: rgba(16, 185, 129, 0.1);
   --color-warning: #f59e0b;
@@ -33,29 +111,24 @@
   --color-info: #3b82f6;
   --color-info-bg: rgba(59, 130, 246, 0.1);
 
-  /* Map/GIS Themes */
   --color-map-surface: #1e293b;
   --color-map-overlay: rgba(30, 41, 59, 0.85);
 
-  /* Backgrounds & Surfaces */
   --bg-app: var(--color-neutral-50);
   --bg-surface: #ffffff;
   --bg-surface-elevated: #ffffff;
   --bg-overlay: rgba(15, 23, 42, 0.5);
 
-  /* Typography Colors */
   --text-primary: var(--color-neutral-900);
   --text-secondary: var(--color-neutral-600);
   --text-tertiary: var(--color-neutral-400);
   --text-inverse: #ffffff;
 
-  /* Borders */
   --border-light: var(--color-neutral-200);
   --border-default: var(--color-neutral-300);
   --border-focus: var(--color-primary-500);
 
-  /* Typography Scale */
-  --font-family-base: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family-base: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
@@ -64,13 +137,12 @@
   --font-size-2xl: 1.5rem;
   --font-size-3xl: 1.875rem;
   --font-size-4xl: 2.25rem;
-  
+
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  /* Spacing */
   --spacing-1: 0.25rem;
   --spacing-2: 0.5rem;
   --spacing-3: 0.75rem;
@@ -81,7 +153,6 @@
   --spacing-10: 2.5rem;
   --spacing-12: 3rem;
 
-  /* Radius */
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
@@ -89,28 +160,23 @@
   --radius-2xl: 1rem;
   --radius-full: 9999px;
 
-  /* Shadows */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  
-  /* Transitions */
+
   --transition-fast: 150ms ease;
   --transition-normal: 250ms ease;
   --transition-slow: 350ms ease;
 }
 
-/* Dark Mode Overrides (Optional/Future proof) */
 body[data-theme="Dark"] {
   --bg-app: var(--color-neutral-900);
   --bg-surface: var(--color-neutral-800);
   --bg-surface-elevated: var(--color-neutral-700);
-  
   --text-primary: var(--color-neutral-50);
   --text-secondary: var(--color-neutral-300);
   --text-tertiary: var(--color-neutral-400);
-
   --border-light: var(--color-neutral-700);
   --border-default: var(--color-neutral-600);
 }

@@ -321,6 +321,12 @@ async function compareSemanticDuplicates({
       prompt: userPrompt,
       systemInstruction: DUPLICATE_INTELLIGENCE_SYSTEM_INSTRUCTION,
       maxOutputTokens: 1536,
+      governanceContext: {
+        moduleId: 'G3_SEMANTIC_DUPLICATES',
+        promptId: 'pmt_g3_duplicate_detector',
+        promptVersion: 'v1.0.0',
+        serviceName: 'duplicateIntelligence'
+      },
       schemaValidator: (data) => {
         if (!data || typeof data !== 'object') {
           return { isValid: false, error: 'Expected root JSON object' };

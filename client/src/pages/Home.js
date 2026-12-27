@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useState, useCallback } from "react";
 import { useNavigate, Navigate, Link } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import { useDataMode } from "../context/DataModeContext";
@@ -87,26 +87,6 @@ const formatStatusText = (status) => {
   if (s === 'closed') return 'Closed';
   return status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Reported';
 };
-
-function Home() {
-  const navigate = useNavigate();
-  const { user } = useContext(AuthContext);
-  const { isDemo } = useDataMode();
-
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const [stats, setStats] = useState({
-    issuesReported: 0,
-    issuesResolved: 0,
-    activeCitizens: 0,
-    avgResolutionTime: '0.0 days',
-    reportedPercentChange: null
-  });
-
-  const [recentIssues, setRecentIssues] = useState([]);
-  const [mapIssues, setMapIssues] = useState([]);
-  const [announcements, setAnnouncements] = useState([]);
 
 const FALLBACK_DEMO_ISSUES = [
   {
@@ -206,7 +186,27 @@ const FALLBACK_DEMO_ANNOUNCEMENTS = [
   }
 ];
 
-  const loadDashboardData = async () => {
+function Home() {
+  const navigate = useNavigate();
+  const { user } = useContext(AuthContext);
+  const { isDemo } = useDataMode();
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const [stats, setStats] = useState({
+    issuesReported: 0,
+    issuesResolved: 0,
+    activeCitizens: 0,
+    avgResolutionTime: '0.0 days',
+    reportedPercentChange: null
+  });
+
+  const [recentIssues, setRecentIssues] = useState([]);
+  const [mapIssues, setMapIssues] = useState([]);
+  const [announcements, setAnnouncements] = useState([]);
+
+  const loadDashboardData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -297,11 +297,11 @@ const FALLBACK_DEMO_ANNOUNCEMENTS = [
     } finally {
       setLoading(false);
     }
-  };
+  }, [isDemo]);
 
   useEffect(() => {
     loadDashboardData();
-  }, [user, isDemo]);
+  }, [user, loadDashboardData]);
 
   if (user && user.role === 'admin') {
     return <Navigate to="/admin" replace />;

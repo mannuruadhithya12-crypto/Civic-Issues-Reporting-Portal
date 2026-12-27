@@ -8,7 +8,7 @@ const Issue = require('../models/Issue');
 const { logAudit } = require('../services/auditService');
 const workloadService = require('../services/workloadService');
 const clusteringService = require('../services/clusteringService');
-const { evaluateSafety } = require('../services/safetyConstraintEngine');
+const SafetyConstraintEngine = require('../services/safetyConstraintEngine');
 const { generateEvidenceRecord } = require('../services/evidenceService');
 const { emitDomainEvent } = require('../events/eventEmitter');
 
@@ -28,7 +28,7 @@ exports.getCivicState = async (req, res) => {
         });
 
         const workloads = await workloadService.getDepartmentWorkload({});
-        const avgWorkload = workloads.length > 0 
+        const avgWorkload = workloads.length > 0
             ? Math.round(workloads.reduce((acc, w) => acc + (w.workloadPercentage || 0), 0) / workloads.length)
             : 50;
 
@@ -83,8 +83,8 @@ exports.getAvailableStrategies = async (req, res) => {
 exports.getDecision = async (req, res) => {
     try {
         const strategyId = req.query.strategyId || 'DETERMINISTIC';
-        const availableResources = req.body.resources || {}; 
-        
+        const availableResources = req.body.resources || {};
+
         const decision = await AdaptiveDecisionEngine.makeDecision(req.params.issueId, strategyId, availableResources);
         res.json({ success: true, decision });
     } catch (err) {
@@ -123,7 +123,7 @@ exports.getChampionChallenger = async (req, res) => {
  */
 exports.compareStrategies = async (req, res) => {
     try {
-        const availableResources = req.body.resources || {}; 
+        const availableResources = req.body.resources || {};
         const comparison = await ChampionChallengerService.compareStrategies(req.params.issueId, availableResources);
         res.json({ success: true, comparison });
     } catch (err) {
@@ -165,7 +165,15 @@ exports.getSafety = async (req, res) => {
             workloadScore: 50
         };
 
-        const safetyResult = evaluateSafety(sampleCandidate, sampleState, {});
+        const sampleAction = {
+            type: 'dispatch_team',
+            workers: 2,
+            vehicles: 1,
+            estimatedCost: 500,
+            hours: 4
+        };
+
+        const safetyResult = SafetyConstraintEngine.validateAction(sampleAction, 'Roads', {});
         res.json({ success: true, safetyEngineStatus: 'ACTIVE', sampleCheck: safetyResult });
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
@@ -204,7 +212,7 @@ exports.getPolicyById = async (req, res) => {
 exports.createPolicy = async (req, res) => {
     try {
         const { policyId, policyVersion, strategyId, stateVersion, actionVersion, modelId, modelType } = req.body;
-        
+
         const existing = await AdaptivePolicy.findOne({ policyId });
         if (existing) {
             return res.status(400).json({ success: false, message: "Policy ID already exists" });

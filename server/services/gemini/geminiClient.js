@@ -132,6 +132,30 @@ class GeminiClientService {
   }
 
   /**
+   * Returns true if client is properly configured and available.
+   * @returns {boolean}
+   */
+  isConfigured() {
+    return this.isAvailable();
+  }
+
+  /**
+   * Adapter for generateContent returning standard structure.
+   */
+  async generateContent(options = {}) {
+    const res = await this.generateStructuredResponse(options);
+    return {
+      data: res.data,
+      metadata: {
+        model: res.model,
+        inputTokens: res.usage?.promptTokens || 0,
+        outputTokens: res.usage?.candidateTokens || 0,
+        totalTokens: res.usage?.totalTokens || 0
+      }
+    };
+  }
+
+  /**
    * Generates a validated, structured JSON response from Gemini.
    * Enforces configurable timeout, bounded retries on transient errors,
    * schema validation, and usage metric extraction.
@@ -155,7 +179,8 @@ class GeminiClientService {
     responseSchema = null,
     model = null,
     temperature = 0.2,
-    maxOutputTokens = null
+    maxOutputTokens = null,
+    governanceContext = null
   }) {
     if (!this.isAvailable()) {
       const reason = this.configErrors.length > 0
@@ -238,14 +263,50 @@ class GeminiClientService {
 
         const durationMs = Date.now() - startTime;
 
-        // Extract raw text safely (handles both getter property and method call)
+        // Inspect candidate metadata, finish reason, and safety blocks
+        const candidates = response?.candidates;
+        if (response && Array.isArray(candidates) && candidates.length > 0) {
+          const firstCandidate = candidates[0];
+          const finishReason = firstCandidate.finishReason;
+
+          if (finishReason === 'MAX_TOKENS') {
+            throw new GeminiError(
+              'Gemini response was truncated because maximum output token limit was reached.',
+              ERROR_CODES.MAX_TOKENS_EXCEEDED,
+              null,
+              false
+            );
+          }
+
+          if (finishReason === 'SAFETY') {
+            throw new GeminiError(
+              'Gemini response was blocked by content safety filters.',
+              ERROR_CODES.INVALID_REQUEST,
+              null,
+              false
+            );
+          }
+        }
+
+        // Extract raw text safely (handles getter property, method, or candidate parts)
         let rawText = '';
         if (response) {
           if (typeof response.text === 'function') {
             rawText = response.text();
           } else if (typeof response.text === 'string') {
             rawText = response.text;
+          } else if (candidates?.[0]?.content?.parts) {
+            rawText = candidates[0].content.parts.map(p => p.text || '').join('');
           }
+        }
+
+        if (!rawText || rawText.trim().length === 0) {
+          throw new GeminiError(
+            'Gemini API returned an empty text response or missing candidate parts.',
+            ERROR_CODES.EMPTY_RESPONSE,
+            null,
+            true
+          );
         }
 
         // Validate and parse JSON
@@ -261,6 +322,36 @@ class GeminiClientService {
         // Redacted operational log (never logs API keys, prompts, or complaint content)
         console.log(`[Gemini] model=${targetModel} attempt=${attempt + 1} duration=${durationMs}ms tokens=${usage.totalTokens || 'n/a'}`);
 
+        // G9 AI Governance Telemetry
+        try {
+          const { aiGovernanceService, MODULE_IDS, OUTCOMES, ERROR_CATEGORIES } = require('../aiGovernance/aiGovernanceService');
+          aiGovernanceService.recordRequest({
+            correlationId: governanceContext?.correlationId,
+            requestId: governanceContext?.requestId,
+            moduleId: governanceContext?.moduleId || MODULE_IDS.G1_CORE_FOUNDATION,
+            serviceName: governanceContext?.serviceName || 'geminiClient',
+            modelName: targetModel,
+            promptId: governanceContext?.promptId || 'pmt_g1_json_enforcer',
+            promptVersion: governanceContext?.promptVersion || 'v1.0.0',
+            startedAt: new Date(startTime),
+            completedAt: new Date(),
+            latencyMs: durationMs,
+            rawUsage: usage,
+            promptText: prompt,
+            outputText: rawText,
+            outcome: OUTCOMES.SUCCESS,
+            errorCategory: ERROR_CATEGORIES.NONE,
+            isFallback: false,
+            validationStatus: 'PASSED',
+            cacheStatus: 'MISS',
+            actorRole: governanceContext?.actorRole || 'system',
+            actorRef: governanceContext?.actorRef || null,
+            metadata: governanceContext?.metadata || {}
+          });
+        } catch (govErr) {
+          // Failure isolation: telemetry failure never breaks inference
+        }
+
         return {
           data: validatedData,
           usage,
@@ -274,6 +365,49 @@ class GeminiClientService {
 
         // If error is not retryable (e.g. auth, schema, invalid request), fail immediately
         if (!classified.isRetryable || attempt >= maxRetries) {
+          try {
+            const { aiGovernanceService, MODULE_IDS, OUTCOMES, ERROR_CATEGORIES } = require('../aiGovernance/aiGovernanceService');
+            let outcomeCode = OUTCOMES.FAILURE;
+            let errCat = ERROR_CATEGORIES.INTERNAL_ERROR;
+            if (classified.code === ERROR_CODES.TIMEOUT) {
+              outcomeCode = OUTCOMES.TIMEOUT;
+              errCat = ERROR_CATEGORIES.TIMEOUT;
+            } else if (classified.code === ERROR_CODES.RATE_LIMIT) {
+              outcomeCode = OUTCOMES.RATE_LIMITED;
+              errCat = ERROR_CATEGORIES.RATE_LIMIT_EXCEEDED;
+            } else if (classified.code === ERROR_CODES.MAX_TOKENS_EXCEEDED) {
+              errCat = ERROR_CATEGORIES.MAX_TOKENS_EXCEEDED;
+            } else if (classified.code === ERROR_CODES.OUTPUT_PARSE_ERROR) {
+              errCat = ERROR_CATEGORIES.INVALID_JSON;
+            } else if (classified.code === ERROR_CODES.SCHEMA_VALIDATION_ERROR) {
+              errCat = ERROR_CATEGORIES.SCHEMA_VALIDATION_FAILED;
+            }
+
+            aiGovernanceService.recordRequest({
+              correlationId: governanceContext?.correlationId,
+              requestId: governanceContext?.requestId,
+              moduleId: governanceContext?.moduleId || MODULE_IDS.G1_CORE_FOUNDATION,
+              serviceName: governanceContext?.serviceName || 'geminiClient',
+              modelName: targetModel,
+              promptId: governanceContext?.promptId || 'pmt_g1_json_enforcer',
+              promptVersion: governanceContext?.promptVersion || 'v1.0.0',
+              startedAt: new Date(startTime),
+              completedAt: new Date(),
+              latencyMs: Date.now() - startTime,
+              rawUsage: null,
+              promptText: prompt,
+              outputText: '',
+              outcome: outcomeCode,
+              errorCategory: errCat,
+              isFallback: false,
+              validationStatus: 'FAILED',
+              cacheStatus: 'MISS',
+              actorRole: governanceContext?.actorRole || 'system',
+              actorRef: governanceContext?.actorRef || null,
+              metadata: { error: classified.message, attempts: attempt + 1 }
+            });
+          } catch (govErr) {}
+
           throw classified;
         }
 

@@ -2,6 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const intelligenceController = require('../controllers/intelligenceController');
+const adminAnalystController = require('../controllers/adminAnalystController');
 const { auth, admin } = require('../middleware/auth');
 
 // All intelligence endpoints require authentication and admin authorization
@@ -20,6 +21,7 @@ router.get('/priority', intelligenceController.getPriority);
 router.get('/duplicates', intelligenceController.getDuplicates);
 router.get('/predictions', intelligenceController.getPredictions);
 router.post('/predictions/:predictionId/explain', intelligenceController.explainPrediction);
+router.post('/analyst/chat', adminAnalystController.chat);
 router.get('/decision-support', intelligenceController.getDecisionSupport);
 
 module.exports = router;

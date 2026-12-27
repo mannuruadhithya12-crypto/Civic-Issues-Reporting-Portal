@@ -234,7 +234,7 @@ function Notifications() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', width: '100%', boxSizing: 'border-box' }}>
       
       {/* ================= PAGE HEADER ================= */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0f172a', margin: '0 0 4px 0', letterSpacing: '-0.4px' }}>
             Notifications
@@ -245,7 +245,7 @@ function Notifications() {
         </div>
 
         {/* Top-Right Action Buttons */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={handleMarkAllRead}
@@ -300,7 +300,7 @@ function Notifications() {
       </div>
 
       {/* ================= CATEGORY TABS ================= */}
-      <div style={{ display: 'flex', gap: '12px' }}>
+      <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
         
         {/* Tab 1: All */}
         <button
@@ -445,10 +445,10 @@ function Notifications() {
       </div>
 
       {/* ================= 2-COLUMN MAIN CONTENT ================= */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: '24px' }}>
+      <div className="citizen-notifications-grid">
         
         {/* LEFT COLUMN: NOTIFICATION LIST */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0 }}>
           
           {loading ? (
             <div style={{ backgroundColor: '#ffffff', borderRadius: '24px', border: '1px solid #e2e8f0', padding: '48px 24px', textAlign: 'center' }}>
@@ -516,6 +516,9 @@ function Notifications() {
                       alignItems: 'center',
                       gap: '16px',
                       position: 'relative',
+                      minWidth: 0,
+                      maxWidth: '100%',
+                      boxSizing: 'border-box',
                       boxShadow: isSelected ? '0 4px 14px rgba(29, 97, 242, 0.12)' : '0 1px 3px rgba(0,0,0,0.02)'
                     }}
                   >
@@ -538,7 +541,7 @@ function Notifications() {
 
                     {/* Notification Content */}
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: '14px', fontWeight: isUnread ? '800' : '700', color: '#0f172a', marginBottom: '4px' }}>
+                      <div style={{ fontSize: '14px', fontWeight: isUnread ? '800' : '700', color: '#0f172a', marginBottom: '4px', overflowWrap: 'anywhere' }}>
                         {notif.title}
                       </div>
 
@@ -546,9 +549,11 @@ function Notifications() {
                         style={{ 
                           fontSize: '12px', 
                           color: '#475569', 
-                          overflow: 'hidden', 
-                          textOverflow: 'ellipsis', 
-                          whiteSpace: 'nowrap',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                          overflowWrap: 'anywhere',
                           marginBottom: '6px',
                           lineHeight: '1.4'
                         }}
@@ -613,7 +618,7 @@ function Notifications() {
         </div>
 
         {/* RIGHT COLUMN: NOTIFICATION DETAIL PANEL */}
-        <div>
+        <div style={{ minWidth: 0 }}>
           {selectedNotif ? (
             <div
               style={{
@@ -682,7 +687,8 @@ function Notifications() {
                   fontSize: '13px',
                   color: '#334155',
                   lineHeight: '1.5',
-                  fontWeight: '500'
+                  fontWeight: '500',
+                  overflowWrap: 'anywhere'
                 }}
               >
                 {selectedNotif.message}

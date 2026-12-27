@@ -1,10 +1,11 @@
 // server/index.js
-require("dotenv").config();
+require("dotenv").config({ path: require("path").join(__dirname, ".env") });
 const { validateEnv } = require("./config/validateEnv");
 validateEnv();
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
+const { configureTrustProxy, buildHelmetMiddleware } = require("./config/securityHeaders");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
@@ -21,15 +22,27 @@ const fs = require('fs');
 
 const app = express();
 
-// Secure CORS configuration
-const rawOrigins = process.env.CORS_ORIGIN || 'http://localhost:3000,http://127.0.0.1:3000';
-const allowedOrigins = rawOrigins.split(',').map(o => o.trim()).filter(Boolean);
+// Explicit reverse-proxy trust configuration: never enable boolean 'true' (prevents X-Forwarded-For rate-limit spoofing)
+configureTrustProxy(app);
+
+// Secure CORS configuration (production never defaults to localhost or allows wildcard '*')
+const isProdEnv = process.env.NODE_ENV === 'production';
+const rawOrigins = process.env.CORS_ORIGIN || (isProdEnv ? '' : 'http://localhost:3000,http://127.0.0.1:3000,http://localhost:5000,http://127.0.0.1:5000');
+const allowedOrigins = rawOrigins
+  .split(',')
+  .map(o => o.trim().replace(/\/+$/, ''))
+  .filter(o => Boolean(o) && !(isProdEnv && o === '*'));
+
+// Helmet HTTP security headers + CSP compatible with Leaflet tiles, Open-Meteo, Nominatim & React SPA
+app.use(buildHelmetMiddleware(allowedOrigins));
 
 app.use(cors({
   origin: (origin, callback) => {
     // Allow non-browser requests (e.g., server-to-server, health probes, curl)
     if (!origin) return callback(null, true);
-    if (allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+    const normalizedOrigin = origin.trim().replace(/\/+$/, '');
+    const allowWildcard = !isProdEnv && allowedOrigins.includes('*');
+    if (allowWildcard || allowedOrigins.includes(normalizedOrigin)) {
       return callback(null, true);
     }
     return callback(new Error(`Origin '${origin}' not permitted by CORS policy`));
@@ -40,22 +53,39 @@ app.use(cors({
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
+// M15 restricted cloud academic demonstration: text-only forms remain supported.
+// Parse bounded multipart fields in memory; reject any file before route disk storage.
+const stagingFieldsOnly = multer({ limits: { files: 0, fields: 25, parts: 26, fieldSize: 64 * 1024 } }).none();
+app.use((req, res, next) => {
+  if (!req.is('multipart/form-data')) return next();
+  stagingFieldsOnly(req, res, err => {
+    if (err) return res.status(415).json({ message: 'Staging supports text-only submissions. File attachments are disabled.' });
+    req.headers['content-type'] = 'application/json';
+    return next();
+  });
+});
+// Database import remains disabled even for authenticated administrators in this public staging snapshot.
+app.use('/api/dataset-import', (req, res) => res.status(403).json({ message: 'Dataset imports are disabled in academic staging.' }));
+// Secure email delivery is not configured; prevent issuing reset credentials to logs.
+app.use(['/api/auth/forgot-password', '/api/auth/reset-password'], (req, res) => res.status(403).json({ message: 'Password reset is unavailable in academic staging.' }));
+
+
 // Global logging middleware
 app.use((req, res, next) => {
-  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
   next();
 });
 
 // Configure persistent uploads directory
-const uploadDir = process.env.UPLOAD_DIR 
-  ? path.resolve(process.env.UPLOAD_DIR) 
+const uploadDir = process.env.UPLOAD_DIR
+  ? path.resolve(process.env.UPLOAD_DIR)
   : path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
 // Serve static files from uploads directory
-app.use('/uploads', express.static(uploadDir));
+app.use('/uploads', (req, res) => res.status(404).json({ message: 'File media is disabled in academic staging.' }));
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -92,30 +122,46 @@ const PORT = process.env.PORT || 5000;
 
 const { MongoMemoryServer } = require('mongodb-memory-server');
 let mongoServer;
+const localCachedBinary = path.join(__dirname, 'node_modules', '.cache', 'mongodb-memory-server', 'mongod-x64-win32-8.2.6.exe');
+if (fs.existsSync(localCachedBinary) && !process.env.MONGOMS_SYSTEM_BINARY) {
+  process.env.MONGOMS_SYSTEM_BINARY = localCachedBinary;
+}
 
-// Connect to MongoDB with retry logic
+// Connect to MongoDB with strict production fail-fast vs development fallback behavior
 const connectDB = async () => {
   if (mongoose.connection.readyState === 1) return;
+  const isProduction = process.env.NODE_ENV === 'production';
+  // Production never silently falls back to ephemeral/local MongoMemoryServer
+  const allowMemoryFallback = !isProduction && process.env.ALLOW_MEMORY_DB_FALLBACK === 'true';
+
   try {
     let mongoUri = process.env.MONGO_URI;
-    
-    // Try primary MONGO_URI first, fallback to Memory Server if network/whitelist fails
+
+    // Try primary MONGO_URI first; in production fail fast if missing or unreachable
     try {
-      if (mongoUri && !process.env.FORCE_MEMORY_DB) {
-        await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 2000 });
+      if (mongoUri && (!process.env.FORCE_MEMORY_DB || isProduction)) {
+        await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: isProduction ? 5000 : 2000 });
         console.log("MongoDB connected directly to primary URI");
       } else {
+        if (isProduction) {
+          throw new Error("MONGO_URI is required in production mode (memory fallback disabled).");
+        }
         throw new Error("Using Memory Server");
       }
     } catch (primaryErr) {
-      console.log("Primary MongoDB connection skipped or failed (" + primaryErr.message + "). Starting Memory Server...");
-      try { await mongoose.disconnect(); } catch (e) {}
+      if (isProduction) {
+        console.error("❌ FATAL: Primary MongoDB connection failed in production mode. Silent in-memory fallback is disabled.");
+        console.error("   Reason:", primaryErr.message);
+        process.exit(1);
+      }
+
+      console.log("Primary MongoDB connection skipped or failed (" + primaryErr.message + "). Starting Memory Server (non-production fallback)...");
+      try { await mongoose.disconnect(); } catch (e) { }
 
       if (!mongoServer) {
-        const fs = require('fs');
         const dbPath = path.join(__dirname, 'data', 'temp_mongo_db');
         if (!fs.existsSync(dbPath)) fs.mkdirSync(dbPath, { recursive: true });
-        
+
         try {
           mongoServer = await MongoMemoryServer.create({
             instance: {
@@ -148,20 +194,29 @@ const connectDB = async () => {
       console.log("MongoDB connected via Memory Server at " + mongoUri);
     }
 
-    // Ensure default data and admin/worker exist for local use
-    try {
-      const seedDatabase = require('./seedDatabase');
-      await seedDatabase();
-    } catch (seedErr) {
-      console.error("Seeding notice:", seedErr.message);
+    // Never seed demo/privilege fixtures automatically in production
+    if (!isProduction && process.env.SEED_DEMO_DATA !== 'false') {
+      try {
+        const seedDatabase = require('./seedDatabase');
+        await seedDatabase();
+      } catch (seedErr) {
+        console.error("Seeding notice:", seedErr.message);
+      }
+    } else {
+      console.log("Production/no-seed mode active: automatic demonstration seeding skipped.");
     }
   } catch (err) {
     console.error("MongoDB connection error:", err.message);
     if (mongoServer) {
-      try { await mongoServer.stop({ doCleanup: true }); } catch (e) {}
+      try { await mongoServer.stop({ doCleanup: true }); } catch (e) { }
       mongoServer = null;
     }
-    console.log("Retrying in 3 seconds...");
+    if (isProduction) {
+      process.exit(1);
+    }
+    if (allowMemoryFallback) {
+      console.log("Retrying in 3 seconds...");
+    }
     setTimeout(connectDB, 3000);
   }
 };
@@ -182,11 +237,23 @@ app.use(async (req, res, next) => {
 connectDB();
 
 // Health check endpoints
-app.get("/", (req, res) => {
+app.get("/", (req, res, next) => {
+  if (fs.existsSync(path.join(__dirname, '..', 'client', 'build', 'index.html'))) return next();
   res.json({ message: "Civic Issues API running!" });
 });
 
-app.get("/api/health", (req, res) => {
+// Health check endpoints (separating critical DB readiness from optional AI/ML diagnostics, without billable Gemini calls)
+app.get("/api/health/live", (req, res) => {
+  res.status(200).json({
+    status: "UP",
+    timestamp: new Date().toISOString(),
+    uptimeSeconds: Math.round(process.uptime()),
+    environment: process.env.NODE_ENV || 'development',
+    version: '1.0.0'
+  });
+});
+
+async function buildReadinessReport() {
   const dbStatusMap = {
     0: 'disconnected',
     1: 'connected',
@@ -196,25 +263,83 @@ app.get("/api/health", (req, res) => {
   const dbReadyState = mongoose.connection.readyState;
   const isDbHealthy = dbReadyState === 1;
 
-  // Sanitized health check: operational status without exposing internal cluster topology or memory layout
-  const health = {
-    status: isDbHealthy ? 'UP' : 'DEGRADED',
-    timestamp: new Date().toISOString(),
-    uptimeSeconds: Math.round(process.uptime()),
-    environment: process.env.NODE_ENV || 'development',
-    database: {
-      status: dbStatusMap[dbReadyState] || 'unknown',
-      readyState: dbReadyState
-    },
-    version: '1.0.0'
-  };
+  let mlHealth = { available: false, status: 'UNAVAILABLE' };
+  try {
+    const { defaultClient } = require('./services/pythonInferenceClient');
+    mlHealth = await defaultClient.health();
+  } catch (e) {
+    mlHealth = { available: false, status: 'UNAVAILABLE' };
+  }
 
-  res.status(isDbHealthy ? 200 : 503).json(health);
+  let registryStatus = { available: false, totalModels: 0, checksumVerifiedCount: 0, productionEligibleCount: 0 };
+  try {
+    const reg = require('./services/modelRegistryService').getRegistrySummary();
+    registryStatus = {
+      available: true,
+      schemaVersion: reg.schemaVersion,
+      totalModels: reg.totalModels,
+      checksumVerifiedCount: (reg.models || []).filter(m => m.artifactChecksumVerified === true).length,
+      productionEligibleCount: (reg.models || []).filter(m => m.productionEligible === true).length
+    };
+  } catch (e) {
+    registryStatus = { available: false, totalModels: 0, checksumVerifiedCount: 0, productionEligibleCount: 0 };
+  }
+
+  let geminiStatus = { status: 'DISABLED', available: false, configured: false };
+  try {
+    const diag = require('./services/gemini/geminiDiagnostics').getStaticDiagnostics();
+    geminiStatus = {
+      status: diag.status,
+      available: Boolean(diag.available),
+      configured: Boolean(diag.keyConfigured),
+      model: diag.model
+    };
+  } catch (e) {
+    geminiStatus = { status: 'UNAVAILABLE', available: false, configured: false };
+  }
+
+  return {
+    isDbHealthy,
+    payload: {
+      status: isDbHealthy ? 'UP' : 'DEGRADED',
+      timestamp: new Date().toISOString(),
+      uptimeSeconds: Math.round(process.uptime()),
+      environment: process.env.NODE_ENV || 'development',
+      database: {
+        status: dbStatusMap[dbReadyState] || 'unknown',
+        readyState: dbReadyState
+      },
+      dependencies: {
+        database: { required: true, ready: isDbHealthy },
+        pythonInference: {
+          required: false,
+          available: Boolean(mlHealth.available),
+          status: mlHealth.status || (mlHealth.available ? 'OK' : 'UNAVAILABLE'),
+          circuitState: mlHealth.circuitState || 'CLOSED'
+        },
+        modelRegistry: { required: false, ...registryStatus },
+        gemini: { required: false, ...geminiStatus },
+        shadowMode: { mode: 'SHADOW_MODE_READ_ONLY', autonomousExecutionEnabled: false }
+      },
+      version: '1.0.0'
+    }
+  };
+}
+
+app.get("/api/health", async (req, res) => {
+  const { isDbHealthy, payload } = await buildReadinessReport();
+  res.status(isDbHealthy ? 200 : 503).json(payload);
+});
+
+app.get("/api/health/ready", async (req, res) => {
+  const { isDbHealthy, payload } = await buildReadinessReport();
+  res.status(isDbHealthy ? 200 : 503).json(payload);
 });
 
 // --- Auth Routes ---
+const { authBaselineLimiter } = require("./middleware/rateLimiters");
 const authRoutes = require("./routes/auth");
-app.use("/api/auth", authRoutes);
+app.use("/api/auth", authBaselineLimiter, authRoutes);
 
 // --- User Routes ---
 const userRoutes = require("./routes/users");
@@ -229,8 +354,13 @@ app.use("/api/ai", aiRoutes);
 const issueRoutes = require("./routes/issues");
 app.use("/api/issues", issueRoutes);
 
+// --- Citizen AI Assistant Routes ---
+app.use("/api/citizen/ai-assistant", require("./routes/citizenAssistant"));
+
 // --- Subsystem Backend Routes (Admin Core) ---
 app.use("/api/admin/intelligence", require("./routes/intelligence"));
+app.use("/api/admin/ai-analyst", require("./routes/adminAnalyst"));
+app.use("/api/admin/ai-governance", require("./routes/aiGovernance"));
 app.use("/api/admin/interventions", interventionsRoutes);
 app.use("/api/admin/rl", require("./routes/reinforcementLearning"));
 app.use("/api/admin/adaptive", require("./routes/adaptiveRoutes"));
@@ -248,6 +378,7 @@ app.use("/api/dataset-import", datasetImportRoutes);
 // --- Worker Routes ---
 const workerRoutes = require("./routes/workers");
 app.use("/api/worker", workerRoutes);
+app.use("/api/worker/ai-assistant", require("./routes/workerAssistant"));
 
 // --- Notification Routes ---
 const notificationRoutes = require("./routes/notifications");
@@ -298,28 +429,32 @@ app.put("/api/issues/bulk-update", auth, admin, async (req, res) => {
 // Export issues as CSV (Admin only)
 app.get("/api/issues/export", auth, admin, async (req, res) => {
   try {
-    const issues = await Issue.find().populate("createdBy", "username email");
+    const escapeCsv = (val) => {
+      const str = String(val ?? '').replace(/\r?\n/g, ' ');
+      const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const issues = await Issue.find().populate("assignedTo", "name department").lean();
 
-    const csvHeader = "ID,Title,Description,Department,Status,Priority,Location,Assigned To,Created By,Created At\n";
+    const csvHeader = "ID,Title,Description,Department,Status,Priority,Location,Assigned Worker,Created At\n";
     const csvRows = issues.map(issue => {
       const row = [
-        issue._id,
-        `"${(issue.title || '').replace(/"/g, '""')}"`,
-        `"${(issue.description || '').replace(/"/g, '""')}"`,
-        issue.department || 'Other',
-        issue.status || 'open',
-        issue.priority || 'normal',
-        `"${(issue.locationName || issue.location || '').replace(/"/g, '""')}"`,
-        issue.assignedTo || 'Unassigned',
-        issue.createdBy ? (issue.createdBy.username || issue.createdBy.email) : 'Unknown',
-        new Date(issue.createdAt).toISOString()
+        escapeCsv(issue._id),
+        escapeCsv(issue.title || ''),
+        escapeCsv(issue.description || ''),
+        escapeCsv(issue.department || 'Other'),
+        escapeCsv(issue.status || 'open'),
+        escapeCsv(issue.priority || 'normal'),
+        escapeCsv(issue.locationName || issue.location || ''),
+        escapeCsv(issue.assignedTo?.name || 'Unassigned'),
+        escapeCsv(new Date(issue.createdAt).toISOString())
       ];
       return row.join(',');
     });
 
     const csv = csvHeader + csvRows.join('\n');
 
-    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename=issues-${Date.now()}.csv`);
     res.send(csv);
   } catch (err) {
@@ -335,16 +470,13 @@ app.get("/api/departments", (req, res) => {
 });
 
 // Get staff list (Admin only)
-app.get("/api/staff", auth, admin, (req, res) => {
-  const staff = [
-    "worker_1",
-    "worker_2",
-    "supervisor_a",
-    "supervisor_b",
-    "technician_1",
-    "technician_2"
-  ];
-  res.json(staff);
+app.get("/api/staff", auth, admin, async (req, res) => {
+  try {
+    const workers = await User.find({ role: 'worker' }).select('name email department dutyStatus').lean();
+    res.json(workers);
+  } catch (err) {
+    res.status(500).json({ message: "Server error fetching staff" });
+  }
 });
 
 // --- Legacy Alias Routes ---
@@ -370,11 +502,11 @@ app.use("/api/adaptive-intelligence", adaptiveRoutes);
 const clientBuildPath = path.join(__dirname, '..', 'client', 'build');
 if (fs.existsSync(clientBuildPath)) {
   app.use(express.static(clientBuildPath));
-  app.get('*', (req, res, next) => {
-    if (req.url.startsWith('/api') || req.url.startsWith('/uploads')) {
-      return next();
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.url.startsWith('/api') && !req.url.startsWith('/uploads')) {
+      return res.sendFile(path.join(clientBuildPath, 'index.html'));
     }
-    res.sendFile(path.join(clientBuildPath, 'index.html'));
+    next();
   });
 }
 
@@ -390,5 +522,24 @@ app.use((err, req, res, next) => {
   res.status(500).json({ message: err.message || 'Server error' });
 });
 
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+const server = app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+server.keepAliveTimeout = 120000;
+server.headersTimeout = 125000;
+server.requestTimeout = 300000;
+
+async function gracefulShutdown(signal) {
+  console.log(`[Shutdown] Received ${signal}. Closing HTTP server and DB connections...`);
+  server.close(async () => {
+    try { await mongoose.disconnect(); } catch (_) {}
+    if (mongoServer) {
+      try { await mongoServer.stop({ doCleanup: false }); } catch (_) {}
+    }
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 10000).unref();
+}
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
 

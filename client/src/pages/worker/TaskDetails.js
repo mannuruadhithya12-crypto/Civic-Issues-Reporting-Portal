@@ -9,40 +9,40 @@ import 'leaflet/dist/leaflet.css';
 // Fix Leaflet marker icons in React
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
-  iconRetinaUrl: require('leaflet/dist/images/marker-icon-2x.png'),
-  iconUrl: require('leaflet/dist/images/marker-icon.png'),
-  shadowUrl: require('leaflet/dist/images/marker-shadow.png'),
+    iconRetinaUrl: require('leaflet/dist/images/marker-icon-2x.png'),
+    iconUrl: require('leaflet/dist/images/marker-icon.png'),
+    shadowUrl: require('leaflet/dist/images/marker-shadow.png'),
 });
 
 const taskMarkerIcon = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
+    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowSize: [41, 41]
 });
 
 const userMarkerIcon = new L.Icon({
-  iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
+    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowSize: [41, 41]
 });
 
 function MapRecenter({ center, userLocation, taskLocation }) {
-  const map = useMap();
-  useEffect(() => {
-    if (userLocation && taskLocation) {
-      const bounds = L.latLngBounds([userLocation, taskLocation]);
-      map.fitBounds(bounds, { padding: [50, 50] });
-    } else if (center) {
-      map.setView(center, 15);
-    }
-  }, [map, center, userLocation, taskLocation]);
-  return null;
+    const map = useMap();
+    useEffect(() => {
+        if (userLocation && taskLocation) {
+            const bounds = L.latLngBounds([userLocation, taskLocation]);
+            map.fitBounds(bounds, { padding: [50, 50] });
+        } else if (center) {
+            map.setView(center, 15);
+        }
+    }, [map, center, userLocation, taskLocation]);
+    return null;
 }
 
 const TaskDetails = () => {
@@ -53,6 +53,11 @@ const TaskDetails = () => {
     const [errorMessage, setErrorMessage] = useState(null);
     const [completionNotes, setCompletionNotes] = useState('');
     const [proofImage, setProofImage] = useState(null);
+    const [progressNote, setProgressNote] = useState('');
+    const [progressImage, setProgressImage] = useState(null);
+    const [blockerReason, setBlockerReason] = useState('');
+    const [actionFeedback, setActionFeedback] = useState(null);
+    const [uploadProgress, setUploadProgress] = useState(0);
     const [submitting, setSubmitting] = useState(false);
 
     // Navigation & Map States
@@ -254,24 +259,103 @@ const TaskDetails = () => {
         }
     };
 
+    const validateImageFile = (file) => {
+        if (!file) return null;
+        const allowed = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+        if (file.type && !allowed.includes(file.type.toLowerCase())) {
+            return 'Only JPEG, PNG, or WebP images are supported.';
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            return 'Image file exceeds the 5 MB upload limit.';
+        }
+        return null;
+    };
+
+    const handleRecordProgress = async (e) => {
+        e.preventDefault();
+        if (!progressNote.trim() && !progressImage) {
+            setActionFeedback({ type: 'error', message: 'Enter a progress note or attach a progress photo.' });
+            return;
+        }
+        const fileErr = validateImageFile(progressImage);
+        if (fileErr) {
+            setActionFeedback({ type: 'error', message: fileErr });
+            return;
+        }
+        setSubmitting(true);
+        setActionFeedback(null);
+        setUploadProgress(0);
+        try {
+            const formData = new FormData();
+            if (progressNote.trim()) formData.append('note', progressNote.trim());
+            if (progressImage) formData.append('proof', progressImage);
+            const res = await api.post(`/worker/tasks/${id}/progress`, formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+                onUploadProgress: (evt) => {
+                    if (evt.total) setUploadProgress(Math.round((evt.loaded / evt.total) * 100));
+                }
+            });
+            if (res.data) setIssue(res.data);
+            setProgressNote('');
+            setProgressImage(null);
+            setActionFeedback({ type: 'success', message: 'Progress update recorded.' });
+        } catch (err) {
+            setActionFeedback({ type: 'error', message: err.response?.data?.message || 'Unable to record progress.' });
+        } finally {
+            setSubmitting(false);
+            setUploadProgress(0);
+        }
+    };
+
+    const handleReportBlocker = async (e) => {
+        e.preventDefault();
+        if (!blockerReason.trim()) {
+            setActionFeedback({ type: 'error', message: 'Describe the blocker before escalating.' });
+            return;
+        }
+        setSubmitting(true);
+        setActionFeedback(null);
+        try {
+            const res = await api.post(`/worker/tasks/${id}/blocker`, { reason: blockerReason.trim() });
+            if (res.data?.issue) setIssue(res.data.issue);
+            setBlockerReason('');
+            setActionFeedback({ type: 'success', message: res.data?.message || 'Blocker escalated to dispatch.' });
+        } catch (err) {
+            setActionFeedback({ type: 'error', message: err.response?.data?.message || 'Unable to report blocker.' });
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
     const handleCompleteWork = async (e) => {
         e.preventDefault();
+        const fileErr = validateImageFile(proofImage);
+        if (fileErr) {
+            setActionFeedback({ type: 'error', message: fileErr });
+            return;
+        }
         setSubmitting(true);
+        setActionFeedback(null);
+        setUploadProgress(0);
         const formData = new FormData();
         if (proofImage) {
             formData.append('proof', proofImage);
         }
         formData.append('notes', completionNotes || 'Task completed successfully.');
-        
+
         try {
             const res = await api.patch(`/issues/${id}/resolve`, formData, {
-                headers: { 'Content-Type': 'multipart/form-data' }
+                headers: { 'Content-Type': 'multipart/form-data' },
+                onUploadProgress: (evt) => {
+                    if (evt.total) setUploadProgress(Math.round((evt.loaded / evt.total) * 100));
+                }
             });
             if (res.data) {
                 setIssue(res.data);
             } else {
                 setIssue(prev => prev ? { ...prev, status: 'resolved' } : null);
             }
+            setActionFeedback({ type: 'success', message: 'Task marked as completed with proof of resolution.' });
             addWorkerNotification({
                 _id: `notif-comp-${Date.now()}`,
                 type: 'task_completed',
@@ -290,9 +374,10 @@ const TaskDetails = () => {
             });
         } catch (err) {
             console.error("handleCompleteWork error:", err);
-            alert(err.response?.data?.message || "Failed to complete task. Please ensure requirements and work assignments are met.");
+            setActionFeedback({ type: 'error', message: err.response?.data?.message || "Failed to complete task. Please ensure requirements and work assignments are met." });
         } finally {
             setSubmitting(false);
+            setUploadProgress(0);
         }
     };
 
@@ -319,7 +404,7 @@ const TaskDetails = () => {
     return (
         <div className="w-page-wrapper" style={{ backgroundColor: '#f9fafb', padding: '1.5rem', minHeight: '100vh' }}>
             <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-                
+
                 {/* Navigation Active Toast */}
                 {navToast && (
                     <div style={{ backgroundColor: '#eff6ff', color: '#1d4ed8', padding: '0.875rem 1.25rem', borderRadius: '8px', border: '1px solid #bfdbfe', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 2px 4px rgba(37,99,235,0.1)' }}>
@@ -328,7 +413,7 @@ const TaskDetails = () => {
                             <span><strong>GPS Navigation:</strong> {navToast}</span>
                         </div>
                         <div style={{ display: 'flex', gap: '0.5rem' }}>
-                            <button 
+                            <button
                                 onClick={() => setNavModalOpen(true)}
                                 style={{ backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '0.25rem 0.75rem', borderRadius: '6px', fontSize: '0.8rem', cursor: 'pointer', fontWeight: 600 }}
                             >
@@ -356,7 +441,7 @@ const TaskDetails = () => {
                             ) : (
                                 <span style={{ backgroundColor: '#f0fdf4', color: '#10b981', padding: '0.25rem 0.75rem', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: 600, border: '1px solid #d1fae5' }}>Low</span>
                             )}
-                            
+
                             {isInProgress && (
                                 <span style={{ backgroundColor: '#eff6ff', color: '#2563eb', padding: '0.25rem 0.75rem', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: 600, border: '1px solid #bfdbfe' }}>In Progress</span>
                             )}
@@ -369,13 +454,13 @@ const TaskDetails = () => {
                         </div>
                     </div>
                     <div>
-                        <button 
-                            className="w-btn w-btn-primary" 
+                        <button
+                            className="w-btn w-btn-primary"
                             onClick={handleStartNavigation}
-                            style={{ 
-                                display: 'flex', 
-                                alignItems: 'center', 
-                                gap: '0.5rem', 
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '0.5rem',
                                 padding: '0.625rem 1.25rem',
                                 backgroundColor: navigating ? '#16a34a' : '#2563eb',
                                 color: 'white',
@@ -394,25 +479,25 @@ const TaskDetails = () => {
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: '1.5rem' }}>
-                    
+
                     {/* Left Column */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                        
+
                         {/* Map Card */}
                         <div className="w-card" style={{ padding: 0, overflow: 'hidden', borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
                             <div style={{ height: '350px', backgroundColor: '#e5e7eb', position: 'relative' }}>
                                 {taskCoords ? (
-                                    <MapContainer 
-                                        center={taskCoords} 
-                                        zoom={15} 
+                                    <MapContainer
+                                        center={taskCoords}
+                                        zoom={15}
                                         style={{ height: '100%', width: '100%', zIndex: 1 }}
                                     >
-                                        <TileLayer 
+                                        <TileLayer
                                             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                                             attribution='&copy; OpenStreetMap contributors'
                                         />
                                         <MapRecenter center={taskCoords} userLocation={userLocation} taskLocation={taskCoords} />
-                                        
+
                                         {/* Task Destination Marker */}
                                         <Marker position={taskCoords} icon={taskMarkerIcon}>
                                             <Popup>
@@ -433,12 +518,12 @@ const TaskDetails = () => {
                                                         <strong style={{ color: '#2563eb' }}>Your Current GPS Position</strong>
                                                     </Popup>
                                                 </Marker>
-                                                <Polyline 
-                                                    positions={[userLocation, taskCoords]} 
-                                                    color="#2563eb" 
-                                                    weight={5} 
+                                                <Polyline
+                                                    positions={[userLocation, taskCoords]}
+                                                    color="#2563eb"
+                                                    weight={5}
                                                     opacity={0.8}
-                                                    dashArray="8, 8" 
+                                                    dashArray="8, 8"
                                                 />
                                             </>
                                         )}
@@ -456,14 +541,14 @@ const TaskDetails = () => {
                                         {issue.locationName || issue.location || 'Main Street, Near Metro Station'}
                                     </span>
                                 </div>
-                                <button 
+                                <button
                                     onClick={handleStartNavigation}
-                                    style={{ 
-                                        color: '#2563eb', 
-                                        fontWeight: 600, 
-                                        fontSize: '0.875rem', 
-                                        background: 'none', 
-                                        border: 'none', 
+                                    style={{
+                                        color: '#2563eb',
+                                        fontWeight: 600,
+                                        fontSize: '0.875rem',
+                                        background: 'none',
+                                        border: 'none',
                                         cursor: 'pointer',
                                         display: 'flex',
                                         alignItems: 'center',
@@ -514,15 +599,15 @@ const TaskDetails = () => {
                                 <h3 className="w-card-title" style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>Evidence Photos</h3>
                             </div>
                             <div className="w-card-body" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.5rem', flex: 1 }}>
-                                
+
                                 {/* Citizen Photo */}
                                 <div>
                                     <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--w-neutral-800)', marginBottom: '0.5rem' }}>Citizen Report (Before)</div>
                                     {issue.images && issue.images.length > 0 ? (
-                                        <img 
-                                            src={issue.images[0].startsWith('http') ? issue.images[0] : (issue.images[0].startsWith('/') ? issue.images[0] : `/${issue.images[0]}`)} 
-                                            alt="Before" 
-                                            style={{ width: '100%', height: '200px', objectFit: 'cover', borderRadius: '8px', border: '1px solid var(--w-neutral-200)' }} 
+                                        <img
+                                            src={issue.images[0].startsWith('http') ? issue.images[0] : (issue.images[0].startsWith('/') ? issue.images[0] : `/${issue.images[0]}`)}
+                                            alt="Before"
+                                            style={{ width: '100%', height: '200px', objectFit: 'cover', borderRadius: '8px', border: '1px solid var(--w-neutral-200)' }}
                                         />
                                     ) : (
                                         <div style={{ width: '100%', height: '200px', backgroundColor: 'var(--w-neutral-100)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--w-neutral-400)', border: '1px dashed var(--w-neutral-300)' }}>
@@ -543,17 +628,20 @@ const TaskDetails = () => {
                                 {isCompleted && (
                                     <div>
                                         <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--w-neutral-800)', marginBottom: '0.5rem' }}>Your Resolution (After)</div>
-                                        {issue.proofOfWork && issue.proofOfWork.length > 0 ? (
-                                            <img 
-                                                src={issue.proofOfWork[0].startsWith('http') ? issue.proofOfWork[0] : (issue.proofOfWork[0].startsWith('/') ? issue.proofOfWork[0] : `/${issue.proofOfWork[0]}`)} 
-                                                alt="After" 
-                                                style={{ width: '100%', height: '200px', objectFit: 'cover', borderRadius: '8px', border: '1px solid var(--w-neutral-200)' }} 
-                                            />
-                                        ) : (
-                                            <div style={{ width: '100%', height: '200px', backgroundColor: '#f0fdf4', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#16a34a', border: '1px solid #bbf7d0', fontWeight: 500 }}>
-                                                Task marked as completed!
-                                            </div>
-                                        )}
+                                        {(() => {
+                                            const resolvedImg = issue.resolutionProof?.[0] || issue.proofOfWork?.[0];
+                                            return resolvedImg ? (
+                                                <img
+                                                    src={resolvedImg.startsWith('http') ? resolvedImg : (resolvedImg.startsWith('/') ? resolvedImg : `/${resolvedImg}`)}
+                                                    alt="Resolution evidence"
+                                                    style={{ width: '100%', height: '200px', objectFit: 'cover', borderRadius: '8px', border: '1px solid var(--w-neutral-200)' }}
+                                                />
+                                            ) : (
+                                                <div style={{ width: '100%', height: '200px', backgroundColor: '#f0fdf4', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#16a34a', border: '1px solid #bbf7d0', fontWeight: 500 }}>
+                                                    Task marked as completed!
+                                                </div>
+                                            );
+                                        })()}
                                         {issue.resolutionNotes && (
                                             <div style={{ marginTop: '1rem', padding: '1rem', backgroundColor: 'var(--w-neutral-50)', borderRadius: '8px', fontSize: '0.875rem', color: 'var(--w-neutral-700)' }}>
                                                 <strong>Notes:</strong> {issue.resolutionNotes}
@@ -562,44 +650,108 @@ const TaskDetails = () => {
                                     </div>
                                 )}
 
-                                {isInProgress && (
-                                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                                        <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--w-neutral-800)', marginBottom: '0.5rem' }}>Upload After Photo</div>
-                                        
-                                        <label style={{ flex: 1, minHeight: '120px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '2px dashed var(--w-neutral-300)', borderRadius: '8px', backgroundColor: 'var(--w-neutral-50)', cursor: 'pointer', padding: '1rem', marginBottom: '1rem' }}>
-                                            <span style={{ fontSize: '2rem', marginBottom: '0.5rem', color: 'var(--w-neutral-400)' }}>📸</span>
-                                            <span style={{ fontSize: '0.875rem', color: 'var(--w-neutral-600)', fontWeight: 500 }}>
-                                                {proofImage ? proofImage.name : 'Click to upload or drag and drop'}
-                                            </span>
-                                            <span style={{ fontSize: '0.75rem', color: 'var(--w-neutral-400)', marginTop: '0.25rem' }}>PNG, JPG up to 10MB</span>
-                                            <input 
-                                                type="file" 
-                                                accept="image/*" 
-                                                onChange={(e) => setProofImage(e.target.files[0])} 
-                                                style={{ display: 'none' }} 
-                                            />
-                                        </label>
+                                {actionFeedback && (
+                                    <div style={{
+                                        padding: '0.75rem 1rem',
+                                        borderRadius: '8px',
+                                        marginBottom: '1rem',
+                                        fontSize: '0.875rem',
+                                        backgroundColor: actionFeedback.type === 'error' ? '#FEF2F2' : '#ECFDF5',
+                                        color: actionFeedback.type === 'error' ? '#B91C1C' : '#047857',
+                                        border: `1px solid ${actionFeedback.type === 'error' ? '#FECACA' : '#A7F3D0'}`
+                                    }}>
+                                        {actionFeedback.message}
+                                    </div>
+                                )}
 
-                                        <div style={{ marginBottom: '1.5rem' }}>
-                                            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--w-neutral-800)', marginBottom: '0.5rem' }}>Resolution Notes (Optional)</label>
-                                            <textarea 
-                                                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--w-neutral-300)', borderRadius: '8px', resize: 'vertical', minHeight: '80px', fontSize: '0.875rem', fontFamily: 'inherit' }}
-                                                placeholder="Add any details about how the issue was resolved..."
+                                {isInProgress && (
+                                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                                        <div>
+                                            <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--w-neutral-800)', marginBottom: '0.5rem' }}>Record Field Progress</div>
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                                                <input
+                                                    type="text"
+                                                    placeholder="Add progress note (optional photo below)..."
+                                                    value={progressNote}
+                                                    onChange={(e) => setProgressNote(e.target.value)}
+                                                    style={{ width: '100%', padding: '0.625rem 0.75rem', border: '1px solid var(--w-neutral-300)', borderRadius: '8px', fontSize: '0.875rem' }}
+                                                />
+                                                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                                                    <input
+                                                        type="file"
+                                                        accept="image/png,image/jpeg,image/webp"
+                                                        onChange={(e) => setProgressImage(e.target.files[0] || null)}
+                                                        style={{ fontSize: '0.8rem', flex: 1 }}
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        className="w-btn w-btn-secondary"
+                                                        onClick={handleRecordProgress}
+                                                        disabled={submitting}
+                                                    >
+                                                        Save Progress
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--w-neutral-800)', marginBottom: '0.5rem' }}>Upload After Photo (Resolve Task)</div>
+                                            <label style={{ minHeight: '110px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '2px dashed var(--w-neutral-300)', borderRadius: '8px', backgroundColor: 'var(--w-neutral-50)', cursor: 'pointer', padding: '1rem', marginBottom: '0.75rem' }}>
+                                                <span style={{ fontSize: '0.875rem', color: 'var(--w-neutral-600)', fontWeight: 500 }}>
+                                                    {proofImage ? proofImage.name : 'Click to attach completion photo'}
+                                                </span>
+                                                <span style={{ fontSize: '0.75rem', color: 'var(--w-neutral-400)', marginTop: '0.25rem' }}>PNG, JPG, WebP up to 5MB</span>
+                                                <input
+                                                    type="file"
+                                                    accept="image/png,image/jpeg,image/webp"
+                                                    onChange={(e) => setProofImage(e.target.files[0] || null)}
+                                                    style={{ display: 'none' }}
+                                                />
+                                            </label>
+
+                                            <textarea
+                                                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--w-neutral-300)', borderRadius: '8px', resize: 'vertical', minHeight: '72px', fontSize: '0.875rem', fontFamily: 'inherit', marginBottom: '0.75rem' }}
+                                                placeholder="Resolution notes explaining completed work..."
                                                 value={completionNotes}
                                                 onChange={(e) => setCompletionNotes(e.target.value)}
                                             ></textarea>
+
+                                            {uploadProgress > 0 && uploadProgress < 100 && (
+                                                <div style={{ fontSize: '0.75rem', color: '#2563EB', marginBottom: '0.5rem' }}>Uploading evidence: {uploadProgress}%</div>
+                                            )}
+
+                                            <button
+                                                className="w-btn w-btn-success"
+                                                style={{ width: '100%', padding: '0.875rem', fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
+                                                onClick={handleCompleteWork}
+                                                disabled={submitting || !proofImage}
+                                            >
+                                                {submitting ? 'Submitting...' : 'Mark as Completed'}
+                                            </button>
                                         </div>
 
-                                        <button 
-                                            className="w-btn w-btn-success" 
-                                            style={{ width: '100%', padding: '0.875rem', fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
-                                            onClick={handleCompleteWork}
-                                            disabled={submitting || !proofImage}
-                                        >
-                                            {submitting ? 'Submitting...' : (
-                                                <><span>✓</span> Mark as Completed</>
-                                            )}
-                                        </button>
+                                        <div style={{ borderTop: '1px solid var(--w-neutral-200)', paddingTop: '1rem' }}>
+                                            <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#B91C1C', marginBottom: '0.5rem' }}>Report Field Blocker</div>
+                                            <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                                <input
+                                                    type="text"
+                                                    placeholder="Describe blocker requiring dispatch support..."
+                                                    value={blockerReason}
+                                                    onChange={(e) => setBlockerReason(e.target.value)}
+                                                    style={{ flex: 1, padding: '0.625rem 0.75rem', border: '1px solid var(--w-neutral-300)', borderRadius: '8px', fontSize: '0.875rem' }}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    className="w-btn w-btn-secondary"
+                                                    onClick={handleReportBlocker}
+                                                    disabled={submitting}
+                                                    style={{ borderColor: '#FCA5A5', color: '#B91C1C' }}
+                                                >
+                                                    Escalate
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
                                 )}
                             </div>
@@ -642,7 +794,7 @@ const TaskDetails = () => {
                                     {issue.locationName || issue.location || 'Main Street, Near Metro Station'}
                                 </p>
                             </div>
-                            <button 
+                            <button
                                 onClick={() => setNavModalOpen(false)}
                                 style={{ background: 'none', border: 'none', fontSize: '1.25rem', color: '#94a3b8', cursor: 'pointer', padding: '0.25rem' }}
                             >
@@ -658,7 +810,7 @@ const TaskDetails = () => {
                                     {taskCoords[0].toFixed(5)}° N, {taskCoords[1].toFixed(5)}° E
                                 </div>
                             </div>
-                            <button 
+                            <button
                                 onClick={copyCoordinates}
                                 style={{
                                     backgroundColor: copySuccess ? '#22c55e' : '#e2e8f0',
@@ -678,7 +830,7 @@ const TaskDetails = () => {
 
                         {/* Navigation Launch Buttons */}
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                            <button 
+                            <button
                                 onClick={openGoogleMaps}
                                 style={{
                                     display: 'flex',
@@ -698,9 +850,9 @@ const TaskDetails = () => {
                             >
                                 <span>🌐</span> Open Turn-by-Turn in Google Maps
                             </button>
-                            
+
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                                <button 
+                                <button
                                     onClick={openWaze}
                                     style={{
                                         display: 'flex',
@@ -719,7 +871,7 @@ const TaskDetails = () => {
                                 >
                                     <span>🚗</span> Waze
                                 </button>
-                                <button 
+                                <button
                                     onClick={openAppleMaps}
                                     style={{
                                         display: 'flex',
@@ -748,7 +900,7 @@ const TaskDetails = () => {
                         )}
 
                         <div style={{ marginTop: '1.25rem', textAlign: 'right' }}>
-                            <button 
+                            <button
                                 onClick={() => setNavModalOpen(false)}
                                 style={{
                                     backgroundColor: '#f1f5f9',

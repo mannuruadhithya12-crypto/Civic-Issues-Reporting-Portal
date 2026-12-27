@@ -24,7 +24,7 @@ class AdaptiveDecisionEngine {
         const activeDqnPolicy = await AdaptivePolicy.findOne({ strategyId: 'DQN', status: 'ACTIVE' }).sort({ createdAt: -1 });
         
         if (activeDqnPolicy) {
-            const activeModel = await RLModel.findOne({ status: 'ACTIVE' });
+            const activeModel = await RLModel.findOne({ status: 'VALIDATED' });
             if (activeModel) {
                 strategies.push({ id: 'DQN', status: 'AVAILABLE', policy: activeDqnPolicy });
             } else {
@@ -100,25 +100,27 @@ class AdaptiveDecisionEngine {
             modelVersion = activePolicy.modelVersion;
 
             // Generate Action Mask for this specific situation
-            const actionInfo = actionEncoder.generateActionMask(issue.category, availableResources);
-            
-            // Get prediction from DQN
-            let prediction;
-            try {
-                const agent = new DQNAgent(7, actionEncoder.ACTION_CATALOG.length);
-                const actResult = agent.act(civicState.stateV1.vector, actionInfo.mask, false);
-                prediction = {
-                    actionId: actResult.recommendedActionId ?? 0,
-                    qValues: actResult.qValues ? (actResult.qValues.dataSync ? Array.from(actResult.qValues.dataSync()) : actResult.qValues) : new Array(actionEncoder.ACTION_CATALOG.length).fill(0.5)
-                };
-            } catch (pErr) {
-                console.warn('DQN prediction fallback:', pErr.message);
-                const validActions = actionInfo.mask.map((m, idx) => m === 1 ? idx : null).filter(x => x !== null);
-                prediction = {
-                    actionId: validActions.length > 0 ? validActions[0] : 0,
-                    qValues: new Array(actionEncoder.ACTION_CATALOG.length).fill(0.5)
-                };
+            const actionInfo = actionEncoder.generateActionMask(issue.department || issue.category, availableResources);
+
+            // Require real trained VALIDATED model checkpoint; never run untrained random weights in decision path
+            const activeModelDoc = await RLModel.findOne({ status: 'VALIDATED' }).sort({ createdAt: -1 });
+            if (!activeModelDoc || !activeModelDoc.trainingRunId) {
+                throw new Error('NO_VALIDATED_DQN_CHECKPOINT: Cannot invoke DQN policy without validated checkpoint.');
             }
+            const runDoc = await require('../models/RLTrainingRun').findById(activeModelDoc.trainingRunId).lean();
+            if (!runDoc || !runDoc.modelPath) {
+                throw new Error('DQN_CHECKPOINT_PATH_MISSING');
+            }
+            const agent = new DQNAgent(7, actionEncoder.ACTION_CATALOG.length);
+            await agent.load(runDoc.modelPath);
+            const actResult = agent.act(civicState.stateV1.vector, actionInfo.mask, false);
+            if (actResult.recommendedActionId === null || actResult.recommendedActionId === undefined) {
+                throw new Error(`NO_VALID_ACTION_IN_MASK: ${actResult.reason || 'All actions blocked by constraints'}`);
+            }
+            const prediction = {
+                actionId: actResult.recommendedActionId,
+                qValues: actResult.qValues ? (actResult.qValues.dataSync ? Array.from(actResult.qValues.dataSync()) : actResult.qValues) : new Array(actionEncoder.ACTION_CATALOG.length).fill(0)
+            };
             
             const selectedActionObj = actionEncoder.ACTION_CATALOG.find(a => a.id === prediction.actionId);
             

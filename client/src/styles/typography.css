@@ -1,0 +1,57 @@
+/* CivicConnect UI/UX 2.0 Typography System */
+
+.cc-page-title {
+  font-family: var(--font-family-base);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ui-heading);
+  margin: 0;
+}
+
+.cc-section-title {
+  font-family: var(--font-family-base);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ui-heading);
+  margin: 0;
+}
+
+.cc-card-title {
+  font-family: var(--font-family-base);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ui-heading);
+  margin: 0;
+}
+
+.cc-body-text {
+  font-family: var(--font-family-base);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ui-text);
+}
+
+.cc-support-text {
+  font-family: var(--font-family-base);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ui-text-secondary);
+}
+
+.cc-caption-text {
+  font-family: var(--font-family-base);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ui-text-secondary);
+}
+
+.cc-mono-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ui-text-secondary);
+}

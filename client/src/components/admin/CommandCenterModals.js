@@ -9,7 +9,7 @@ export const AdminReportIssueModal = ({ isOpen, onClose, onSuccess, workers }) =
     const [description, setDescription] = useState('');
     const [category, setCategory] = useState('Roads');
     const [priority, setPriority] = useState('normal');
-    const [locationName, setLocationName] = useState('Central District');
+    const [locationName, setLocationName] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
 
@@ -17,8 +17,8 @@ export const AdminReportIssueModal = ({ isOpen, onClose, onSuccess, workers }) =
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!title.trim() || !description.trim()) {
-            setError('Please provide a title and description.');
+        if (!title.trim() || !description.trim() || !locationName.trim()) {
+            setError('Please provide a title, description, and location.');
             return;
         }
 
@@ -33,7 +33,7 @@ export const AdminReportIssueModal = ({ isOpen, onClose, onSuccess, workers }) =
                 priority,
                 location: locationName.trim(),
                 locationName: locationName.trim(),
-                coordinates: { type: 'Point', coordinates: [-74.0060, 40.7128] }
+                coordinates: { type: 'Point', coordinates: [77.5946, 12.9716] }
             });
             onSuccess();
             onClose();

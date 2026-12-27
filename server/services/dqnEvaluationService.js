@@ -3,6 +3,7 @@ const datasetBuilder = require('../ml/reinforcementLearning/datasetBuilder');
 const { ACTION_CATALOG } = require('../ml/reinforcementLearning/actionEncoder');
 const STATE_SPECIFICATION = require('../ml/reinforcementLearning/stateSpecification');
 const RLModel = require('../models/RLModel');
+const DQNAgent = require('../ml/reinforcementLearning/dqn/dqnAgent');
 const { selectAction } = require('../ml/reinforcementLearning/dqn/actionSelector');
 
 async function evaluatePolicy(modelVersion) {
@@ -22,8 +23,8 @@ async function evaluatePolicy(modelVersion) {
         throw new Error('MODEL_PATH_NOT_FOUND');
     }
 
-    // Load Model
-    const network = await tf.loadLayersModel(`file://${modelPath}/model.json`);
+    // Load Model cleanly via verified Node FS IOHandler + SHA-256 check
+    const network = await DQNAgent.loadLayersModelFromFs(modelPath);
 
     // Fetch genuine data
     const dataset = await datasetBuilder.buildRLDataset();

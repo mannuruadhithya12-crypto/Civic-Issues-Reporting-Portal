@@ -1,6 +1,7 @@
 const Issue = require('../models/Issue');
 const PREDICTION_CONFIG = require('../config/prediction');
 const { getDistanceFromLatLonInM } = require('./clusteringService'); // Need to export this or implement locally
+const { buildGenuineOperationalFilter } = require('./provenanceService');
 
 function calculateDistance(lat1, lon1, lat2, lon2) {
   const R = 6371000;
@@ -30,10 +31,11 @@ async function generateFeatures(gridLat, gridLon, category, cutoffDate) {
   
   // We fetch issues up to 90 days before cutoff to calculate temporal trends.
   // We'll expand search radius to get nearby counts.
-  const issues = await Issue.find({
+  // Fetch ONLY verified genuine operational issues before cutoffDate
+  const issues = await Issue.find(buildGenuineOperationalFilter({
     createdAt: { $gte: recentCutoff90, $lte: cutoff },
     'coordinates.coordinates': { $exists: true, $ne: [] }
-  }).lean();
+  })).lean();
 
   const features = {
     // Geographic

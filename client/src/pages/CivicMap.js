@@ -104,34 +104,6 @@ const createCustomMarkerIcon = (issue, isSelected) => {
   });
 };
 
-// Custom Cluster Marker Icon Generator
-const createClusterIcon = (count, primaryColor = '#1d61f2') => {
-  const html = `
-    <div style="
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background-color: ${primaryColor}e6;
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 3px solid #ffffff;
-      box-shadow: 0 4px 14px ${primaryColor}66;
-    ">
-      ${count}
-    </div>
-  `;
-  return L.divIcon({
-    html,
-    className: 'custom-leaflet-cluster',
-    iconSize: [44, 44],
-    iconAnchor: [22, 22]
-  });
-};
-
 // Map View Controller Subcomponent (Handles Pan/Zoom Programmatically)
 function MapViewController({ center, zoom }) {
   const map = useMap();

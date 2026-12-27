@@ -26,11 +26,11 @@ router.get('/command-center/system-status', commandCenterController.getSystemSta
 // --- GEMINI CORE FOUNDATION DIAGNOSTICS ---
 const { getStaticDiagnostics, performSmokeTest } = require('../services/gemini/geminiDiagnostics');
 router.get('/gemini/diagnostics', (req, res) => {
-  res.json(getStaticDiagnostics());
+    res.json(getStaticDiagnostics());
 });
 router.post('/gemini/smoke-test', async (req, res) => {
-  const result = await performSmokeTest(req.body);
-  res.json(result);
+    const result = await performSmokeTest(req.body);
+    res.json(result);
 });
 
 // --- LIVE MAP GIS SUMMARY ---
@@ -60,7 +60,7 @@ router.post('/citizens/:id/message', adminCitizensController.messageCitizen);
 router.get('/workers', async (req, res) => {
     try {
         const workers = await User.find({ role: 'worker' }).select('-password').lean();
-        
+
         // Fetch issue workload aggregates for workers
         const workerIds = workers.map(w => w._id);
         const issues = await Issue.find({ assignedTo: { $in: workerIds } }).select('assignedTo status priority sla createdAt').lean();
@@ -70,7 +70,7 @@ router.get('/workers', async (req, res) => {
             const assignedTasks = workerIssues.filter(i => ['assigned', 'in_progress'].includes(i.status)).length;
             const completedTasks = workerIssues.filter(i => ['resolved', 'closed'].includes(i.status)).length;
             const overdueTasks = workerIssues.filter(i => i.sla?.isBreached && !['resolved', 'closed'].includes(i.status)).length;
-            
+
             return {
                 ...worker,
                 dutyStatus: worker.dutyStatus || 'on_duty',
@@ -130,11 +130,11 @@ router.post('/create-worker', async (req, res) => {
         if (user) return res.status(400).json({ message: "User with this email already exists" });
 
         const hashedPassword = await bcrypt.hash(password, 10);
-        user = new User({ 
-            name, 
-            email, 
+        user = new User({
+            name,
+            email,
             phone,
-            password: hashedPassword, 
+            password: hashedPassword,
             role: 'worker',
             department: department || 'Other',
             dutyStatus: dutyStatus || 'on_duty'
@@ -150,15 +150,15 @@ router.post('/create-worker', async (req, res) => {
             details: { email, department }
         });
 
-        res.status(201).json({ 
-            message: "Worker created successfully", 
-            worker: { 
-                _id: user._id, 
-                name, 
-                email, 
+        res.status(201).json({
+            message: "Worker created successfully",
+            worker: {
+                _id: user._id,
+                name,
+                email,
                 department: user.department,
-                dutyStatus: user.dutyStatus 
-            } 
+                dutyStatus: user.dutyStatus
+            }
         });
     } catch (err) {
         console.error('Error creating worker:', err);
@@ -174,18 +174,18 @@ router.put('/workers/:id', async (req, res) => {
         if (!user || user.role !== 'worker') {
             return res.status(404).json({ message: "Worker not found" });
         }
-        
+
         const oldDept = user.department;
         user.name = name || user.name;
         user.email = email || user.email;
         user.phone = phone !== undefined ? phone : user.phone;
         user.department = department || user.department;
         if (dutyStatus) user.dutyStatus = dutyStatus;
-        
+
         if (password) {
             user.password = await bcrypt.hash(password, 10);
         }
-        
+
         await user.save();
 
         await logAudit({
@@ -197,13 +197,13 @@ router.put('/workers/:id', async (req, res) => {
             details: { department: user.department, oldDepartment: oldDept, dutyStatus: user.dutyStatus }
         });
 
-        res.json({ 
-            _id: user._id, 
-            name: user.name, 
-            email: user.email, 
-            department: user.department, 
+        res.json({
+            _id: user._id,
+            name: user.name,
+            email: user.email,
+            department: user.department,
             dutyStatus: user.dutyStatus,
-            phone: user.phone 
+            phone: user.phone
         });
     } catch (err) {
         console.error('Error updating worker:', err);
@@ -246,6 +246,9 @@ router.patch('/workers/:id/status', async (req, res) => {
 
 // --- SETTINGS MANAGEMENT ---
 
+const { readiness: RL_GOVERNANCE_READINESS } = require('../config/reinforcementLearning');
+const MIN_RL_GOVERNANCE_FLOOR = RL_GOVERNANCE_READINESS?.minimumEligibleTransitions || 50;
+
 // Get system settings
 router.get('/settings', async (req, res) => {
     try {
@@ -254,7 +257,18 @@ router.get('/settings', async (req, res) => {
             settings = new SystemSettings({ key: 'global' });
             await settings.save();
         }
-        res.json(settings);
+        // Enforce governance minimum floor even on legacy documents
+        if (settings.safetyThresholds && (settings.safetyThresholds.minRequiredRLTransitions || 0) < MIN_RL_GOVERNANCE_FLOOR) {
+            settings.safetyThresholds.minRequiredRLTransitions = MIN_RL_GOVERNANCE_FLOOR;
+            await settings.save();
+        }
+        res.json({
+            ...settings.toObject(),
+            governancePolicy: {
+                minRLTransitionsFloor: MIN_RL_GOVERNANCE_FLOOR,
+                rlGateLocked: true
+            }
+        });
     } catch (err) {
         console.error('Error fetching settings:', err);
         res.status(500).json({ message: "Server error fetching settings" });
@@ -264,36 +278,83 @@ router.get('/settings', async (req, res) => {
 // Update system settings
 router.put('/settings', async (req, res) => {
     try {
-        const { slaHours, optimizationDefaults, safetyThresholds, maintenanceMode } = req.body;
-        
+        const { slaHours, optimizationDefaults, safetyThresholds, supportContact, maintenanceMode } = req.body;
+
         let settings = await SystemSettings.findOne({ key: 'global' });
         if (!settings) {
             settings = new SystemSettings({ key: 'global' });
         }
 
         if (slaHours) {
-            settings.slaHours = {
-                urgent: Number(slaHours.urgent) || settings.slaHours.urgent,
-                high: Number(slaHours.high) || settings.slaHours.high,
-                normal: Number(slaHours.normal) || settings.slaHours.normal,
-                low: Number(slaHours.low) || settings.slaHours.low
-            };
+            const fields = ['urgent', 'high', 'normal', 'low'];
+            for (const f of fields) {
+                if (slaHours[f] !== undefined) {
+                    const v = Number(slaHours[f]);
+                    if (!Number.isFinite(v) || v < 1 || v > 8760) {
+                        return res.status(400).json({ message: `Invalid ${f} SLA hours (must be between 1 and 8760).` });
+                    }
+                    settings.slaHours[f] = v;
+                }
+            }
         }
 
         if (optimizationDefaults) {
-            settings.optimizationDefaults = {
-                workers: Number(optimizationDefaults.workers) || settings.optimizationDefaults.workers,
-                vehicles: Number(optimizationDefaults.vehicles) || settings.optimizationDefaults.vehicles,
-                budget: Number(optimizationDefaults.budget) || settings.optimizationDefaults.budget,
-                workingHours: Number(optimizationDefaults.workingHours) || settings.optimizationDefaults.workingHours
-            };
+            if (optimizationDefaults.workers !== undefined) {
+                const w = Number(optimizationDefaults.workers);
+                if (!Number.isFinite(w) || w < 1) return res.status(400).json({ message: 'Default workers must be at least 1.' });
+                settings.optimizationDefaults.workers = w;
+            }
+            if (optimizationDefaults.vehicles !== undefined) {
+                const v = Number(optimizationDefaults.vehicles);
+                if (!Number.isFinite(v) || v < 0) return res.status(400).json({ message: 'Default vehicles cannot be negative.' });
+                settings.optimizationDefaults.vehicles = v;
+            }
+            if (optimizationDefaults.budget !== undefined) {
+                const b = Number(optimizationDefaults.budget);
+                if (!Number.isFinite(b) || b < 0) return res.status(400).json({ message: 'Default optimization budget cannot be negative.' });
+                settings.optimizationDefaults.budget = b;
+            }
+            if (optimizationDefaults.workingHours !== undefined) {
+                const h = Number(optimizationDefaults.workingHours);
+                if (!Number.isFinite(h) || h < 1) return res.status(400).json({ message: 'Default working hours must be at least 1.' });
+                settings.optimizationDefaults.workingHours = h;
+            }
         }
 
         if (safetyThresholds) {
-            settings.safetyThresholds = {
-                maxBudgetPerIntervention: Number(safetyThresholds.maxBudgetPerIntervention) || settings.safetyThresholds.maxBudgetPerIntervention,
-                minRequiredRLTransitions: Number(safetyThresholds.minRequiredRLTransitions) || settings.safetyThresholds.minRequiredRLTransitions,
-                minEvaluationDelayHours: Number(safetyThresholds.minEvaluationDelayHours) || settings.safetyThresholds.minEvaluationDelayHours
+            if (safetyThresholds.minRequiredRLTransitions !== undefined) {
+                const requestedMin = Number(safetyThresholds.minRequiredRLTransitions);
+                if (!Number.isFinite(requestedMin) || requestedMin < MIN_RL_GOVERNANCE_FLOOR) {
+                    return res.status(400).json({
+                        message: `Governance safety gate: Minimum RL transitions cannot be lowered below ${MIN_RL_GOVERNANCE_FLOOR}.`
+                    });
+                }
+                settings.safetyThresholds.minRequiredRLTransitions = requestedMin;
+            }
+            if (safetyThresholds.maxBudgetPerIntervention !== undefined) {
+                const maxB = Number(safetyThresholds.maxBudgetPerIntervention);
+                if (!Number.isFinite(maxB) || maxB < 100) {
+                    return res.status(400).json({ message: 'Max budget per intervention must be at least 100.' });
+                }
+                settings.safetyThresholds.maxBudgetPerIntervention = maxB;
+            }
+            if (safetyThresholds.minEvaluationDelayHours !== undefined) {
+                const delay = Number(safetyThresholds.minEvaluationDelayHours);
+                if (!Number.isFinite(delay) || delay < 1) {
+                    return res.status(400).json({ message: 'Evaluation minimum observation delay must be at least 1 hour.' });
+                }
+                settings.safetyThresholds.minEvaluationDelayHours = delay;
+            }
+        }
+
+        if (supportContact && typeof supportContact === 'object') {
+            settings.supportContact = {
+                email: String(supportContact.email || '').trim().slice(0, 120),
+                phone: String(supportContact.phone || '').trim().slice(0, 40),
+                phoneHours: String(supportContact.phoneHours || '').trim().slice(0, 80),
+                address: String(supportContact.address || '').trim().slice(0, 200),
+                addressHours: String(supportContact.addressHours || '').trim().slice(0, 80),
+                responseTimeText: String(supportContact.responseTimeText || '').trim().slice(0, 160)
             };
         }
 
@@ -301,7 +362,7 @@ router.put('/settings', async (req, res) => {
             settings.maintenanceMode = Boolean(maintenanceMode);
         }
 
-        settings.updatedBy = req.user.id;
+        settings.updatedBy = req.user.id || req.user._id;
         settings.updatedAt = new Date();
         await settings.save();
 
@@ -311,10 +372,19 @@ router.put('/settings', async (req, res) => {
             targetType: 'SystemSettings',
             targetId: settings._id,
             targetLabel: 'Global System Settings',
-            details: { slaHours: settings.slaHours, optimizationDefaults: settings.optimizationDefaults }
+            details: { slaHours: settings.slaHours, optimizationDefaults: settings.optimizationDefaults, safetyThresholds: settings.safetyThresholds }
         });
 
-        res.json({ message: "Settings updated successfully", settings });
+        res.json({
+            message: "Settings updated successfully",
+            settings: {
+                ...settings.toObject(),
+                governancePolicy: {
+                    minRLTransitionsFloor: MIN_RL_GOVERNANCE_FLOOR,
+                    rlGateLocked: true
+                }
+            }
+        });
     } catch (err) {
         console.error('Error updating settings:', err);
         res.status(500).json({ message: "Server error updating settings" });

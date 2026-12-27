@@ -126,8 +126,8 @@ router.post('/tickets', auth, upload.array('attachments', 3), async (req, res) =
       relatedIssueId: validRelatedIssueId,
       attachments: attachmentUrls,
       messages: [{
-        sender: req.user.name || req.user.username || 'Citizen',
-        senderRole: 'citizen',
+        sender: req.user.name || req.user.username || 'User',
+        senderRole: req.user.role || 'citizen',
         text: description.trim(),
         createdAt: new Date()
       }]
@@ -228,6 +228,24 @@ router.post('/tickets/:id/reply', auth, async (req, res) => {
   } catch (err) {
     console.error('Ticket reply error:', err);
     res.status(500).json({ message: 'Failed to add reply' });
+  }
+});
+
+// GET /api/support/admin/tickets - Admin view of all support tickets
+router.get('/admin/tickets', auth, async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Admin access required' });
+    }
+    const tickets = await SupportTicket.find()
+      .populate('userId', 'name email role')
+      .populate('relatedIssueId', 'title status location')
+      .sort({ createdAt: -1 })
+      .limit(100);
+    res.json({ tickets });
+  } catch (err) {
+    console.error('Admin fetch tickets error:', err);
+    res.status(500).json({ message: 'Failed to fetch support tickets' });
   }
 });
 

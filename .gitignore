@@ -5,6 +5,7 @@ server/node_modules/
 
 # Local DB & Data
 server/data/temp_mongo_db/
+server/data/backups/
 server/uploads/*
 !server/uploads/.gitkeep
 

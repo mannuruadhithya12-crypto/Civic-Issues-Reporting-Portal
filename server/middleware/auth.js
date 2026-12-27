@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { getJwtSecret } = require('../config/validateEnv');
 
 const auth = async (req, res, next) => {
     const authHeader = req.header('Authorization');
@@ -30,7 +31,7 @@ const auth = async (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
+        const decoded = jwt.verify(token, getJwtSecret());
 
         let user = null;
         const userId = decoded.id || decoded._id;

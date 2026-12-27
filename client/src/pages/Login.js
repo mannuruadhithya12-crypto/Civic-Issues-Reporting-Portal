@@ -5,6 +5,7 @@ import api from '../services/api';
 import '../styles/login.css';
 
 const Login = () => {
+    const [selectedRole, setSelectedRole] = useState('citizen');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -34,6 +35,20 @@ const Login = () => {
         };
         fetchStats();
     }, []);
+
+    const handleRoleTabClick = (roleKey) => {
+        setSelectedRole(roleKey);
+        if (roleKey === 'admin') {
+            setEmail('admin@civic.gov');
+            setPassword('admin123');
+        } else if (roleKey === 'worker') {
+            setEmail('worker@civic.gov');
+            setPassword('worker123');
+        } else {
+            setEmail('ar1@gmail.com');
+            setPassword('password123');
+        }
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -220,6 +235,37 @@ const Login = () => {
                                     <span>{error}</span>
                                 </div>
                             )}
+
+                            {/* Role Selector Tabs */}
+                            <div style={{ display: 'flex', gap: '8px', padding: '4px', backgroundColor: '#f1f5f9', borderRadius: '12px', marginBottom: '8px' }}>
+                                {[
+                                    { key: 'citizen', label: 'Citizen', icon: '👤' },
+                                    { key: 'worker', label: 'Field Worker', icon: '👷' },
+                                    { key: 'admin', label: 'Admin', icon: '⚡' }
+                                ].map((tab) => (
+                                    <button
+                                        key={tab.key}
+                                        type="button"
+                                        onClick={() => handleRoleTabClick(tab.key)}
+                                        style={{
+                                            flex: 1,
+                                            padding: '8px 4px',
+                                            borderRadius: '9px',
+                                            fontSize: '12px',
+                                            fontWeight: '700',
+                                            border: 'none',
+                                            cursor: 'pointer',
+                                            transition: 'all 0.2s ease',
+                                            backgroundColor: selectedRole === tab.key ? '#ffffff' : 'transparent',
+                                            color: selectedRole === tab.key ? '#1d4ed8' : '#64748b',
+                                            boxShadow: selectedRole === tab.key ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+                                        }}
+                                    >
+                                        <span style={{ marginRight: '4px' }}>{tab.icon}</span>
+                                        {tab.label}
+                                    </button>
+                                ))}
+                            </div>
 
                             {/* Form */}
                             <form onSubmit={handleSubmit} className="flex flex-col gap-4">

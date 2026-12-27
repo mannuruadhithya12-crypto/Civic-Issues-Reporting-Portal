@@ -202,18 +202,22 @@ exports.getDashboardData = async (req, res) => {
       aiExplanation: "Analysis synthesized from live issue descriptions, geospatial clustering, and historical resolution SLA data."
     };
 
-    // 7. Predictive Intelligence
+    // 7. Predictive Intelligence (Strictly real model predictions; never hardcoded areas)
     const modelStatus = getModelStatus();
     let predictions = [];
 
     if (modelStatus.status === 'READY' || modelStatus.status === 'LOW_CONFIDENCE') {
-      predictions = [
-        { area: 'Central District', riskLevel: 'High Risk', trend: 'up' },
-        { area: 'Riverside Area', riskLevel: 'Medium Risk', trend: 'up' },
-        { area: 'West End', riskLevel: 'Medium Risk', trend: 'up' }
-      ];
-    } else {
-      predictions = [];
+      try {
+        const geoPred = await predictGeographicRisk({});
+        const areas = Array.isArray(geoPred?.predictions) ? geoPred.predictions : [];
+        predictions = areas.slice(0, 5).map(p => ({
+          area: p.areaName || p.gridId || 'Service Grid Cell',
+          riskLevel: p.riskLevel || (p.probability >= 0.7 ? 'High Risk' : 'Elevated Risk'),
+          probability: typeof p.probability === 'number' ? Math.round(p.probability * 100) : null
+        }));
+      } catch (pErr) {
+        predictions = [];
+      }
     }
 
     res.json({
@@ -234,8 +238,9 @@ exports.getDashboardData = async (req, res) => {
       priorityDistribution: priorityBreakdown,
       aiAnalysis,
       predictiveIntelligence: {
-        status: modelStatus.status === 'NOT_TRAINED' ? 'INSUFFICIENT_DATA' : (modelStatus.status || 'AVAILABLE'),
-        timeframe: "Next 30 Days (High Risk Areas)",
+        status: modelStatus.status === 'NOT_TRAINED' ? 'INSUFFICIENT_DATA' : (modelStatus.status || 'UNAVAILABLE'),
+        timeframe: "Next 7 Days (250m Grid Activity Prediction)",
+        modelMetadata: modelStatus,
         predictions
       }
     });
@@ -244,6 +249,12 @@ exports.getDashboardData = async (req, res) => {
     console.error("Intelligence Dashboard Endpoint Error:", err);
     res.status(500).json({ error: "Server error generating intelligence dashboard" });
   }
+};
+
+const escapeCsvCell = (val) => {
+  const str = String(val ?? '').replace(/\r?\n/g, ' ');
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
 };
 
 /**
@@ -255,18 +266,18 @@ exports.exportReport = async (req, res) => {
 
     const csvHeader = "Issue ID,Title,Department,Priority,Status,Location,Created At\n";
     const csvRows = issues.map(issue => [
-      issue._id,
-      `"${(issue.title || '').replace(/"/g, '""')}"`,
-      issue.department || 'Other',
-      issue.priority || 'normal',
-      issue.status || 'reported',
-      `"${(issue.locationName || '').replace(/"/g, '""')}"`,
-      new Date(issue.createdAt).toISOString()
+      escapeCsvCell(issue._id),
+      escapeCsvCell(issue.title || ''),
+      escapeCsvCell(issue.department || 'Other'),
+      escapeCsvCell(issue.priority || 'normal'),
+      escapeCsvCell(issue.status || 'reported'),
+      escapeCsvCell(issue.locationName || ''),
+      escapeCsvCell(new Date(issue.createdAt).toISOString())
     ].join(','));
 
     const csv = csvHeader + csvRows.join('\n');
 
-    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename=civic_intelligence_report_${Date.now()}.csv`);
     res.send(csv);
   } catch (err) {
@@ -631,7 +642,7 @@ exports.explainHotspot = async (req, res) => {
           cached: result.cached,
           modelVersion: result.modelVersion
         }
-      }).catch(() => {});
+      }).catch(() => { });
     }
 
     return res.status(200).json(result);
@@ -690,6 +701,11 @@ exports.explainPrediction = async (req, res) => {
       lat = rawLat;
       lon = rawLon;
       category = decodeURIComponent(match[3]).replace(/_/g, ' ');
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: `Malformed prediction identifier '${predictionId}'. Expected format: 'pred-<lat>_<lon>-<category>'.`
+      });
     }
   }
 
@@ -750,7 +766,7 @@ exports.explainPrediction = async (req, res) => {
           cached: result.metadata?.cached || false,
           modelVersion: result.metadata?.modelVersion || prediction.modelVersion
         }
-      }).catch(() => {});
+      }).catch(() => { });
     }
 
     return res.status(200).json(result);

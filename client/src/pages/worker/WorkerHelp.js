@@ -1,120 +1,225 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import api from '../../services/api';
+import {
+    PageHeader,
+    StatusBadge,
+    PriorityBadge,
+    EmptyState,
+    Toast
+} from '../../components/ui';
+import {
+    HelpCircleIcon,
+    WrenchIcon,
+    ShieldIcon,
+    FileTextIcon,
+    AlertTriangleIcon
+} from '../../components/ui/Icons';
+
+const WORKER_FAQS = [
+    {
+        q: 'How do I start and complete a field task?',
+        a: 'Open any assigned task from My Tasks, inspect its photo evidence and map pin, click Start Work to transition to In Progress, record progress notes as needed, and upload an after-work completion photo (JPEG/PNG up to 5 MB) with resolution notes.'
+    },
+    {
+        q: 'What should I do if a site is blocked or hazardous?',
+        a: 'Do not proceed with unsafe work. Report a Field Blocker directly inside the Task Details page or submit a Blocked Task / Safety Incident report below so dispatch can reallocate equipment or support.'
+    },
+    {
+        q: 'How does the AI Field Assistant prioritize recommendations?',
+        a: 'Recommendations are grounded strictly in your active assignments and department SOPs. All AI notes and safety reminders are advisory—follow supervisor instructions and approved municipal safety rules.'
+    }
+];
 
 const WorkerHelp = () => {
-    const [searchQuery, setSearchQuery] = useState('');
-    const [activeFaq, setActiveFaq] = useState(null);
+    const [contactInfo, setContactInfo] = useState(null);
+    const [tickets, setTickets] = useState([]);
+    const [form, setForm] = useState({
+        subject: '',
+        category: 'TECHNICAL',
+        priority: 'HIGH',
+        description: ''
+    });
+    const [submitting, setSubmitting] = useState(false);
+    const [toast, setToast] = useState(null);
 
-    const faqs = [
-        {
-            id: 1,
-            question: 'How do I log materials used for a task?',
-            answer: 'When you arrive at the task location, click "Start Work". Once you are finished, click "Complete Task". In the Execution Wizard, you will see a field for "Materials Used". Enter all materials there before submitting your final report.'
-        },
-        {
-            id: 2,
-            question: 'What if I cannot find the location?',
-            answer: 'Use the "Navigate" button on the Task Details page to open Google Maps or Apple Maps with the exact GPS coordinates. If you still cannot locate the issue, please contact dispatch or add a comment to the task.'
-        },
-        {
-            id: 3,
-            question: 'The issue requires different equipment than what I have.',
-            answer: 'If you arrive and realize you need different equipment, go to the Task Details page and add a comment explaining the situation. Then, contact dispatch to reassign or delay the task.'
-        },
-        {
-            id: 4,
-            question: 'How do I change my password?',
-            answer: 'Go to "My Profile" from the sidebar navigation. Scroll down to the "Personal Information" section where you will find the option to change your password.'
+    useEffect(() => {
+        api.get('/support/contact-info')
+            .then((res) => setContactInfo(res?.data || { isConfigured: false }))
+            .catch(() => setContactInfo({ isConfigured: false }));
+
+        api.get('/support/tickets')
+            .then((res) => setTickets(Array.isArray(res?.data) ? res.data : []))
+            .catch(() => setTickets([]));
+    }, []);
+
+    const handleSubmitIncident = async (e) => {
+        e.preventDefault();
+        if (!form.subject.trim() || !form.description.trim()) {
+            setToast({ type: 'error', message: 'Please provide a subject and detailed description.' });
+            return;
         }
-    ];
-
-    const filteredFaqs = faqs.filter(faq => 
-        faq.question.toLowerCase().includes(searchQuery.toLowerCase()) || 
-        faq.answer.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+        setSubmitting(true);
+        try {
+            const res = await api.post('/support/tickets', form);
+            setTickets((prev) => [res.data, ...prev]);
+            setForm({ subject: '', category: 'TECHNICAL', priority: 'HIGH', description: '' });
+            setToast({ type: 'success', message: 'Incident / support ticket sent to operations dispatch.' });
+        } catch (err) {
+            setToast({ type: 'error', message: err?.response?.data?.message || 'Unable to submit support request.' });
+        } finally {
+            setSubmitting(false);
+        }
+    };
 
     return (
-        <div className="w-page-wrapper" style={{ backgroundColor: '#f9fafb', padding: '1.5rem', minHeight: '100vh' }}>
-            <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-                <div style={{ textAlign: 'center', marginBottom: '3rem', padding: '2rem 0' }}>
-                    <h1 style={{ fontSize: '2.5rem', fontWeight: 800, margin: '0 0 1rem 0', color: 'var(--w-neutral-900)' }}>How can we help you?</h1>
-                    <p style={{ color: 'var(--w-neutral-500)', fontSize: '1.125rem', maxWidth: '600px', margin: '0 auto 2rem auto' }}>Search our knowledge base or browse frequently asked questions below to find the answers you need.</p>
-                    
-                    <div style={{ position: 'relative', maxWidth: '600px', margin: '0 auto' }}>
-                        <span style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--w-neutral-400)', fontSize: '1.25rem' }}>🔍</span>
-                        <input 
-                            type="text" 
-                            style={{ 
-                                width: '100%', padding: '1rem 1rem 1rem 3rem', 
-                                border: '1px solid var(--w-neutral-300)', borderRadius: '9999px', 
-                                fontSize: '1.125rem', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' 
-                            }}
-                            placeholder="Search for articles, guides, or FAQs..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                    </div>
-                </div>
+        <div className="cc-page">
+            <Toast toast={toast} onDismiss={() => setToast(null)} />
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem', marginBottom: '3rem' }}>
-                    <div className="w-card" style={{ padding: '2rem', textAlign: 'center', cursor: 'pointer', transition: 'transform 0.2s', ':hover': { transform: 'translateY(-5px)' } }}>
-                        <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📖</div>
-                        <h3 style={{ margin: '0 0 0.5rem 0', color: 'var(--w-neutral-900)' }}>Worker Manual</h3>
-                        <p style={{ color: 'var(--w-neutral-500)', fontSize: '0.875rem', margin: 0 }}>Comprehensive guide to using the CivicConnect Worker Portal.</p>
-                    </div>
-                    <div className="w-card" style={{ padding: '2rem', textAlign: 'center', cursor: 'pointer', transition: 'transform 0.2s' }}>
-                        <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📞</div>
-                        <h3 style={{ margin: '0 0 0.5rem 0', color: 'var(--w-neutral-900)' }}>Contact Dispatch</h3>
-                        <p style={{ color: 'var(--w-neutral-500)', fontSize: '0.875rem', margin: 0 }}>Reach out to dispatch directly for immediate assistance.</p>
-                        <div style={{ marginTop: '1rem', fontWeight: 600, color: 'var(--w-primary)' }}>1-800-CIVIC-OPS</div>
-                    </div>
-                    <div className="w-card" style={{ padding: '2rem', textAlign: 'center', cursor: 'pointer', transition: 'transform 0.2s' }}>
-                        <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🚨</div>
-                        <h3 style={{ margin: '0 0 0.5rem 0', color: 'var(--w-neutral-900)' }}>Report an Incident</h3>
-                        <p style={{ color: 'var(--w-neutral-500)', fontSize: '0.875rem', margin: 0 }}>File a report for workplace hazards or on-site accidents.</p>
-                    </div>
-                </div>
+            <PageHeader
+                title="Field Worker Help & Safety Support"
+                subtitle="Standard operating manuals, verified supervisor contacts, and incident reporting"
+                icon={<HelpCircleIcon size={20} />}
+            />
 
-                <div className="w-card" style={{ padding: '2rem' }}>
-                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700, margin: '0 0 1.5rem 0', color: 'var(--w-neutral-900)' }}>Frequently Asked Questions</h2>
-                    
-                    {filteredFaqs.length === 0 ? (
-                        <p style={{ color: 'var(--w-neutral-500)' }}>No FAQs match your search.</p>
+            {/* Guidance Cards */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
+                <section className="cc-card">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                        <FileTextIcon size={18} />
+                        <h2 className="cc-card-title" style={{ margin: 0 }}>Worker Manual</h2>
+                    </div>
+                    <p style={{ margin: 0, fontSize: 13, color: 'var(--cc-text-secondary)', lineHeight: 1.5 }}>
+                        Verify assigned task boundaries, upload clear photographic proof of work, and keep progress timelines updated for municipal SLA auditability.
+                    </p>
+                </section>
+
+                <section className="cc-card">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                        <WrenchIcon size={18} />
+                        <h2 className="cc-card-title" style={{ margin: 0 }}>Supervisor & Dispatch Contact</h2>
+                    </div>
+                    {contactInfo?.isConfigured ? (
+                        <div style={{ fontSize: 13, color: 'var(--cc-text-secondary)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            {contactInfo.email && <div><strong>Email:</strong> {contactInfo.email}</div>}
+                            {contactInfo.phone && <div><strong>Phone:</strong> {contactInfo.phone}</div>}
+                            {contactInfo.phoneHours && <div>{contactInfo.phoneHours}</div>}
+                        </div>
                     ) : (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                            {filteredFaqs.map(faq => (
-                                <div 
-                                    key={faq.id} 
-                                    style={{ 
-                                        border: '1px solid var(--w-neutral-200)', 
-                                        borderRadius: '8px',
-                                        overflow: 'hidden'
-                                    }}
-                                >
-                                    <button 
-                                        style={{ 
-                                            width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                                            padding: '1.25rem 1.5rem', background: activeFaq === faq.id ? 'var(--w-neutral-50)' : 'white',
-                                            border: 'none', cursor: 'pointer', textAlign: 'left',
-                                            fontWeight: 600, fontSize: '1rem', color: 'var(--w-neutral-900)'
-                                        }}
-                                        onClick={() => setActiveFaq(activeFaq === faq.id ? null : faq.id)}
-                                    >
-                                        <span>{faq.question}</span>
-                                        <span style={{ transform: activeFaq === faq.id ? 'rotate(180deg)' : 'rotate(0)', transition: 'transform 0.2s' }}>
-                                            ▼
-                                        </span>
-                                    </button>
-                                    
-                                    {activeFaq === faq.id && (
-                                        <div style={{ padding: '0 1.5rem 1.25rem 1.5rem', color: 'var(--w-neutral-600)', lineHeight: 1.6, backgroundColor: 'var(--w-neutral-50)' }}>
-                                            {faq.answer}
+                        <p style={{ margin: 0, fontSize: 13, color: 'var(--cc-text-secondary)', lineHeight: 1.5 }}>
+                            Direct helpline details have not been configured in System Settings. Use the incident escalation form below to contact dispatch.
+                        </p>
+                    )}
+                </section>
+
+                <section className="cc-card">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                        <ShieldIcon size={18} />
+                        <h2 className="cc-card-title" style={{ margin: 0 }}>Safety First Protocol</h2>
+                    </div>
+                    <p style={{ margin: 0, fontSize: 13, color: 'var(--cc-text-secondary)', lineHeight: 1.5 }}>
+                        Wear required PPE before entering active roadways or utility zones. Report energized lines, structural hazards, or blocked access immediately.
+                    </p>
+                </section>
+            </div>
+
+            <div className="cc-grid-main">
+                <section className="cc-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    <h2 className="cc-card-title">Frequently Asked Operational Questions</h2>
+                    {WORKER_FAQS.map((item, idx) => (
+                        <div key={idx} style={{ padding: 12, borderRadius: 8, background: 'var(--cc-bg-subtle)', border: '1px solid var(--cc-border)' }}>
+                            <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--cc-text-heading)', marginBottom: 4 }}>{item.q}</div>
+                            <div style={{ fontSize: 13, color: 'var(--cc-text-secondary)', lineHeight: 1.5 }}>{item.a}</div>
+                        </div>
+                    ))}
+
+                    <h3 className="cc-card-title" style={{ marginTop: 8 }}>Your Submitted Requests ({tickets.length})</h3>
+                    {tickets.length === 0 ? (
+                        <EmptyState title="No submitted requests" description="Your safety incidents, blocked-task reports, and technical tickets will appear here." />
+                    ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            {tickets.map((t) => (
+                                <div key={t._id} style={{ padding: 12, borderRadius: 8, border: '1px solid var(--cc-border)' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                                        <strong style={{ fontSize: 13 }}>{t.subject}</strong>
+                                        <div style={{ display: 'flex', gap: 6 }}>
+                                            <PriorityBadge priority={String(t.priority || 'medium').toLowerCase()} />
+                                            <StatusBadge status={String(t.status || 'open').toLowerCase()} />
                                         </div>
-                                    )}
+                                    </div>
+                                    <div style={{ fontSize: 12, color: 'var(--cc-text-secondary)', marginTop: 4 }}>{t.description}</div>
                                 </div>
                             ))}
                         </div>
                     )}
-                </div>
+                </section>
+
+                <form className="cc-card" onSubmit={handleSubmitIncident} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <AlertTriangleIcon size={18} />
+                        <h2 className="cc-card-title" style={{ margin: 0 }}>Report Blocker, Safety Incident, or Issue</h2>
+                    </div>
+
+                    <div>
+                        <label htmlFor="wh-type" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Report Category</label>
+                        <select
+                            id="wh-type"
+                            className="cc-select"
+                            style={{ width: '100%' }}
+                            value={form.category}
+                            onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
+                        >
+                            <option value="REPORTING">Blocked Task Escalation</option>
+                            <option value="OTHER">Safety Hazard / Incident</option>
+                            <option value="TECHNICAL">Portal / App Technical Issue</option>
+                            <option value="LOCATION">GPS / Map Discrepancy</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label htmlFor="wh-prio" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Urgency</label>
+                        <select
+                            id="wh-prio"
+                            className="cc-select"
+                            style={{ width: '100%' }}
+                            value={form.priority}
+                            onChange={(e) => setForm((p) => ({ ...p, priority: e.target.value }))}
+                        >
+                            <option value="MEDIUM">Normal</option>
+                            <option value="HIGH">High</option>
+                            <option value="URGENT">Urgent Safety Risk</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label htmlFor="wh-subj" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Subject</label>
+                        <input
+                            id="wh-subj"
+                            type="text"
+                            className="cc-input"
+                            placeholder="Brief summary (e.g., Live wire obstructing pothole site)"
+                            value={form.subject}
+                            onChange={(e) => setForm((p) => ({ ...p, subject: e.target.value }))}
+                            required
+                        />
+                    </div>
+
+                    <div>
+                        <label htmlFor="wh-desc" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Details & Location</label>
+                        <textarea
+                            id="wh-desc"
+                            className="cc-input"
+                            rows={4}
+                            placeholder="Include task ID, street/ward location, and required assistance..."
+                            value={form.description}
+                            onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
+                            required
+                        />
+                    </div>
+
+                    <button type="submit" className="cc-btn cc-btn-primary" disabled={submitting}>
+                        {submitting ? 'Submitting...' : 'Submit Escalation / Support Ticket'}
+                    </button>
+                </form>
             </div>
         </div>
     );

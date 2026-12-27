@@ -16,10 +16,15 @@ import ReportsCenter from '../components/admin/ReportsCenter';
 import AdminNotificationsCenter from '../components/admin/AdminNotificationsCenter';
 import SettingsAuditCenter from '../components/admin/SettingsAuditCenter';
 import AdminCitizensCenter from '../components/admin/AdminCitizensCenter';
+import AdminAIAnalyst from '../components/admin/AdminAIAnalyst';
+import InterventionCenter from '../components/admin/InterventionCenter';
+import AdaptiveIntelligenceCenter from '../components/admin/AdaptiveIntelligenceCenter';
+import RLModelCenter from '../components/admin/RLModelCenter';
+import AdminHelpSupport from '../components/admin/AdminHelpSupport';
 import SubmitIssue from './SubmitIssue';
 
 const AdminDashboard = ({ initialCenter = 'command' }) => {
-    const { user } = useContext(AuthContext);
+    useContext(AuthContext);
     const { subscribe } = useRealTime();
     const { dataMode } = useDataMode();
     
@@ -231,6 +236,11 @@ const AdminDashboard = ({ initialCenter = 'command' }) => {
             setAnalyticsDays={setAnalyticsDays}
             issues={issues}
         />,
+        aiAnalyst: <AdminAIAnalyst />,
+        interventions: <InterventionCenter />,
+        adaptive: <AdaptiveIntelligenceCenter />,
+        rl: <RLModelCenter />,
+        help: <AdminHelpSupport />,
 
         liveMap: <LiveMapCenter onRefreshParent={() => fetchData(true)} />,
         live: <LiveOperationsCenter />,

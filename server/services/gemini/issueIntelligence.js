@@ -186,6 +186,21 @@ const analyzeIssueReport = async ({
 
   // Graceful degradation when Gemini is not configured or disabled
   if (!client.isAvailable()) {
+    try {
+      const { aiGovernanceService, MODULE_IDS, OUTCOMES, ERROR_CATEGORIES } = require('../aiGovernance/aiGovernanceService');
+      aiGovernanceService.recordRequest({
+        moduleId: MODULE_IDS.G2_ISSUE_INTELLIGENCE,
+        serviceName: 'issueIntelligence',
+        modelName: 'deterministic-fallback',
+        promptId: 'pmt_g2_issue_classifier',
+        startedAt: new Date(startTime),
+        completedAt: new Date(),
+        outcome: OUTCOMES.DEGRADED_FALLBACK,
+        errorCategory: ERROR_CATEGORIES.NONE,
+        isFallback: true
+      });
+    } catch (e) {}
+
     return {
       success: false,
       available: false,
@@ -233,7 +248,13 @@ const analyzeIssueReport = async ({
     prompt: userPrompt,
     systemInstruction: ISSUE_INTELLIGENCE_SYSTEM_INSTRUCTION,
     temperature: 0.1,
-    maxOutputTokens: 1024,
+    maxOutputTokens: 2048,
+    governanceContext: {
+      moduleId: 'G2_ISSUE_INTELLIGENCE',
+      promptId: 'pmt_g2_issue_classifier',
+      promptVersion: 'v1.0.0',
+      serviceName: 'issueIntelligence'
+    },
     schemaValidator: (data) => {
       if (!data || typeof data !== 'object') {
         return { isValid: false, error: 'Output is not an object' };
@@ -263,6 +284,19 @@ const analyzeIssueReport = async ({
 
   const catNorm = normalizeCategory(rawData.suggestedCategory);
   if (catNorm.limitation) collectedLimitations.push(catNorm.limitation);
+
+  if (deptNorm.limitation || catNorm.limitation) {
+    try {
+      const { aiGovernanceService } = require('../aiGovernance/aiGovernanceService');
+      aiGovernanceService.recordQuality({
+        moduleId: 'G2_ISSUE_INTELLIGENCE',
+        evaluationType: 'TAXONOMY_NORMALIZATION',
+        outcome: 'NORMALIZED',
+        ruleViolated: deptNorm.limitation ? 'NON_STANDARD_DEPARTMENT' : 'NON_STANDARD_CATEGORY',
+        details: { suggestedDepartment: rawData.suggestedDepartment, suggestedCategory: rawData.suggestedCategory }
+      });
+    } catch (e) {}
+  }
 
   // Enforce field length boundaries
   const cleanTitle = (rawData.suggestedTitle || sanitizedTitle || 'Civic Issue Report').trim().slice(0, 100);

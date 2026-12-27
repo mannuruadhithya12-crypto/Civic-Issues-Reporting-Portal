@@ -10,8 +10,11 @@ const Issue = require('../models/Issue');
 const STATE_SPECIFICATION = require('../ml/reinforcementLearning/stateSpecification');
 const { ACTION_CATALOG, generateActionMask } = require('../ml/reinforcementLearning/actionEncoder');
 const { encodeState } = require('../ml/reinforcementLearning/stateEncoder');
+const DQNAgent = require('../ml/reinforcementLearning/dqn/dqnAgent');
+const AdaptiveStateService = require('../services/adaptiveStateService');
 const { selectAction } = require('../ml/reinforcementLearning/dqn/actionSelector');
-const { getOptimizationPlan } = require('../services/optimizationService');
+const { generateScoredCandidates, optimizePlan } = require('../services/optimizationService');
+const optimizationConfig = require('../config/interventionOptimization');
 const tf = require('@tensorflow/tfjs');
 
 /**
@@ -165,7 +168,7 @@ exports.getInferenceStatus = async (req, res) => {
     try {
         const report = await evaluateDataHealth();
         const activeModel = await RLModel.findOne({ status: 'VALIDATED' });
-        
+
         const isReady = Boolean(activeModel) && (report.trainingEligibleTransitions >= (report.datasetPolicy?.minTransitionsThreshold || 50));
 
         res.json({
@@ -184,20 +187,24 @@ exports.trainDQN = async (req, res) => {
         const adminUserId = req.user ? req.user.id : 'system';
 
         const health = await evaluateDataHealth();
-        const requiredTransitions = health.datasetPolicy?.minTransitionsThreshold || 50;
+        const eligibleTransitions = health.summary?.eligibleTransitions ?? health.trainingEligibleTransitions ?? 0;
+        const requiredTransitions = Math.max(
+            50,
+            health.thresholds?.minimumEligibleTransitions || health.datasetPolicy?.minTransitionsThreshold || 50
+        );
 
-        if (mode === 'production' && health.trainingEligibleTransitions < requiredTransitions) {
+        if (mode !== 'prototype' && (health.readiness !== 'READY_FOR_RL' || eligibleTransitions < requiredTransitions)) {
             return res.status(400).json({
                 success: false,
-                status: 'INSUFFICIENT_DATA',
-                message: `Cannot start production training. Eligible transitions: ${health.trainingEligibleTransitions}, Required: ${requiredTransitions}.`
+                status: health.readiness || 'INSUFFICIENT_DATA',
+                message: `Cannot start production training. Readiness: ${health.readiness || 'INSUFFICIENT_DATA'}, Eligible transitions: ${eligibleTransitions}, Required: ${requiredTransitions}.`
             });
         }
-        
+
         dqnTrainingService.trainDQN(mode || 'production', adminUserId).catch(err => {
             console.error("DQN Training Background Error:", err);
         });
-        
+
         res.json({ success: true, message: "Training initiated asynchronously" });
     } catch (err) {
         if (err.message === 'TRAINING_ALREADY_RUNNING') {
@@ -223,7 +230,7 @@ exports.runInference = async (req, res) => {
         if (!issueId) {
             return res.status(400).json({ success: false, message: "issueId is required for RL inference" });
         }
-        
+
         const issue = await Issue.findById(issueId);
         if (!issue) return res.status(404).json({ success: false, message: "Issue not found" });
 
@@ -251,16 +258,19 @@ exports.runInference = async (req, res) => {
             });
         }
 
-        const stateVector = encodeState(issue);
+        const civicState = AdaptiveStateService.buildState(issue, {}, 'state-v2');
+        const stateVector = civicState?.stateV1?.vector || encodeState({
+            beforeMetrics: { priorityScore: 50, riskScore: 50, slaRisk: 50, openIssues: 1, recurringCount: 0, hotspotLevel: 0, departmentWorkload: 0 }
+        }).vector;
         const resourceAvailability = { workers: 10, vehicles: 5, workingHours: 24, budget: 10000 };
-        const maskObj = generateActionMask(issue.category, resourceAvailability);
+        const maskObj = generateActionMask(issue.department || issue.category, resourceAvailability);
 
         let recommendedActionId = null;
         let recommendedAction = null;
         let qValuesArray = [];
-        
-        const network = await tf.loadLayersModel(`file://${runRecord.modelPath}/model.json`);
-        
+
+        const network = await DQNAgent.loadLayersModelFromFs(runRecord.modelPath);
+
         tf.tidy(() => {
             const stateTensor = tf.tensor2d([stateVector], [1, STATE_SPECIFICATION.dimension]);
             const qValues = network.predict(stateTensor).squeeze();
@@ -297,11 +307,14 @@ exports.shadowRecommendation = async (req, res) => {
         const issue = await Issue.findById(issueId);
         if (!issue) return res.status(404).json({ success: false, message: "Issue not found" });
 
-        const deterministicPlan = await getOptimizationPlan(issueId);
+        const allCandidates = await generateScoredCandidates();
+        const issueCandidates = allCandidates.filter(c => String(c.issueId) === String(issueId));
+        const opt = optimizePlan(issueCandidates, optimizationConfig.DEFAULT_SIMULATION_RESOURCES);
+        const deterministicPlan = { interventions: opt.selectedPlan || [], metrics: opt.metrics };
 
         const activeModel = await RLModel.findOne({ status: 'VALIDATED' }).sort({ createdAt: -1 })
             || await RLModel.findOne({ status: 'PROTOTYPE_ONLY' }).sort({ createdAt: -1 });
-        
+
         if (!activeModel || !activeModel.trainingRunId) {
             return res.json({
                 mode: "SHADOW",
@@ -323,16 +336,19 @@ exports.shadowRecommendation = async (req, res) => {
             });
         }
 
-        const stateVector = encodeState(issue);
+        const civicState = AdaptiveStateService.buildState(issue, {}, 'state-v2');
+        const stateVector = civicState?.stateV1?.vector || encodeState({
+            beforeMetrics: { priorityScore: 50, riskScore: 50, slaRisk: 50, openIssues: 1, recurringCount: 0, hotspotLevel: 0, departmentWorkload: 0 }
+        }).vector;
         const resourceAvailability = { workers: 10, vehicles: 5, workingHours: 24, budget: 10000 };
-        const maskObj = generateActionMask(issue.category, resourceAvailability);
+        const maskObj = generateActionMask(issue.department || issue.category, resourceAvailability);
 
         let recommendedActionId = null;
         let recommendedAction = null;
         let qValuesArray = [];
-        
-        const network = await tf.loadLayersModel(`file://${runRecord.modelPath}/model.json`);
-        
+
+        const network = await DQNAgent.loadLayersModelFromFs(runRecord.modelPath);
+
         tf.tidy(() => {
             const stateTensor = tf.tensor2d([stateVector], [1, STATE_SPECIFICATION.dimension]);
             const qValues = network.predict(stateTensor).squeeze();

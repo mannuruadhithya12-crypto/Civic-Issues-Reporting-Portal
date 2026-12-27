@@ -295,6 +295,19 @@ const CitizenLayout = ({ children }) => {
               </div>
             </Link>
 
+            <Link to="/assistant" className={`citizen-sidebar-link ${isActive('/assistant') ? 'active' : ''}`}>
+              <div className="citizen-sidebar-link-content">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                  <rect x="3" y="11" width="18" height="10" rx="2" />
+                  <circle cx="12" cy="5" r="2" />
+                  <path d="M12 7v4" />
+                  <circle cx="8" cy="16" r="1.5" fill="currentColor" />
+                  <circle cx="16" cy="16" r="1.5" fill="currentColor" />
+                </svg>
+                <span>AI Assistant</span>
+              </div>
+            </Link>
+
             <Link to="/map" className={`citizen-sidebar-link ${isActive('/map') ? 'active' : ''}`}>
               <div className="citizen-sidebar-link-content">
                 <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">

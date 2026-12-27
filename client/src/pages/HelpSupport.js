@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext, useRef } from 'react';
+import React, { useState, useEffect, useContext, useRef, useCallback } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
@@ -50,26 +50,15 @@ function HelpSupport() {
   // Toast Notification State
   const [toast, setToast] = useState(null);
 
-  useEffect(() => {
-    fetchFaqs();
-    fetchContactInfo();
-    if (user) {
-      fetchUserIssues();
-      fetchMyTickets();
-    }
-  }, [user, selectedCategory]);
+  const faqSearchRef = useRef(faqSearch);
+  faqSearchRef.current = faqSearch;
 
-  const showToast = (type, text) => {
-    setToast({ type, text });
-    setTimeout(() => setToast(null), 4000);
-  };
-
-  const fetchFaqs = async () => {
+  const fetchFaqs = useCallback(async () => {
     setLoadingFaqs(true);
     try {
       let url = `/support/faqs?category=${encodeURIComponent(selectedCategory)}`;
-      if (faqSearch.trim()) {
-        url += `&search=${encodeURIComponent(faqSearch.trim())}`;
+      if (faqSearchRef.current.trim()) {
+        url += `&search=${encodeURIComponent(faqSearchRef.current.trim())}`;
       }
       const res = await api.get(url);
       if (res.data && res.data.faqs) {
@@ -80,6 +69,20 @@ function HelpSupport() {
     } finally {
       setLoadingFaqs(false);
     }
+  }, [selectedCategory]);
+
+  useEffect(() => {
+    fetchFaqs();
+    fetchContactInfo();
+    if (user) {
+      fetchUserIssues();
+      fetchMyTickets();
+    }
+  }, [user, fetchFaqs]);
+
+  const showToast = (type, text) => {
+    setToast({ type, text });
+    setTimeout(() => setToast(null), 4000);
   };
 
   const fetchContactInfo = async () => {

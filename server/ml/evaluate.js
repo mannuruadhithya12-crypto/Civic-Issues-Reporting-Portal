@@ -11,16 +11,28 @@ function evaluateModel(y_true, y_pred) {
         else if (y_true[i] === 1 && y_pred[i] === 0) fn++;
     }
 
-    const accuracy = (tp + tn) / y_true.length || 0;
-    const precision = tp / (tp + fp) || 0;
-    const recall = tp / (tp + fn) || 0;
-    const f1 = (precision === 0 && recall === 0) ? 0 : 2 * (precision * recall) / (precision + recall);
+    const positiveSupport = tp + fn;
+    const negativeSupport = tn + fp;
+    const accuracy = y_true.length > 0 ? (tp + tn) / y_true.length : 0;
+    const precision = (tp + fp) > 0 ? tp / (tp + fp) : (positiveSupport === 0 ? null : 0);
+    const recall = positiveSupport > 0 ? tp / positiveSupport : null;
+    const specificity = negativeSupport > 0 ? tn / negativeSupport : null;
+    const f1 = (precision !== null && recall !== null && (precision + recall) > 0)
+        ? 2 * (precision * recall) / (precision + recall)
+        : (positiveSupport === 0 ? null : 0);
+    const balancedAccuracy = (recall !== null && specificity !== null)
+        ? (recall + specificity) / 2
+        : null;
 
     return {
         accuracy: Number(accuracy.toFixed(4)),
-        precision: Number(precision.toFixed(4)),
-        recall: Number(recall.toFixed(4)),
-        f1: Number(f1.toFixed(4)),
+        precision: precision !== null ? Number(precision.toFixed(4)) : null,
+        recall: recall !== null ? Number(recall.toFixed(4)) : null,
+        f1: f1 !== null ? Number(f1.toFixed(4)) : null,
+        specificity: specificity !== null ? Number(specificity.toFixed(4)) : null,
+        balancedAccuracy: balancedAccuracy !== null ? Number(balancedAccuracy.toFixed(4)) : null,
+        positiveSupport,
+        negativeSupport,
         confusionMatrix: { tp, tn, fp, fn }
     };
 }

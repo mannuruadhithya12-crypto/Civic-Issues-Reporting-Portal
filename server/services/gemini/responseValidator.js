@@ -16,6 +16,9 @@ const ERROR_CODES = {
   INVALID_REQUEST: 'GEMINI_INVALID_REQUEST',
   MODEL_ERROR: 'GEMINI_MODEL_ERROR',
   OUTPUT_PARSE_ERROR: 'GEMINI_OUTPUT_PARSE_ERROR',
+  MAX_TOKENS_EXCEEDED: 'GEMINI_MAX_TOKENS_EXCEEDED',
+  TRUNCATED_RESPONSE: 'GEMINI_TRUNCATED_RESPONSE',
+  EMPTY_RESPONSE: 'GEMINI_EMPTY_RESPONSE',
   CONFIG_ERROR: 'GEMINI_CONFIG_ERROR',
   UNKNOWN: 'GEMINI_UNKNOWN_ERROR'
 };
@@ -81,7 +84,7 @@ const extractJsonCandidate = (rawText) => {
     } else {
       throw new GeminiError(
         'Gemini model returned incomplete or truncated JSON (missing closing brace).',
-        ERROR_CODES.OUTPUT_PARSE_ERROR,
+        ERROR_CODES.TRUNCATED_RESPONSE,
         null,
         false
       );
@@ -94,7 +97,7 @@ const extractJsonCandidate = (rawText) => {
     } else {
       throw new GeminiError(
         'Gemini model returned incomplete or truncated JSON (missing closing bracket).',
-        ERROR_CODES.OUTPUT_PARSE_ERROR,
+        ERROR_CODES.TRUNCATED_RESPONSE,
         null,
         false
       );

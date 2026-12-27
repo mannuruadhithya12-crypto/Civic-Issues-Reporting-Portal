@@ -9,7 +9,7 @@ const getAssignedIssues = async (req, res) => {
             return res.status(403).json({ message: "Access denied" });
         }
 
-        const workerQuery = req.user.role === 'worker' 
+        const workerQuery = req.user.role === 'worker'
             ? { assignedTo: req.user._id }
             : { assignedTo: { $exists: true, $ne: null } };
 
@@ -47,7 +47,7 @@ const getAssignedIssues = async (req, res) => {
                 { subCategory: searchRegex },
                 { department: searchRegex }
             ];
-            
+
             if (query.$or) {
                 query = { $and: [workerQuery, { $or: searchOr }] };
             } else {
@@ -77,32 +77,49 @@ const getWorkerDashboard = async (req, res) => {
 
         const workerId = req.user._id;
 
+        const isDemoFilter = req.isDemo ? { isDemo: true } : { isDemo: { $ne: true } };
+
         // Fetch issues assigned to this worker (or all assigned issues if admin)
-        const query = req.user.role === 'worker' 
-            ? { assignedTo: workerId }
-            : {};
+        const query = req.user.role === 'worker'
+            ? { assignedTo: workerId, ...isDemoFilter }
+            : { ...isDemoFilter };
 
         const issues = await Issue.find(query)
             .populate('createdBy', 'name email phone')
             .sort({ createdAt: -1 });
 
-        const assignedTasks = issues.length;
-        const inProgress = issues.filter(i => i && i.status === 'in_progress').length;
-        const completed = issues.filter(i => i && (i.status === 'resolved' || i.status === 'closed')).length;
-        const urgentTasks = issues.filter(i => i && (i.priority === 'urgent' || i.priority === 'high' || i.sla?.isBreached)).length;
+        const isCompletedStatus = (st) => st === 'resolved' || st === 'closed';
+        const activeIssues = issues.filter(i => i && !isCompletedStatus(i.status) && i.status !== 'rejected');
 
-        // Today tasks count
+        const assignedTasks = activeIssues.length;
+        const totalTasks = issues.length;
+        const inProgress = issues.filter(i => i && i.status === 'in_progress').length;
+        const completed = issues.filter(i => i && isCompletedStatus(i.status)).length;
+        const urgentTasks = activeIssues.filter(i => i && (i.priority === 'urgent' || i.priority === 'high' || i.sla?.isBreached)).length;
+
+        const now = new Date();
         const startOfToday = new Date();
         startOfToday.setHours(0, 0, 0, 0);
+        const endOfToday = new Date(startOfToday);
+        endOfToday.setHours(23, 59, 59, 999);
+
         const newTodayCount = issues.filter(i => i && new Date(i.assignedAt || i.createdAt) >= startOfToday).length;
+        const dueTodayCount = activeIssues.filter(i => i.sla?.dueAt && new Date(i.sla.dueAt) >= startOfToday && new Date(i.sla.dueAt) <= endOfToday).length;
+        const overdueCount = activeIssues.filter(i => i.sla?.isBreached || (i.sla?.dueAt && new Date(i.sla.dueAt) < now)).length;
 
-        const completionRate = assignedTasks > 0 ? Math.round((completed / assignedTasks) * 100) : 0;
+        const completionRate = totalTasks > 0 ? Math.round((completed / totalTasks) * 100) : 0;
 
-        // Today's tasks (assigned tasks)
-        const todayTasks = issues;
+        // Today's priority tasks (active tasks first)
+        const todayTasks = activeIssues.length > 0 ? activeIssues : issues;
 
-        // Nearby tasks (with valid coordinates array)
-        const nearbyTasks = issues.filter(i => i && i.coordinates && Array.isArray(i.coordinates.coordinates) && i.coordinates.coordinates.length === 2);
+        // Nearby tasks (with strictly validated finite GeoJSON coordinates [lng, lat])
+        const nearbyTasks = issues.filter(i => {
+            const coords = i?.coordinates?.coordinates;
+            if (!Array.isArray(coords) || coords.length < 2) return false;
+            const lng = Number(coords[0]);
+            const lat = Number(coords[1]);
+            return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat !== 0 || lng !== 0);
+        });
 
         // Recent activity
         let recentActivity = [];
@@ -161,10 +178,13 @@ const getWorkerDashboard = async (req, res) => {
         res.json({
             stats: {
                 assignedTasks,
+                totalTasks,
                 inProgress,
                 completed,
                 urgentTasks,
                 newTodayCount,
+                dueTodayCount,
+                overdueCount,
                 completionRate
             },
             todayTasks,
@@ -229,8 +249,8 @@ const startTask = async (req, res) => {
             return res.status(404).json({ message: "Task not found" });
         }
 
-        if (issue.assignedTo && issue.assignedTo.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
-            return res.status(403).json({ message: "Not authorized. Task is assigned to another worker." });
+        if (!issue.assignedTo || (issue.assignedTo.toString() !== req.user._id.toString() && req.user.role !== 'admin')) {
+            return res.status(403).json({ message: "Not authorized. Task is not assigned to you." });
         }
 
         issue.status = 'in_progress';
@@ -293,8 +313,8 @@ const completeTask = async (req, res) => {
             return res.status(404).json({ message: "Task not found" });
         }
 
-        if (issue.assignedTo && issue.assignedTo.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
-            return res.status(403).json({ message: "Not authorized. Task is assigned to another worker." });
+        if (!issue.assignedTo || (issue.assignedTo.toString() !== req.user._id.toString() && req.user.role !== 'admin')) {
+            return res.status(403).json({ message: "Not authorized. Task is not assigned to you." });
         }
 
         issue.status = 'resolved';
@@ -359,8 +379,8 @@ const uploadEvidence = async (req, res) => {
             return res.status(404).json({ message: "Task not found" });
         }
 
-        if (issue.assignedTo && issue.assignedTo.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
-            return res.status(403).json({ message: "Not authorized." });
+        if (!issue.assignedTo || (issue.assignedTo.toString() !== req.user._id.toString() && req.user.role !== 'admin')) {
+            return res.status(403).json({ message: "Not authorized. Task is not assigned to you." });
         }
 
         if (req.file) {
@@ -387,12 +407,136 @@ const uploadEvidence = async (req, res) => {
     }
 };
 
+const recordProgress = async (req, res) => {
+    try {
+        if (req.user.role !== 'worker' && req.user.role !== 'admin') {
+            return res.status(403).json({ message: "Access denied" });
+        }
+
+        const mongoose = require('mongoose');
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ message: "Invalid task ID" });
+        }
+
+        const issue = await Issue.findById(req.params.id);
+        if (!issue) {
+            return res.status(404).json({ message: "Task not found" });
+        }
+
+        if (!issue.assignedTo || (issue.assignedTo.toString() !== req.user._id.toString() && req.user.role !== 'admin')) {
+            return res.status(403).json({ message: "Not authorized. Task is not assigned to you." });
+        }
+
+        const note = (req.body.note || req.body.progressNote || '').trim();
+        if (!note && !req.file) {
+            return res.status(400).json({ message: "Progress note or photo evidence is required" });
+        }
+
+        if (req.file) {
+            const imagePath = `/uploads/${req.file.filename}`;
+            if (!issue.images) issue.images = [];
+            issue.images.push(imagePath);
+        }
+
+        if (note) {
+            if (!issue.comments) issue.comments = [];
+            issue.comments.push({
+                text: `[Field Progress] ${note}`,
+                by: req.user.name || req.user.email || 'Worker',
+                at: new Date()
+            });
+        }
+
+        if (!issue.timeline) issue.timeline = [];
+        issue.timeline.push({
+            at: new Date(),
+            who: req.user.name || req.user.username || 'Worker',
+            text: note ? `Progress update: ${note}` : 'Uploaded progress evidence photo',
+            status: issue.status
+        });
+
+        await issue.save();
+        res.json(issue);
+    } catch (err) {
+        console.error("recordProgress error:", err);
+        res.status(500).json({ message: "Server error recording progress" });
+    }
+};
+
+const reportBlocker = async (req, res) => {
+    try {
+        if (req.user.role !== 'worker' && req.user.role !== 'admin') {
+            return res.status(403).json({ message: "Access denied" });
+        }
+
+        const mongoose = require('mongoose');
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ message: "Invalid task ID" });
+        }
+
+        const issue = await Issue.findById(req.params.id);
+        if (!issue) {
+            return res.status(404).json({ message: "Task not found" });
+        }
+
+        if (!issue.assignedTo || (issue.assignedTo.toString() !== req.user._id.toString() && req.user.role !== 'admin')) {
+            return res.status(403).json({ message: "Not authorized. Task is not assigned to you." });
+        }
+
+        const reason = (req.body.reason || req.body.blockerReason || '').trim();
+        if (!reason) {
+            return res.status(400).json({ message: "Blocker description is required" });
+        }
+
+        if (!issue.comments) issue.comments = [];
+        issue.comments.push({
+            text: `[BLOCKER REPORTED] ${reason}`,
+            by: req.user.name || req.user.email || 'Worker',
+            at: new Date()
+        });
+
+        if (!issue.timeline) issue.timeline = [];
+        issue.timeline.push({
+            at: new Date(),
+            who: req.user.name || req.user.username || 'Worker',
+            text: `Blocker reported: ${reason}`,
+            status: issue.status
+        });
+
+        await issue.save();
+
+        // Notify admins of reported blocker
+        try {
+            const admins = await User.find({ role: 'admin' }).select('_id').lean();
+            if (admins.length > 0) {
+                await Notification.insertMany(admins.map(a => ({
+                    user: a._id,
+                    type: 'worker_blocker',
+                    title: 'Field Blocker Reported',
+                    message: `${req.user.name || 'Field Worker'} reported a blocker on "${issue.title}": ${reason}`,
+                    issue: issue._id,
+                    read: false
+                })));
+            }
+        } catch (nErr) {
+            console.warn('Blocker admin notification notice:', nErr.message);
+        }
+
+        res.json({ message: 'Blocker recorded and escalated to dispatch', issue });
+    } catch (err) {
+        console.error("reportBlocker error:", err);
+        res.status(500).json({ message: "Server error reporting blocker" });
+    }
+};
+
 module.exports = {
     getAssignedIssues,
     getWorkerDashboard,
     getTaskById,
     startTask,
     completeTask,
-    uploadEvidence
+    uploadEvidence,
+    recordProgress,
+    reportBlocker
 };
 

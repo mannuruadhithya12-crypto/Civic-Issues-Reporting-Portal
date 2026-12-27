@@ -21,7 +21,6 @@ function Profile() {
   });
 
   const [initialFormData, setInitialFormData] = useState({});
-  const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState('personal');
 
   // Statistics State
@@ -34,7 +33,6 @@ function Profile() {
     inProgressPercent: '—',
     underReviewPercent: '—'
   });
-  const [loadingStats, setLoadingStats] = useState(true);
 
 
   // Notification Preferences State
@@ -117,7 +115,6 @@ function Profile() {
   }, [user]);
 
   const fetchStatistics = async () => {
-    setLoadingStats(true);
     try {
       const res = await api.get('/users/me/statistics');
       if (res.data && res.data.statistics) {
@@ -125,8 +122,6 @@ function Profile() {
       }
     } catch (err) {
       console.error('Failed to fetch profile stats', err);
-    } finally {
-      setLoadingStats(false);
     }
   };
 
@@ -157,7 +152,6 @@ function Profile() {
       if (res.data && res.data.user) {
         updateUser(res.data.user);
         setInitialFormData(formData);
-        setIsEditing(false);
         showToastNotification('success', 'Profile updated successfully.');
       }
     } catch (err) {
@@ -171,14 +165,11 @@ function Profile() {
   const handleCancel = () => {
     if (isFormModified()) {
       setShowCancelModal(true);
-    } else {
-      setIsEditing(false);
     }
   };
 
   const confirmDiscard = () => {
     setFormData(initialFormData);
-    setIsEditing(false);
     setShowCancelModal(false);
   };
 
@@ -390,7 +381,6 @@ function Profile() {
 
         <button 
           onClick={() => {
-            setIsEditing(true);
             setActiveTab('personal');
           }}
           style={{
