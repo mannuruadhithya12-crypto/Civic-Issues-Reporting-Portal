@@ -1,0 +1,334 @@
+{
+  "split_audit": {
+    "BBMP": {
+      "train_end_max": "2024-06-24",
+      "val_start_min": "2024-07-15",
+      "val_end_max": "2025-05-12",
+      "test_start_min": "2025-07-14",
+      "strict_chronological_separation": true,
+      "cached_test_episodes": 2000,
+      "evaluated_slice_episodes": 1500,
+      "unseen_in_all_2000": 177,
+      "unseen_in_first_1500": 126,
+      "dataset_sha256_verified": true
+    },
+    "NYC": {
+      "train_end_max": "2023-12-25",
+      "val_start_min": "2024-01-08",
+      "val_end_max": "2024-12-02",
+      "test_start_min": "2025-01-06",
+      "strict_chronological_separation": true,
+      "cached_test_episodes": 2000,
+      "evaluated_slice_episodes": 1500,
+      "unseen_in_all_2000": 203,
+      "unseen_in_first_1500": 144,
+      "dataset_sha256_verified": true
+    }
+  },
+  "ckpt_integrity": {
+    "BBMP_DQN": {
+      "files_checked": 10,
+      "all_sha256_match": true
+    },
+    "BBMP_DoubleDQN": {
+      "files_checked": 10,
+      "all_sha256_match": true
+    },
+    "BBMP_DuelingDoubleDQN": {
+      "files_checked": 10,
+      "all_sha256_match": true
+    },
+    "NYC_DQN": {
+      "files_checked": 10,
+      "all_sha256_match": true
+    },
+    "NYC_DoubleDQN": {
+      "files_checked": 10,
+      "all_sha256_match": true
+    },
+    "NYC_DuelingDoubleDQN": {
+      "files_checked": 10,
+      "all_sha256_match": true
+    }
+  },
+  "reproduction": {
+    "BBMP": {
+      "exact_checkpoint_reproduction_1500": {
+        "dqn_diff": 9e-06,
+        "ddqn_diff": -2.7e-05,
+        "dueling_diff": -2.5e-05,
+        "violations": 0
+      },
+      "full_2000_cached_holdout": {
+        "DOUBLE_DQN": {
+          "mean_reward": 8.9117,
+          "backlog_red": 95.42,
+          "sla": 65.64,
+          "cost": 15922.0
+        },
+        "DQN": {
+          "mean_reward": 8.213,
+          "backlog_red": 94.44,
+          "sla": 65.41,
+          "cost": 16927.75
+        },
+        "DUELING_DOUBLE_DQN": {
+          "mean_reward": 9.5031,
+          "backlog_red": 95.17,
+          "sla": 64.25,
+          "cost": 15044.75
+        },
+        "RULE_BASED": {
+          "mean_reward": 4.838,
+          "backlog_red": 92.2,
+          "sla": 60.97,
+          "cost": 17594.75
+        },
+        "HISTORICAL_FREQ": {
+          "mean_reward": -3.7541,
+          "backlog_red": 90.2,
+          "sla": 59.32,
+          "cost": 9804.5
+        },
+        "RANDOM_VALID": {
+          "mean_reward": -0.8683,
+          "backlog_red": 92.4,
+          "sla": 67.04,
+          "cost": 35139.25
+        }
+      },
+      "paired_episode_tests_2000": {
+        "DoubleDQN_vs_RuleBased": {
+          "n": 2000,
+          "mean_a": 8.9117,
+          "mean_b": 4.838,
+          "mean_diff": 4.0738,
+          "diff_ci95": [
+            3.6106,
+            4.537
+          ],
+          "paired_t_stat": 17.2494,
+          "paired_t_pvalue": 2.9008e-62,
+          "wilcoxon_pvalue": 6.3574e-59,
+          "cohens_d": 0.3857,
+          "statistically_significant_p005": true
+        },
+        "DoubleDQN_vs_Random": {
+          "n": 2000,
+          "mean_a": 8.9117,
+          "mean_b": -0.8683,
+          "mean_diff": 9.7801,
+          "diff_ci95": [
+            9.2901,
+            10.2701
+          ],
+          "paired_t_stat": 39.1421,
+          "paired_t_pvalue": 2.8733e-249,
+          "wilcoxon_pvalue": 2.173e-299,
+          "cohens_d": 0.8752,
+          "statistically_significant_p005": true
+        },
+        "DoubleDQN_vs_HistFreq": {
+          "n": 2000,
+          "mean_a": 8.9117,
+          "mean_b": -3.7541,
+          "mean_diff": 12.6658,
+          "diff_ci95": [
+            11.612,
+            13.7196
+          ],
+          "paired_t_stat": 23.5711,
+          "paired_t_pvalue": 1.3352e-108,
+          "wilcoxon_pvalue": 3.9627e-128,
+          "cohens_d": 0.5271,
+          "statistically_significant_p005": true
+        },
+        "DoubleDQN_vs_StandardDQN": {
+          "n": 2000,
+          "mean_a": 8.9117,
+          "mean_b": 8.213,
+          "mean_diff": 0.6987,
+          "diff_ci95": [
+            0.3966,
+            1.0009
+          ],
+          "paired_t_stat": 4.5353,
+          "paired_t_pvalue": 6.092e-06,
+          "wilcoxon_pvalue": 7.3764e-15,
+          "cohens_d": 0.1014,
+          "statistically_significant_p005": true
+        },
+        "DoubleDQN_vs_DuelingDDQN": {
+          "n": 2000,
+          "mean_a": 8.9117,
+          "mean_b": 9.5031,
+          "mean_diff": -0.5914,
+          "diff_ci95": [
+            -0.7706,
+            -0.4122
+          ],
+          "paired_t_stat": -6.4728,
+          "paired_t_pvalue": 1.2067e-10,
+          "wilcoxon_pvalue": 4.2941e-23,
+          "cohens_d": -0.1447,
+          "statistically_significant_p005": true
+        }
+      },
+      "cross_seed_n5_means_and_tests": {
+        "dqn_mean_std": [
+          8.0679,
+          0.4871
+        ],
+        "ddqn_mean_std": [
+          8.3916,
+          0.4726
+        ],
+        "dueling_mean_std": [
+          8.2079,
+          0.6296
+        ],
+        "ddqn_vs_dqn_n5_pvalue": 0.4137,
+        "ddqn_vs_dueling_n5_pvalue": 0.5732
+      }
+    },
+    "NYC": {
+      "exact_checkpoint_reproduction_1500": {
+        "dqn_diff": -8e-06,
+        "ddqn_diff": -1.5e-05,
+        "dueling_diff": 2.7e-05,
+        "violations": 0
+      },
+      "full_2000_cached_holdout": {
+        "DOUBLE_DQN": {
+          "mean_reward": 14.8061,
+          "backlog_red": 98.89,
+          "sla": 83.44,
+          "cost": 5840.75
+        },
+        "DQN": {
+          "mean_reward": 14.8352,
+          "backlog_red": 98.92,
+          "sla": 83.3,
+          "cost": 5568.25
+        },
+        "DUELING_DOUBLE_DQN": {
+          "mean_reward": 14.6424,
+          "backlog_red": 99.26,
+          "sla": 86.77,
+          "cost": 9097.25
+        },
+        "RULE_BASED": {
+          "mean_reward": 13.572,
+          "backlog_red": 98.39,
+          "sla": 83.14,
+          "cost": 8671.0
+        },
+        "HISTORICAL_FREQ": {
+          "mean_reward": 11.8994,
+          "backlog_red": 97.96,
+          "sla": 86.86,
+          "cost": 11434.5
+        },
+        "RANDOM_VALID": {
+          "mean_reward": 7.942,
+          "backlog_red": 97.85,
+          "sla": 89.13,
+          "cost": 35139.25
+        }
+      },
+      "paired_episode_tests_2000": {
+        "DoubleDQN_vs_RuleBased": {
+          "n": 2000,
+          "mean_a": 14.8061,
+          "mean_b": 13.572,
+          "mean_diff": 1.2341,
+          "diff_ci95": [
+            1.0076,
+            1.4605
+          ],
+          "paired_t_stat": 10.6858,
+          "paired_t_pvalue": 5.8705e-26,
+          "wilcoxon_pvalue": 2.6758e-33,
+          "cohens_d": 0.2389,
+          "statistically_significant_p005": true
+        },
+        "DoubleDQN_vs_Random": {
+          "n": 2000,
+          "mean_a": 14.8061,
+          "mean_b": 7.942,
+          "mean_diff": 6.8641,
+          "diff_ci95": [
+            6.6006,
+            7.1276
+          ],
+          "paired_t_stat": 51.0856,
+          "paired_t_pvalue": 0.0,
+          "wilcoxon_pvalue": 0.0,
+          "cohens_d": 1.1423,
+          "statistically_significant_p005": true
+        },
+        "DoubleDQN_vs_HistFreq": {
+          "n": 2000,
+          "mean_a": 14.8061,
+          "mean_b": 11.8994,
+          "mean_diff": 2.9067,
+          "diff_ci95": [
+            2.5278,
+            3.2856
+          ],
+          "paired_t_stat": 15.0437,
+          "paired_t_pvalue": 1.5523e-48,
+          "wilcoxon_pvalue": 1.2137e-78,
+          "cohens_d": 0.3364,
+          "statistically_significant_p005": true
+        },
+        "DoubleDQN_vs_StandardDQN": {
+          "n": 2000,
+          "mean_a": 14.8061,
+          "mean_b": 14.8352,
+          "mean_diff": -0.0291,
+          "diff_ci95": [
+            -0.1275,
+            0.0692
+          ],
+          "paired_t_stat": -0.5811,
+          "paired_t_pvalue": 0.56123,
+          "wilcoxon_pvalue": 3.9583e-08,
+          "cohens_d": -0.013,
+          "statistically_significant_p005": false
+        },
+        "DoubleDQN_vs_DuelingDDQN": {
+          "n": 2000,
+          "mean_a": 14.8061,
+          "mean_b": 14.6424,
+          "mean_diff": 0.1637,
+          "diff_ci95": [
+            0.0418,
+            0.2855
+          ],
+          "paired_t_stat": 2.6347,
+          "paired_t_pvalue": 0.0084857,
+          "wilcoxon_pvalue": 1.0612e-09,
+          "cohens_d": 0.0589,
+          "statistically_significant_p005": true
+        }
+      },
+      "cross_seed_n5_means_and_tests": {
+        "dqn_mean_std": [
+          14.7354,
+          0.1277
+        ],
+        "ddqn_mean_std": [
+          14.7784,
+          0.0704
+        ],
+        "dueling_mean_std": [
+          14.648,
+          0.1596
+        ],
+        "ddqn_vs_dqn_n5_pvalue": 0.6502,
+        "ddqn_vs_dueling_n5_pvalue": 0.3093
+      }
+    }
+  }
+}

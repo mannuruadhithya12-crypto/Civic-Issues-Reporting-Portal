@@ -1,0 +1,120 @@
+{
+  "scope": "Private local source copy; existing installed dependency versions, CI=true, Gemini disabled, isolated local database fixtures only; original source, prior documentation, production data and trained artifacts not modified. Counts are explicit test-reported counts only.",
+  "results": {
+    "frontend_unit": {
+      "exit_code": 0,
+      "seconds": 36.76,
+      "status": "PASS",
+      "explicit_count": {
+        "tests": 35,
+        "passed": 35,
+        "failed": 0,
+        "suites": 7
+      },
+      "console_assertion_failure_marker": false
+    },
+    "frontend_build": {
+      "exit_code": 0,
+      "seconds": 90.95,
+      "status": "PASS",
+      "explicit_count": null
+    },
+    "test-security-hardening.js": {
+      "exit_code": 0,
+      "seconds": 4.43,
+      "status": "PASS",
+      "explicit_count": {
+        "tests": 9,
+        "passed": 9,
+        "failed": 0
+      },
+      "console_assertion_failure_marker": false
+    },
+    "test-security-and-duplicates.js": {
+      "exit_code": 0,
+      "seconds": 3.26,
+      "status": "PASS",
+      "explicit_count": {
+        "tests": 21,
+        "passed": 21,
+        "failed": 0
+      },
+      "console_assertion_failure_marker": false
+    },
+    "test-dqn.js": {
+      "exit_code": 0,
+      "seconds": 2.55,
+      "status": "PASS",
+      "explicit_count": null,
+      "console_assertion_failure_marker": false
+    },
+    "test-adaptive-intelligence.js": {
+      "exit_code": 0,
+      "seconds": 3.42,
+      "status": "PASS",
+      "explicit_count": null,
+      "console_assertion_failure_marker": false
+    },
+    "test-interventions.js": {
+      "exit_code": 0,
+      "seconds": 2.77,
+      "status": "PASS",
+      "explicit_count": null,
+      "console_assertion_failure_marker": false
+    },
+    "test-intervention-lifecycle.js": {
+      "exit_code": 0,
+      "seconds": 2.66,
+      "status": "PASS",
+      "explicit_count": null,
+      "console_assertion_failure_marker": false
+    },
+    "test-m13-pilot-integrity.js": {
+      "exit_code": 0,
+      "seconds": 3.29,
+      "status": "PASS",
+      "explicit_count": {
+        "tests": 11,
+        "passed": 11,
+        "failed": 0
+      },
+      "console_assertion_failure_marker": false
+    },
+    "test-m14-dqn-validation.js": {
+      "exit_code": 0,
+      "seconds": 3.98,
+      "status": "PASS",
+      "explicit_count": {
+        "tests": 7,
+        "passed": 7,
+        "failed": 0
+      },
+      "console_assertion_failure_marker": false
+    },
+    "test-m10-inference-lifecycle.js": {
+      "exit_code": 0,
+      "seconds": 59.72,
+      "status": "PASS",
+      "explicit_count": {
+        "tests": 30,
+        "passed": 30,
+        "failed": 0
+      },
+      "console_assertion_failure_marker": false
+    },
+    "test-m12-infrastructure.js": {
+      "exit_code": 0,
+      "seconds": 20.74,
+      "status": "PASS",
+      "explicit_count": {
+        "tests": 8,
+        "passed": 8,
+        "failed": 0,
+        "atlas": "NOT_CONFIGURED"
+      },
+      "console_assertion_failure_marker": false
+    }
+  },
+  "commands_passed": 12,
+  "commands_total": 12
+}

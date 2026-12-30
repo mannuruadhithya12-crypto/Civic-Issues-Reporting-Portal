@@ -19,8 +19,16 @@ const res = {
 const req = {};
 
 async function runTests() {
-    console.log("Connecting to MongoDB...");
-    await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/civic_issues');
+    let memServer = null;
+    try {
+        console.log("Connecting to isolated test MongoDB...");
+        if (process.env.USE_ATLAS_URI === 'true' && process.env.MONGO_URI) {
+            await mongoose.connect(process.env.MONGO_URI);
+        } else {
+            const { MongoMemoryServer } = require('mongodb-memory-server');
+            memServer = await MongoMemoryServer.create();
+            await mongoose.connect(memServer.getUri());
+        }
 
     console.log("\n--- 1. Testing Dataset Builder ---");
     const dataset = await buildDataset();
@@ -40,7 +48,10 @@ async function runTests() {
 
     console.log("\n--- 4. Testing Overview Endpoint ---");
     await getOverview(req, res);
-
+    } finally {
+        await mongoose.disconnect().catch(() => {});
+        if (memServer) await memServer.stop();
+    }
     process.exit(0);
 }
 

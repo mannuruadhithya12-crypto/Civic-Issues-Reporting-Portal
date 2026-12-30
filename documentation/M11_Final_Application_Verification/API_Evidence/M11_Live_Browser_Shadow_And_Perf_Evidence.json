@@ -1,0 +1,702 @@
+{
+  "shadowSummary": {
+    "operationalMode": "SHADOW_MODE_READ_ONLY",
+    "autonomousExecutionEnabled": false,
+    "shadowLogs": {
+      "total": 1,
+      "abstained": 0,
+      "pendingOutcome": 1,
+      "insufficientData": 0,
+      "observedMatches": 0,
+      "observedMismatches": 0,
+      "realWorldAgreementRate": null
+    },
+    "fieldGroundTruthCheck": {
+      "totalDatabaseIssues": 76,
+      "authenticNonSeededVerifiedIssues": 0,
+      "seededIssuesExcluded": 0,
+      "provenanceBreakdown": {
+        "generatedAt": "2026-12-27T07:12:07.497Z",
+        "genuineOperational": 0,
+        "seededDemo": 0,
+        "automatedTest": 0,
+        "simulation": 0,
+        "unverifiedLegacy": 76,
+        "publicHistorical": 50,
+        "totalIssuesCollection": 76
+      },
+      "genuineFieldValidationReady": false,
+      "note": "Explicitly excludes SEEDED_DEMO, AUTOMATED_TEST, and SIMULATION records via schema provenance."
+    },
+    "dqnSafetyGate": {
+      "readiness": "INSUFFICIENT_DATA",
+      "eligibleTransitions": 0,
+      "minimumRequired": 50,
+      "productionModelStatus": "NOT_TRAINED"
+    }
+  },
+  "routeAudits": [
+    {
+      "role": "Citizen",
+      "route": "/",
+      "finalUrl": "http://localhost:3000/",
+      "ok": true,
+      "navMs": 1533,
+      "overflowPx": 0
+    },
+    {
+      "role": "Citizen",
+      "route": "/issues",
+      "finalUrl": "http://localhost:3000/issues",
+      "ok": true,
+      "navMs": 1357,
+      "overflowPx": 0
+    },
+    {
+      "role": "Citizen",
+      "route": "/map",
+      "finalUrl": "http://localhost:3000/map",
+      "ok": true,
+      "navMs": 1640,
+      "overflowPx": 0
+    },
+    {
+      "role": "Citizen",
+      "route": "/submit",
+      "finalUrl": "http://localhost:3000/submit",
+      "ok": true,
+      "navMs": 1343,
+      "overflowPx": 0
+    },
+    {
+      "role": "Citizen",
+      "route": "/assistant",
+      "finalUrl": "http://localhost:3000/assistant",
+      "ok": true,
+      "navMs": 1357,
+      "overflowPx": 0
+    },
+    {
+      "role": "Citizen",
+      "route": "/notifications",
+      "finalUrl": "http://localhost:3000/notifications",
+      "ok": true,
+      "navMs": 1372,
+      "overflowPx": 0
+    },
+    {
+      "role": "Citizen",
+      "route": "/profile",
+      "finalUrl": "http://localhost:3000/profile",
+      "ok": true,
+      "navMs": 1387,
+      "overflowPx": 0
+    },
+    {
+      "role": "Citizen",
+      "route": "/settings",
+      "finalUrl": "http://localhost:3000/settings",
+      "ok": true,
+      "navMs": 1366,
+      "overflowPx": 0
+    },
+    {
+      "role": "Citizen",
+      "route": "/help",
+      "finalUrl": "http://localhost:3000/help",
+      "ok": true,
+      "navMs": 1397,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin",
+      "finalUrl": "http://localhost:3000/admin",
+      "ok": true,
+      "navMs": 2884,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/civic",
+      "finalUrl": "http://localhost:3000/admin/civic",
+      "ok": true,
+      "navMs": 1465,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/citizens",
+      "finalUrl": "http://localhost:3000/admin/citizens",
+      "ok": true,
+      "navMs": 1457,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/workers",
+      "finalUrl": "http://localhost:3000/admin/workers",
+      "ok": true,
+      "navMs": 1419,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/live-map",
+      "finalUrl": "http://localhost:3000/admin/live-map",
+      "ok": true,
+      "navMs": 1623,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/live",
+      "finalUrl": "http://localhost:3000/admin/live",
+      "ok": true,
+      "navMs": 1578,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/intelligence",
+      "finalUrl": "http://localhost:3000/admin/intelligence",
+      "ok": true,
+      "navMs": 1648,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/ai-analyst",
+      "finalUrl": "http://localhost:3000/admin/ai-analyst",
+      "ok": true,
+      "navMs": 1417,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/interventions",
+      "finalUrl": "http://localhost:3000/admin/interventions",
+      "ok": true,
+      "navMs": 1593,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/adaptive",
+      "finalUrl": "http://localhost:3000/admin/adaptive",
+      "ok": true,
+      "navMs": 1467,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/rl",
+      "finalUrl": "http://localhost:3000/admin/rl",
+      "ok": true,
+      "navMs": 1543,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/reports",
+      "finalUrl": "http://localhost:3000/admin/reports",
+      "ok": true,
+      "navMs": 1428,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/notifications",
+      "finalUrl": "http://localhost:3000/admin/notifications",
+      "ok": true,
+      "navMs": 1405,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/settings",
+      "finalUrl": "http://localhost:3000/admin/settings",
+      "ok": true,
+      "navMs": 1398,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/audit",
+      "finalUrl": "http://localhost:3000/admin/audit",
+      "ok": true,
+      "navMs": 1404,
+      "overflowPx": 0
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/help",
+      "finalUrl": "http://localhost:3000/admin/help",
+      "ok": true,
+      "navMs": 1424,
+      "overflowPx": 0
+    },
+    {
+      "role": "Worker",
+      "route": "/worker",
+      "finalUrl": "http://localhost:3000/worker",
+      "ok": true,
+      "navMs": 1488,
+      "overflowPx": 0
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/tasks",
+      "finalUrl": "http://localhost:3000/worker/tasks",
+      "ok": true,
+      "navMs": 1325,
+      "overflowPx": 0
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/map",
+      "finalUrl": "http://localhost:3000/worker/map",
+      "ok": true,
+      "navMs": 1551,
+      "overflowPx": 0
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/assistant",
+      "finalUrl": "http://localhost:3000/worker/assistant",
+      "ok": true,
+      "navMs": 1341,
+      "overflowPx": 0
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/history",
+      "finalUrl": "http://localhost:3000/worker/history",
+      "ok": true,
+      "navMs": 1341,
+      "overflowPx": 0
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/notifications",
+      "finalUrl": "http://localhost:3000/worker/notifications",
+      "ok": true,
+      "navMs": 1319,
+      "overflowPx": 0
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/profile",
+      "finalUrl": "http://localhost:3000/worker/profile",
+      "ok": true,
+      "navMs": 1341,
+      "overflowPx": 0
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/help",
+      "finalUrl": "http://localhost:3000/worker/help",
+      "ok": true,
+      "navMs": 1314,
+      "overflowPx": 0
+    }
+  ],
+  "perfMetrics": [
+    {
+      "role": "Citizen",
+      "route": "/",
+      "navMs": 1533,
+      "domContentLoadedMs": 105,
+      "loadEventMs": 108,
+      "imgCount": 155,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 28
+    },
+    {
+      "role": "Citizen",
+      "route": "/issues",
+      "navMs": 1357,
+      "domContentLoadedMs": 57,
+      "loadEventMs": 60,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 25
+    },
+    {
+      "role": "Citizen",
+      "route": "/map",
+      "navMs": 1640,
+      "domContentLoadedMs": 57,
+      "loadEventMs": 60,
+      "imgCount": 24,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 30
+    },
+    {
+      "role": "Citizen",
+      "route": "/submit",
+      "navMs": 1343,
+      "domContentLoadedMs": 75,
+      "loadEventMs": 78,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 20
+    },
+    {
+      "role": "Citizen",
+      "route": "/assistant",
+      "navMs": 1357,
+      "domContentLoadedMs": 54,
+      "loadEventMs": 57,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 21
+    },
+    {
+      "role": "Citizen",
+      "route": "/notifications",
+      "navMs": 1372,
+      "domContentLoadedMs": 64,
+      "loadEventMs": 67,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 24
+    },
+    {
+      "role": "Citizen",
+      "route": "/profile",
+      "navMs": 1387,
+      "domContentLoadedMs": 58,
+      "loadEventMs": 61,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 37
+    },
+    {
+      "role": "Citizen",
+      "route": "/settings",
+      "navMs": 1366,
+      "domContentLoadedMs": 72,
+      "loadEventMs": 75,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 26
+    },
+    {
+      "role": "Citizen",
+      "route": "/help",
+      "navMs": 1397,
+      "domContentLoadedMs": 56,
+      "loadEventMs": 59,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 35
+    },
+    {
+      "role": "Admin",
+      "route": "/admin",
+      "navMs": 2884,
+      "domContentLoadedMs": 87,
+      "loadEventMs": 90,
+      "imgCount": 10,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 47
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/civic",
+      "navMs": 1465,
+      "domContentLoadedMs": 59,
+      "loadEventMs": 62,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 51
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/citizens",
+      "navMs": 1457,
+      "domContentLoadedMs": 59,
+      "loadEventMs": 62,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 42
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/workers",
+      "navMs": 1419,
+      "domContentLoadedMs": 62,
+      "loadEventMs": 65,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 52
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/live-map",
+      "navMs": 1623,
+      "domContentLoadedMs": 66,
+      "loadEventMs": 68,
+      "imgCount": 15,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 50
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/live",
+      "navMs": 1578,
+      "domContentLoadedMs": 62,
+      "loadEventMs": 65,
+      "imgCount": 8,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 83
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/intelligence",
+      "navMs": 1648,
+      "domContentLoadedMs": 68,
+      "loadEventMs": 71,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 37
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/ai-analyst",
+      "navMs": 1417,
+      "domContentLoadedMs": 55,
+      "loadEventMs": 58,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 40
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/interventions",
+      "navMs": 1593,
+      "domContentLoadedMs": 57,
+      "loadEventMs": 59,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 124
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/adaptive",
+      "navMs": 1467,
+      "domContentLoadedMs": 80,
+      "loadEventMs": 82,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 35
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/rl",
+      "navMs": 1543,
+      "domContentLoadedMs": 51,
+      "loadEventMs": 54,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 34
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/reports",
+      "navMs": 1428,
+      "domContentLoadedMs": 58,
+      "loadEventMs": 60,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 33
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/notifications",
+      "navMs": 1405,
+      "domContentLoadedMs": 54,
+      "loadEventMs": 56,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 56
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/settings",
+      "navMs": 1398,
+      "domContentLoadedMs": 60,
+      "loadEventMs": 62,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 42
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/audit",
+      "navMs": 1404,
+      "domContentLoadedMs": 52,
+      "loadEventMs": 55,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 41
+    },
+    {
+      "role": "Admin",
+      "route": "/admin/help",
+      "navMs": 1424,
+      "domContentLoadedMs": 70,
+      "loadEventMs": 73,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 32
+    },
+    {
+      "role": "Worker",
+      "route": "/worker",
+      "navMs": 1488,
+      "domContentLoadedMs": 83,
+      "loadEventMs": 86,
+      "imgCount": 14,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 36
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/tasks",
+      "navMs": 1325,
+      "domContentLoadedMs": 51,
+      "loadEventMs": 53,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 41
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/map",
+      "navMs": 1551,
+      "domContentLoadedMs": 52,
+      "loadEventMs": 54,
+      "imgCount": 21,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 34
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/assistant",
+      "navMs": 1341,
+      "domContentLoadedMs": 44,
+      "loadEventMs": 46,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 32
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/history",
+      "navMs": 1341,
+      "domContentLoadedMs": 70,
+      "loadEventMs": 73,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 48
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/notifications",
+      "navMs": 1319,
+      "domContentLoadedMs": 56,
+      "loadEventMs": 58,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 38
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/profile",
+      "navMs": 1341,
+      "domContentLoadedMs": 55,
+      "loadEventMs": 57,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 25
+    },
+    {
+      "role": "Worker",
+      "route": "/worker/help",
+      "navMs": 1314,
+      "domContentLoadedMs": 45,
+      "loadEventMs": 47,
+      "imgCount": 0,
+      "brokenImages": [],
+      "missingAlt": 0,
+      "unnamedButtons": 0,
+      "focusableCount": 23
+    }
+  ]
+}

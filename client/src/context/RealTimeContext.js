@@ -39,7 +39,7 @@ export const RealTimeProvider = ({ children }) => {
 
     useEffect(() => {
         const token = localStorage.getItem('token');
-        if (!user || !token) {
+        if (!user || !token || user.role !== 'admin') {
             setIsConnected(false);
             if (eventSourceRef.current) {
                 eventSourceRef.current.close();

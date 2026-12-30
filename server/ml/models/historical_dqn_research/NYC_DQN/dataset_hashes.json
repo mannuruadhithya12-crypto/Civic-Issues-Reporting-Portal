@@ -1,0 +1,21 @@
+{
+  "city": "NYC",
+  "dataset_path": "D:\\CSP-V2\\CivicConnect_Datasets\\05_Processed_Datasets\\nyc_grid_category_weekly.csv.gz",
+  "dataset_sha256": "cbfe2ec3184767157dd5976644ed4021b5aab56215bfb03ec7c6844df621a538",
+  "v2_model_sha256": "48a0b3b8f689d4973ea7fc3872c5b18aeacf0804164061b85e8a1d93be155522",
+  "split_counts": {
+    "train_rows": 375820,
+    "val_rows": 208335,
+    "test_rows": 231948,
+    "train_episodes": 5000,
+    "val_episodes": 1500,
+    "test_episodes": 2000,
+    "unseen_grid_test_episodes": 203
+  },
+  "provenance_classification": {
+    "REAL_HISTORICAL_OBSERVATION": "Observed directly from BBMP or NYC 311 historical timestamps, counts, categories, and durations.",
+    "SIMULATED_ACTION": "Discrete municipal allocation decision chosen by RL/baseline policy in research simulator.",
+    "SIMULATED_INTERVENTION_EFFECT": "Parameterized assumption of capacity/clearance/preventive impact; NOT a measured municipal outcome.",
+    "SIMULATED_REWARD": "Deterministic scalar objective over simulated backlog, SLA, recurrence, overload, and expenditure."
+  }
+}

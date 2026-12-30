@@ -1,0 +1,36 @@
+Route,Portal / Access,Primary Component,Governance Check,Key Verified Elements,Playwright Status
+/,Public / Citizen,Unauthenticated Landing / Citizen Home,Verified,Hero + FAQ + Citizen KPIs,PASS
+/login,Public Auth,AuthShell + Login.js,Verified,No role tabs; email/password; RBAC route redirect,PASS
+/register,Public Auth,AuthShell + Register.js,Verified,Citizen-only signup + password strength,PASS
+/forgot-password,Public Auth,AuthShell + ForgotPassword.js,Verified,Token reset flow + throttling,PASS
+/reset-password/:token,Public Auth,AuthShell + ResetPassword.js,Verified,Unified AuthShell token reset,PASS
+/issues,Citizen,IssuesList.js,Verified,Filterable public & personal issues,PASS
+/submit,Citizen,SubmitIssue.js,Verified,Multi-step reporting wizard + GPS pin,PASS
+/map,Citizen,CivicMap.js,Verified,OpenStreetMap Leaflet cluster & search,PASS
+/assistant,Citizen,CitizenAIAssistant.js,Verified,Guided complaint drafting & FAQ,PASS
+/notifications,Citizen,Notifications.js,Verified,0px overflow across 360-1920px,PASS
+/profile,Citizen,Profile.js,Verified,Citizen profile preferences,PASS
+/settings,Citizen,Settings.js,Verified,Account notification & display settings,PASS
+/help,Citizen,HelpSupport.js,Verified,Citizen guidance & FAQ,PASS
+/admin,Administrator,CommandCenter.js,Verified,KPIs + Bengaluru Leaflet map + SLA attention,PASS
+/admin/issues,Administrator,CivicIssuesCenter.js,Verified,"Registry, assignment, DetailDrawer",PASS
+/admin/map,Administrator,LiveMapCenter.js,Verified,Spatial filter & cluster pins,PASS
+/admin/operations,Administrator,LiveOperationsCenter.js,Verified,Real-time SSE dispatch feed,PASS
+/admin/citizens,Administrator,AdminCitizensCenter.js,Verified,Citizen account audit directory,PASS
+/admin/workers,Administrator,WorkerManagement.js,Verified,Crew status & active task counts,PASS
+/admin/intelligence,Administrator,IntelligenceCenter.js,Verified,"Overview, DBSCAN, Duplicate, Decision Support, LOW_CONFIDENCE Predictive",PASS
+/admin/ai-analyst,Administrator,AdminAIAnalyst.js,Verified,Gemini 2.5 Flash executive analyst,PASS
+/admin/interventions,Administrator,InterventionCenter.js,Verified,Human-approved intervention lifecycle,PASS
+/admin/adaptive-ai,Administrator,AdaptiveIntelligenceCenter.js,Verified,Champion/challenger & policy governance,PASS
+/admin/rl,Administrator,RLModelCenter.js,Verified,DQN readiness (0/50 INSUFFICIENT_DATA),PASS
+/admin/notifications,Administrator,AdminNotificationsCenter.js,Verified,4-col KPI grid + alerts table,PASS
+/admin/reports,Administrator,ReportsCenter.js,Verified,4-col KPI grid + CSV export,PASS
+/admin/settings,Administrator,SettingsAuditCenter.js,Verified,Governance audit log,PASS
+/admin/help,Administrator,AdminHelpSupport.js,Verified,SOP & documentation center,PASS
+/worker,Field Worker,WorkerDashboard.js,Verified,4-col KPI grid + priority queue + map,PASS
+/worker/tasks,Field Worker,MyTasks.js,Verified,Assigned crew task execution,PASS
+/worker/map,Field Worker,WorkerMap.js,Verified,Assigned Bengaluru GPS waypoints,PASS
+/worker/assistant,Field Worker,WorkerAIAssistant.js,Verified,Mobile-ready SOP & tool assistant,PASS
+/worker/notifications,Field Worker,WorkerNotifications.js,Verified,Dispatch alerts,PASS
+/worker/profile,Field Worker,WorkerProfile.js,Verified,Crew stats & duty status,PASS
+/worker/help,Field Worker,WorkerHelp.js,Verified,Field safety & dispatch guide,PASS

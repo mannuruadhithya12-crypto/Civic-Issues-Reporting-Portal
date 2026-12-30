@@ -1,0 +1,17 @@
+Suite,Planned,Executed,Passed,Failed,Skipped,Blocked,Notes
+M12 Infrastructure & Resilience (test-m12-infrastructure.js),8,8,8,0,0,0,"Env fail-fast, WiredTiger restart persistence, migration dry-run, ML 401 & circuit breaker"
+M12 Authorized Backup & Staging Restore (backupAndRestore.js),1,1,1,0,0,0,"SHA-256 verified, 223 docs restored cleanly to isolated staging DB"
+Frontend Jest Unit & Component Suite,35,35,35,0,0,0,7/7 Jest test suites executed cleanly in M12
+Frontend Strict CI Build (CI=true npm run build),1,1,1,0,0,0,0 warnings treated as errors; build exit 0
+Security Hardening Suite (test-security-hardening.js),9,9,9,0,0,0,"JWT validation, Helmet CSP, RBAC, TRUST_PROXY rate-limit resistance"
+Security & Duplicate Detection (test-security-and-duplicates.js),21,21,21,0,0,0,Auth/duplicate pipeline isolated verification
+Gemini Foundation Suite (test-gemini-foundation.js),8,8,8,0,0,0,Live smoke test + diagnostics sanitization
+M4-M9 Integrated ML Verification (test-m4-m9-integration.js),23,23,23,0,0,0,"Model registry checksums, geo boundaries, load, 0/50 DQN gate"
+M10 Inference Lifecycle Suite (test-m10-inference-lifecycle.js),30,30,30,0,0,0,"4-layer parity, provenance, abstention, graceful fallback"
+DQN Infrastructure & 0/50 Safety Gate (test-dqn.js),8,8,8,0,0,0,"State-v1 7D validation, masking & 0/50 production safety gate"
+Local Predictive Intelligence (test-predictions.js),4,4,4,0,0,0,Provenance isolation & LOW_CONFIDENCE verification
+M11 Browser & AI Regression Gates (test-m11-regression-gates.js),7,7,7,0,0,0,Live rehearsal against hardened :5000 + :3000
+Python Inference Syntax Check (py_compile),1,1,1,0,0,0,server/ml/inference_service.py compiled cleanly
+MongoDB Atlas Connectivity & Staging Persistence,1,0,0,0,0,1,BLOCKED: Cluster hostname returns NXDOMAIN on 8.8.8.8
+Docker Image Build & Remote Staging Deploy,2,0,0,0,0,2,NOT_EXECUTED: Docker CLI missing locally; no cloud account credentials
+Human Beneficiary Field Trials (USB-FIELD-01..03),3,0,0,0,0,3,PENDING external human evaluations

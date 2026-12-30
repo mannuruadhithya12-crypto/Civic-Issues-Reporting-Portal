@@ -1,0 +1,67 @@
+{
+  "executedAt": "2026-12-27T07:32:16.091Z",
+  "total": 8,
+  "passed": 8,
+  "failed": 0,
+  "atlasStatus": "BLOCKED_NXDOMAIN",
+  "atlasReason": "External Atlas cluster host ac-2c7ubon-shard-00-00.atgvyw6.mongodb.net returns NXDOMAIN across public DNS (8.8.8.8)",
+  "dockerCliAvailable": false,
+  "results": [
+    {
+      "id": "M12-ENV-01",
+      "category": "EnvValidation",
+      "desc": "validateEnv blocks FORCE_MEMORY_DB, ALLOW_MEMORY_DB_FALLBACK, SEED_DEMO_DATA, wildcard CORS, and weak INTERNAL_ML_SECRET in production",
+      "status": "PASS",
+      "detail": "All 6 production misconfigurations cleanly rejected; valid production env passes"
+    },
+    {
+      "id": "M12-FAILFAST-01",
+      "category": "ProductionStartup",
+      "desc": "Production server exits non-zero when MONGO_URI is missing (no silent MemoryServer fallback)",
+      "status": "PASS",
+      "detail": "Exited code=1"
+    },
+    {
+      "id": "M12-FAILFAST-02",
+      "category": "ProductionStartup",
+      "desc": "Production server exits non-zero when primary MongoDB host is unreachable",
+      "status": "PASS",
+      "detail": "Exited code=1"
+    },
+    {
+      "id": "M12-PERSIST-01",
+      "category": "PersistenceAndIndexes",
+      "desc": "Record persists cleanly across WiredTiger mongod restart & all schema indexes exist",
+      "status": "PASS",
+      "detail": "WiredTiger disk storage survived mongod restart, update verified, probe deleted"
+    },
+    {
+      "id": "M12-MIG-01",
+      "category": "MigrationAndBackup",
+      "desc": "Controlled migration dry-run separates provenance & verifies all schema indexes",
+      "status": "PASS",
+      "detail": "Dry-run & SHA-256 staging restore verified (demo excluded=1, genuine=0)"
+    },
+    {
+      "id": "M12-ML-SEC-01",
+      "category": "MLSecurity",
+      "desc": "Python inference rejects unauthenticated calls (401), checks checksums & preserves productionEligible=false",
+      "status": "PASS",
+      "detail": "Live :5055 healthy (RSS=133.3 MB); bad token rejected 401"
+    },
+    {
+      "id": "M12-ML-RESIL-01",
+      "category": "MLResilience",
+      "desc": "PythonInferenceClient opens circuit breaker on repeated failures & degrades gracefully without crash",
+      "status": "PASS",
+      "detail": "Circuit transitions CLOSED -> OPEN cleanly after 2 failures and resets to CLOSED"
+    },
+    {
+      "id": "M12-GEMINI-01",
+      "category": "Monitoring",
+      "desc": "Gemini static diagnostics reports availability without billable probe",
+      "status": "PASS",
+      "detail": "status=READY model=gemini-2.5-flash"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+Test Category,Planned,Executed,Passed,Failed,Not Executed
+Unit Testing,124,124,124,0,0
+Integration Testing,309,309,309,0,0
+System Testing,12,11,11,0,1
+Usability / Beneficiary Testing,8,5,5,0,3
+TOTAL,453,449,449,0,4

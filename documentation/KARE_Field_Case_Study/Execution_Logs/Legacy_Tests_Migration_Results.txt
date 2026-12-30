@@ -1,0 +1,395 @@
+=== RUNNING test-interventions.js ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: ⚙️  override existing env vars with { override: true }
+Connected to Isolated MongoMemoryServer for Testing.
+
+=============================================
+TESTING SPRINT 7: INTERVENTION OPTIMIZATION & EVALUATION
+=============================================
+
+1. Fetching Intervention Candidates...
+Found 5 candidate interventions based on Priority and Predictions.
+
+Example Candidate:
+{
+  "issueId": "6b2fa3dacba3e7c52dea606e",
+  "target": "Test Junction",
+  "category": "Roads",
+  "department": "Roads",
+  "intervention": "Standard Inspection",
+  "interventionType": "inspection",
+  "priorityScore": 35,
+  "predictedRisk": 21,
+  "slaStatus": "UNKNOWN",
+  "expectedImpact": 40,
+  "cost": 1000,
+  "workers": 1,
+  "vehicles": 1,
+  "hours": 2,
+  "optimizationScore": 32,
+  "evidence": [
+    "Issue Priority Score: 35",
+    "SLA Status: UNKNOWN",
+    "Predicted Area Risk: 21 - Low historical issue volume.",
+    "Expected Impact of Standard Inspection: 40/100"
+  ],
+  "stateBefore": {
+    "priorityScore": 35,
+    "riskScore": 21,
+    "slaRisk": 25,
+    "openIssues": 1,
+    "recurringCount": 0,
+    "hotspotLevel": 0,
+    "departmentWorkload": 0
+  }
+}
+
+2. Testing Deterministic Greedy Optimization...
+
+3. Optimization Results:
+- Selected Interventions: 2
+
+4. Testing Full Lifecycle (RECOMMENDED -> APPROVED -> EXECUTED -> EVALUATED)...
+   [SUCCESS] Intervention APPROVED.
+   [SUCCESS] Intervention EXECUTED.
+
+   Attempting Evaluation...
+   [SUCCESS] Intervention EVALUATED with LIVE_DATA.
+   Observed risk change: REDUCTION of 0 points.
+   Training Eligible: false
+
+All Tests Executed Successfully!
+
+EXIT=0
+
+=== RUNNING test-adaptive-intelligence.js ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild
+=========================================
+PHASE 9: ADAPTIVE INTELLIGENCE TEST SUITE
+=========================================
+
+✅ Connected to Isolated Test MongoDB
+✅ Created Test Issue: 6b2fa3dc1b6a3df808c228f5
+✅ Available Strategies: DETERMINISTIC (AVAILABLE), DQN (UNAVAILABLE)
+
+--- Testing Decision Engine ---
+✅ Decision Made: Site Inspection
+✅ Safety Status: SAFE
+
+--- Testing Champion/Challenger ---
+✅ Comparison Status: CANDIDATE_UNAVAILABLE
+✅ Current Policy (DETERMINISTIC): Site Inspection
+✅ Candidate Policy (DQN): UNAVAILABLE (Expected if no ACTIVE DQN policy)
+
+--- Testing Policy Governance ---
+✅ Created DRAFT Policy: TEST-DQN-1798284252874
+✅ Transitioned Policy to VALIDATING
+
+=========================================
+🎉 ALL ADAPTIVE INTELLIGENCE TESTS PASSED
+=========================================
+
+
+EXIT=0
+
+=== RUNNING test-reinforcement-learning.js ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: 🔑 add access controls to secrets: https://dotenvx.com/ops
+Connected to Isolated MongoMemoryServer for Testing.
+
+=============================================
+TESTING SPRINT 8.1, 8.2, 8.3 & 8.4
+=============================================
+
+1. Testing Action Encoder Determinism...
+   - 'inspection' encoded to ID: 0
+
+2. Testing State Encoder Leakage Audit...
+   [SUCCESS] No leakage detected in State Encoder.
+
+3. Testing Dataset Extraction (Dry Run)...
+   - Total eligible transitions built: 0
+
+4. Testing RL Environment (Sprint 8.3)...
+   - No transitions available to test environment step().
+
+5. Running Full Data Health Analysis on Current Database...
+
+
+╔══════════════════════════════════════════╗
+║       CIVICCONNECT RL DATA HEALTH        ║
+╠══════════════════════════════════════════╣
+║ Eligible transitions        :  0         ║
+║ Unique actions              :  0         ║
+║ Unique categories           :  0         ║
+║ Unique departments          :  0         ║
+║ Positive rewards            :  0         ║
+║ Negative rewards            :  0         ║
+║ Zero rewards                :  0         ║
+║ Temporal coverage           :  0 days    ║
+║ Missing critical values     :  0         ║
+║ Missing vs zero             :  0         ║
+║ Exact duplicates            :  0         ║
+║ Near duplicates             :  0         ║
+║ Resource availability       :  KNOWN     ║
+║ Resource violations         :  0         ║
+║ Leakage detected            :  NO        ║
+║ Transition consistency      :  PASS      ║
+╠══════════════════════════════════════════╣
+║ RL READINESS              : INSUFFICIENT_DATA║
+╚══════════════════════════════════════════╝
+
+Reasons for INSUFFICIENT_DATA:
+- Only 0 eligible transitions (requires 50).
+- Only 0 unique actions (requires 2).
+- Only 0 positive rewards (requires 5).
+- Only 0 negative rewards (requires 2).
+- Only 0 categories covered (requires 2).
+- Only 0 departments covered (requires 2).
+- Only 0 days of coverage (requires 7).
+
+Recommendation: Do not build/train DQN yet. Collect additional real Sprint 7 intervention outcomes.
+
+EXIT=0
+
+=== RUNNING test-public-data-import.js ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: 🔑 add access controls to secrets: https://dotenvx.com/ops
+Connected to Isolated MongoMemoryServer for testing.
+
+==============================================
+TESTING PUBLIC HISTORICAL IMPORT ISOLATION
+==============================================
+
+1. Testing JSON Parsing & Validation (Preview)
+Preview Result: {
+  totalRecords: 4,
+  validRecords: 2,
+  invalidRecords: 1,
+  duplicateRecords: 1,
+  unknownCategories: 1,
+  unknownDepartments: 1,
+  missingFields: { reportedAt: 1 },
+  sampleRecords: [
+    {
+      sourceRecordId: 'SYNTHETIC-JSON-001',
+      reportedAt: 2025-05-01T10:00:00.000Z,
+      closedAt: 2025-05-03T12:00:00.000Z,
+      category: 'Potholes',
+      sourceCategory: 'Pothole',
+      categoryMappingStatus: 'MAPPED',
+      description: 'Large synthetic pothole on test street',
+      department: 'Potholes',
+      sourceDepartment: 'Department of Sanitation',
+      departmentMappingStatus: 'MAPPED',
+      status: 'closed',
+      latitude: 40.7128,
+      longitude: -74.006,
+      locationText: 'Test JSON Street',
+      resolutionDescription: undefined,
+      rawSourceMetadata: [Object]
+    },
+    {
+      sourceRecordId: 'SYNTHETIC-JSON-002',
+      reportedAt: 2025-05-02T10:00:00.000Z,
+      closedAt: null,
+      category: 'Other',
+      sourceCategory: 'RandomUnknownType',
+      categoryMappingStatus: 'UNKNOWN',
+      description: 'Testing unknown category mapping',
+      department: 'Other',
+      sourceDepartment: 'Unknown Department',
+      departmentMappingStatus: 'UNKNOWN',
+      status: 'closed',
+      latitude: 45,
+      longitude: -74.006,
+      locationText: undefined,
+      resolutionDescription: undefined,
+      rawSourceMetadata: [Object]
+    }
+  ]
+}
+✅ JSON Preview successful
+
+2. Testing JSON Final Import & DB Uniqueness
+Upload Result: {
+  recordsReceived: 4,
+  recordsImported: 2,
+  recordsSkipped: 2,
+  duplicates: 1,
+  invalidRecords: 1,
+  unknownMappings: 1
+}
+✅ Database deduplication and unique indexes functioning correctly
+
+3. Testing Category & Department Mapping
+✅ Category mapping successful
+
+4. Testing CSV Parsing
+✅ CSV Import successful
+
+5. Validating Strict Isolation from RL / Live Data
+- Public Historical Count: 4
+- RL Eligible Count: 0
+✅ Data is completely separated from LIVE_DATA and RL eligibility
+
+🧹 Cleaned up TEST_FIXTURE data
+
+ALL PUBLIC HISTORICAL IMPORT TESTS PASSED. NO SYNTHETIC DATA WAS ADDED TO THE PRODUCTION RL DATASET.
+
+EXIT=0
+
+=== RUNNING test-manual-workflow.js ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: 🛠️  run anywhere with `dotenvx run -- yourcommand`
+Connected to Isolated Test DB
+1. Created genuine issue: new ObjectId('6b2fa3e2a372772b81ba0795')
+3. Approved intervention, Outcome ID: new ObjectId('6b2fa3e2a372772b81ba07a0')
+4. Verified BEFORE state source: LIVE_DATA
+5. Executed intervention with actual resources
+7. Real civic conditions changed (Risk 80 -> 20)
+8. Evaluated intervention
+9. Verified AFTER state riskScore: 21
+10. Verified Observed Reward: 0
+11. Verified LIVE_DATA evaluationSource: LIVE_DATA
+12. Verified trainingEligible: true
+13. Verified RL Data Health Eligible Transitions: 1
+
+--- SUCCESS: Manual workflow tested successfully! ---
+
+EXIT=0
+
+=== RUNNING test-endpoints.js ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild
+No admin found, creating isolated test admin...
+
+--- 1. Testing GET /decision-support/priorities ---
+Status: 200
+Data count: 2
+Top priority: Decision Support Test Pothole (Score: 28)
+
+--- 2. Testing GET /decision-support/sla-risk ---
+Status: 200
+Data: {
+  onTrackCount: 0,
+  atRiskCount: 0,
+  breachedCount: 0,
+  affectedDepartments: [],
+  affectedIssues: []
+}
+
+--- 3. Testing GET /decision-support/workload ---
+Status: 200
+Departments found: 2
+
+--- 4. Testing GET /decision-support/recommendations ---
+Status: 200
+Recommendations count: 0
+
+--- 5. Testing POST /decision-support/simulate ---
+Status: 200
+Simulation result: { estimatedBacklogAfter3Days: 0, estimatedAtRiskAccommodated: 0 }
+
+--- 6. Testing POST /decision-support/explain ---
+[Gemini] model=gemini-2.5-flash attempt=1 duration=1283ms tokens=356
+Status: 200
+Explanation length: 300 chars
+Snippet: The issue titled Decision Support Test Pothole, located on MG Road, Bengaluru and categorized under ...
+
+✅ All tests passed successfully!
+node : [AIModelRegistry] Model seeding notice: Operation interrupted because client was closed
+At line:1 char:629
++ ... oid]$sb.AppendLine("=== RUNNING $t ==="); $out = node $t 2>&1 | Out-S ...
++                                                      ~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([AIModelRegistr...ient was closed:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[AIPromptRegistry] Prompt seeding notice: Attempted to check out a connection from closed connection pool
+
+EXIT=0
+
+=== RUNNING test-civicconnect-backend-architecture.js ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: 🔑 add access controls to secrets: https://dotenvx.com/ops
+=== RUNNING CIVICCONNECT BACKEND ARCHITECTURE INTEGRATION TESTS ===
+✓ Isolated Test Express + MongoMemoryServer started at http://127.0.0.1:64411
+✓ Server Root Health Check: CivicConnect API running (Isolated Test Server)
+✓ Admin Authenticated successfully. Token obtained.
+
+--- Testing Phase 2: Civic Intelligence Subsystem ---
+✓ GET /api/admin/intelligence/overview: {
+  totalIssues: 2,
+  activeIssues: 2,
+  resolvedIssues: 0,
+  criticalCount: 0,
+  highCount: 0,
+  slaBreachedCount: 0,
+  modelStatus: 'LOW_CONFIDENCE'
+}
+✓ GET /api/admin/intelligence/trends: Returned 1 trend data points.
+✓ GET /api/admin/intelligence/categories: Returned 2 categories.
+✓ GET /api/admin/intelligence/geographic: Geo status = OK
+✓ GET /api/admin/intelligence/priority: Priority rankings count = 2
+✓ GET /api/admin/intelligence/duplicates: Duplicates checked.
+✓ GET /api/admin/intelligence/predictions: Model status = READY
+✓ GET /api/admin/intelligence/decision-support: Recommendations count = 0
+
+--- Testing Phase 3: Intervention Backend Subsystem ---
+✓ GET /api/admin/interventions: List returned 0 outcomes.
+✓ POST /api/admin/interventions: Created outcome ID = 6b2fa3e9ed91281fa1e75264 Status = RECOMMENDED
+✓ State Machine Enforced: Direct evaluation rejected with status 400 (Must be EXECUTED).
+✓ POST /api/admin/interventions/:id/approve: Status = APPROVED
+✓ POST /api/admin/interventions/:id/execute: Status = EXECUTED
+✓ POST /api/admin/interventions/:id/evaluate: Status = EVALUATED TrainingEligible = true
+
+--- Testing Phase 4: AI / RL Subsystem & Production Gates ---
+node : Skipping invalid transition 6b2fa3e9ed91281fa1e75264: Unknown action type: ROAD_PATCHING
+At line:1 char:629
++ ... oid]$sb.AppendLine("=== RUNNING $t ==="); $out = node $t 2>&1 | Out-S ...
++                                                      ~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Skipping invali...: ROAD_PATCHING:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+✓ GET /api/admin/rl/health: Status = INSUFFICIENT_DATA EligibleTransitions = 0
+✓ GET /api/admin/rl/dataset: Ready dataset count = undefined
+✓ GET /api/admin/rl/transitions: Transition count = 1
+Skipping invalid transition 6b2fa3e9ed91281fa1e75264: Unknown action type: ROAD_PATCHING
+✓ GET /api/admin/rl/rewards: Rewards recorded count = 1
+Skipping invalid transition 6b2fa3e9ed91281fa1e75264: Unknown action type: ROAD_PATCHING
+✓ GET /api/admin/rl/inference: Inference allowed = false Status = NO_MODEL
+
+--- Testing Phase 5: Adaptive Intelligence Subsystem ---
+✓ GET /api/admin/adaptive/state: Authoritative state generated = true
+✓ GET /api/admin/adaptive/decisions: Decisions count = 0
+✓ GET /api/admin/adaptive/champion-challenger: Champion status = ACTIVE Challenger status = SHADOW
+✓ GET /api/admin/adaptive/policies: Policies count = 0
+✓ Policy Created ID = test_policy_1798284265971 Status = DRAFT
+✓ Policy Validated Status = VALIDATING
+✓ Policy Transitioned to SHADOW Status = SHADOW
+✓ Policy Approved Status = APPROVED
+✓ Policy Activated Status = ACTIVE
+
+--- Testing Phase 6: Live Operations & Dashboard Subsystem ---
+✓ GET /api/admin/dashboard/overview: {
+  totalIssues: 2,
+  pendingCount: 0,
+  inProgressCount: 1,
+  resolvedCount: 1,
+  urgentCount: 0,
+  totalWorkers: 0,
+  activeWorkers: 0
+}
+✓ GET /api/admin/dashboard/kpis: {
+  totalIssues: 2,
+  resolvedCount: 1,
+  avgResolutionHours: 0,
+  slaComplianceRate: 100,
+  breachedCount: 0
+}
+✓ GET /api/admin/dashboard/sla: Summary = { onTrack: 0, atRisk: 0, breached: 0, totalActive: 1 }
+✓ GET /api/admin/dashboard/workers: Workers count = 0
+✓ GET /api/admin/dashboard/map: Marker count = 2 Invalid count = 0
+✓ GET /api/admin/dashboard/activity: Activities count = 14
+✓ GET /api/admin/operations/events: Operational audit events count = 14
+
+==========================================================
+ALL BACKEND SUBSYSTEM ENDPOINTS PASSED VERIFICATION CLEANLY!
+==========================================================
+
+EXIT=0
+

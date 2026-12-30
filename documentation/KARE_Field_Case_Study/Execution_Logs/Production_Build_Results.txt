@@ -1,0 +1,93 @@
+node.exe : npm notice run client@0.1.0 build
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\mannu\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run client@0.1.0 build:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run react-scripts build
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please 
+update: `npm i baseline-browser-mapping@latest -D`
+(node:27656) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Creating an optimized production build...
+Browserslist: browsers data (caniuse-lite) is 13 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please 
+update: `npm i baseline-browser-mapping@latest -D`
+Browserslist: browsers data (caniuse-lite) is 13 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+Compiled with warnings.
+
+[eslint] 
+src\App.js
+  Line 5:8:    'ParticleBackground' is defined but never used  no-unused-vars
+  Line 38:26:  'DataModeToggle' is defined but never used      no-unused-vars
+  Line 39:7:   'Navbar' is assigned a value but never used     no-unused-vars
+
+src\components\IssueWizard\Step3Location.js
+  Line 113:6:  React Hook useEffect has a missing dependency: 'updateFormData'. Either include it or remove the dependency array. If 'updateFormData' changes too often, find the parent component that defines it and wrap that definition in useCallback  react-hooks/exhaustive-deps
+
+src\components\NotificationCenter.js
+  Line 36:8:  React Hook useEffect has a missing dependency: 'fetchNotifications'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+src\components\admin\AdminNotificationsCenter.js
+  Line 104:8:  React Hook useEffect has a missing dependency: 'fetchNotifications'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+src\components\admin\CivicIssuesCenter.js
+  Line 14:3:  'ConfirmDialog' is defined but never used  no-unused-vars
+
+src\components\admin\IntelligenceCenter.js
+  Line 286:9:  The 'geoMarkers' logical expression could make the dependencies of useMemo Hook (at line 298) change on every render. To fix this, wrap the initialization of 'geoMarkers' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+src\components\admin\SettingsAuditCenter.js
+  Line 127:8:  React Hook useEffect has a missing dependency: 'fetchAuditLogs'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+src\context\DataModeContext.js
+  Line 1:54:  'useEffect' is defined but never used  no-unused-vars
+
+src\pages\AdminDashboard.js
+  Line 27:13:  'user' is assigned a value but never used  no-unused-vars
+
+src\pages\CivicMap.js
+  Line 108:7:  'createClusterIcon' is assigned a value but never used  no-unused-vars
+
+src\pages\HelpSupport.js
+  Line 60:6:  React Hook useEffect has a missing dependency: 'fetchFaqs'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+src\pages\Home.js
+  Line 304:6:  React Hook useEffect has a missing dependency: 'loadDashboardData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+src\pages\Profile.js
+  Line 24:10:  'isEditing' is assigned a value but never used     no-unused-vars
+  Line 37:10:  'loadingStats' is assigned a value but never used  no-unused-vars
+
+src\pages\SubmitIssue.js
+  Line 4:8:  'Card' is defined but never used  no-unused-vars
+
+src\pages\worker\WorkerMap.js
+  Line 124:8:  React Hook useEffect has a missing dependency: 'fitBoundsToTasks'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+Search for the keywords to learn more about each warning.
+To ignore, add // eslint-disable-next-line to the line before.
+
+File sizes after gzip:
+
+  365.46 kB  build\static\js\main.dc406bfd.js
+  23.87 kB   build\static\css\main.cb235a42.css
+
+The project was built assuming it is hosted at /.
+You can control this with the homepage field in your package.json.
+
+The build folder is ready to be deployed.
+You may serve it with a static server:
+
+  npm install -g serve
+  serve -s build
+
+Find out more about deployment here:
+
+  https://cra.link/deployment
+

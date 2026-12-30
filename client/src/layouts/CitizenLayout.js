@@ -218,21 +218,35 @@ const CitizenLayout = ({ children }) => {
                   
                   {user.role === 'admin' && (
                     <Link to="/admin" className="citizen-dropdown-item" onClick={() => setDropdownOpen(false)}>
-                      ⚡ Admin Dashboard
+                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      </svg>
+                      <span>Admin Dashboard</span>
                     </Link>
                   )}
                   {user.role === 'worker' && (
                     <Link to="/worker" className="citizen-dropdown-item" onClick={() => setDropdownOpen(false)}>
-                      🛠️ Worker Dashboard
+                      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" aria-hidden="true">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                      </svg>
+                      <span>Worker Dashboard</span>
                     </Link>
                   )}
 
                   <Link to="/profile" className="citizen-dropdown-item" onClick={() => setDropdownOpen(false)}>
-                    👤 Profile
+                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" aria-hidden="true">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    <span>Profile</span>
                   </Link>
 
                   <Link to="/settings" className="citizen-dropdown-item" onClick={() => setDropdownOpen(false)}>
-                    ⚙️ Settings
+                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" aria-hidden="true">
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                    <span>Settings</span>
                   </Link>
 
                   <div style={{ borderTop: '1px solid #f1f5f9', margin: '4px 0' }}></div>
@@ -240,9 +254,14 @@ const CitizenLayout = ({ children }) => {
                   <div 
                     onClick={handleLogout}
                     className="citizen-dropdown-item"
-                    style={{ color: '#ef4444' }}
+                    style={{ color: '#DC2626' }}
                   >
-                    🚪 Logout
+                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" aria-hidden="true">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <polyline points="16 17 21 12 16 7" />
+                      <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    <span>Logout</span>
                   </div>
                 </div>
               )}
@@ -292,6 +311,19 @@ const CitizenLayout = ({ children }) => {
                   <line x1="16" y1="17" x2="8" y2="17" />
                 </svg>
                 <span>My Issues</span>
+              </div>
+            </Link>
+
+            <Link to="/assistant" className={`citizen-sidebar-link ${isActive('/assistant') ? 'active' : ''}`}>
+              <div className="citizen-sidebar-link-content">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                  <rect x="3" y="11" width="18" height="10" rx="2" />
+                  <circle cx="12" cy="5" r="2" />
+                  <path d="M12 7v4" />
+                  <circle cx="8" cy="16" r="1.5" fill="currentColor" />
+                  <circle cx="16" cy="16" r="1.5" fill="currentColor" />
+                </svg>
+                <span>AI Assistant</span>
               </div>
             </Link>
 

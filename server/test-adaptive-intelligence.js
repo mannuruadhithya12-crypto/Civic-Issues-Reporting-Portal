@@ -8,20 +8,35 @@ const InterventionOutcome = require('./models/InterventionOutcome');
 const { evaluateIntervention } = require('./controllers/interventionController');
 const { getAvailableStrategies } = require('./services/adaptiveDecisionEngine');
 
+const fs = require('fs');
+const path = require('path');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+
+const localCachedBinary = path.join(__dirname, 'node_modules', '.cache', 'mongodb-memory-server', 'mongod-x64-win32-8.2.6.exe');
+if (fs.existsSync(localCachedBinary) && !process.env.MONGOMS_SYSTEM_BINARY) {
+    process.env.MONGOMS_SYSTEM_BINARY = localCachedBinary;
+}
+
 async function runTests() {
     console.log("=========================================");
     console.log("PHASE 9: ADAPTIVE INTELLIGENCE TEST SUITE");
     console.log("=========================================\n");
 
+    let memServer = null;
     try {
-        await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/civic_issues');
-        console.log("✅ Connected to MongoDB");
+        if (process.env.USE_ATLAS_URI === 'true' && process.env.MONGO_URI) {
+            await mongoose.connect(process.env.MONGO_URI);
+        } else {
+            memServer = await MongoMemoryServer.create();
+            await mongoose.connect(memServer.getUri());
+        }
+        console.log("✅ Connected to Isolated Test MongoDB");
 
         // Need a user for createdBy
         const User = require('./models/User');
         let testUser = await User.findOne();
         if (!testUser) {
-            testUser = new User({ username: 'testuser', email: 'test@example.com', password: 'password', role: 'admin' });
+            testUser = new User({ name: 'Adaptive Test User', username: 'testuser', email: 'test@example.com', password: 'password', role: 'admin' });
             await testUser.save();
         }
 
@@ -114,8 +129,10 @@ async function runTests() {
     } catch (err) {
         console.error("\n❌ TEST FAILED:");
         console.error(err);
+        process.exitCode = 1;
     } finally {
-        mongoose.disconnect();
+        await mongoose.disconnect();
+        if (memServer) await memServer.stop();
     }
 }
 

@@ -1,0 +1,38 @@
+{
+  "cloud_status": "NOT_EXECUTED",
+  "cloud_metrics": {
+    "frontend_initial_load_ms": null,
+    "backend_cold_start_ms": null,
+    "database_connection_latency_ms": null,
+    "api_p50_ms": null,
+    "api_p95_ms": null,
+    "ML_latency_ms": null,
+    "Gemini_latency_ms": null,
+    "memory_bytes": null,
+    "concurrent_requests": null,
+    "service_recovery_ms": null
+  },
+  "local_candidate_BUILD_seconds": 74.3,
+  "local_single_smoke_latency_ms": {
+    "root": 30,
+    "direct SPA": 12,
+    "liveness": 8,
+    "readiness": 34,
+    "unauthorized admin": 5,
+    "CORS rejection": 5,
+    "media denial": 4,
+    "import denial": 3,
+    "reset request": 31,
+    "reset completion": 5,
+    "fixture registration": 134,
+    "text-only issue": 34,
+    "issue image blocked": 6,
+    "support file blocked": 4,
+    "profile file blocked": 9,
+    "worker proof blocked": 11,
+    "dataset upload blocked": 9,
+    "admin login": 152,
+    "admin operation": 29
+  },
+  "note": "Observed local isolated per-route smoke times only, not cloud performance or statistically valid cloud percentile SLA."
+}

@@ -1,0 +1,1 @@
+InterventionID,IssueID,VerifiedPreCondition,ApprovedAction,ExecutionTimestamp,AuthorizedUnit,BeforeMetric,AfterObservation,EvaluationTimestamp,SupportingEvidence,RewardEligible,CurrentEligibleDQNTransitions,RequiredMinimum

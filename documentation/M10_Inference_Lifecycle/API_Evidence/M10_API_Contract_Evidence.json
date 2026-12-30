@@ -1,0 +1,214 @@
+[
+  {
+    "name": "BBMP_Gold_Validated_Predict",
+    "request": {
+      "ward": "Koramangala",
+      "category": "Solid Waste (Garbage) Related"
+    },
+    "status": 200,
+    "response": {
+      "success": true,
+      "available": true,
+      "requestId": "m10-2bbe2cb1-0db6-41fc-8766-c2ec716716bd",
+      "predictionAvailable": true,
+      "status": "OK",
+      "resultStatus": "SUCCESS",
+      "abstain": false,
+      "abstainReason": null,
+      "predictionMode": "SHADOW_MODE",
+      "prediction": {
+        "abstain": false,
+        "ward": "Koramangala",
+        "category": "Solid Waste (Garbage) Related",
+        "rawProbability": 0.919,
+        "calibratedProbability": 0.7809,
+        "calibratorType": "isotonic",
+        "decisionThreshold": 0.375,
+        "predictedSurge": true,
+        "riskLevel": "HIGH",
+        "expectedWeeklyDemand": 4.08,
+        "horizonDays": 7,
+        "modelId": "bbmp-ward-surge-v2",
+        "modelVersion": "2.0.0",
+        "artifactChecksum": "f98a1ad32d7f921aed00f179c70697731f591796f86cde9ec97e6dafd74a3486",
+        "limitations": [
+          "Ward-level granularity only; cannot predict arbitrary GPS points or unmapped sub-ward locations.",
+          "Restricted to 1,880 ward-category pairs with >=10 pre-2024-07-01 complaints.",
+          "XGB regressor improves MAE over rolling-4w baseline modestly (1.6973 vs 1.7182); monitor seasonal shifts (Aug-Oct 2026).",
+          "Trained on historical BBMP records; ineligible for autonomous production execution without real CivicConnect field observation."
+        ],
+        "inferenceLatencyMs": 39.11
+      },
+      "calibratedProbability": 0.7809,
+      "rawProbability": 0.919,
+      "riskLevel": "HIGH",
+      "confidenceStatus": "SHADOW_MODE_ELIGIBLE",
+      "threshold": 0.375,
+      "modelId": "bbmp-ward-surge-v2",
+      "modelVersion": "2.0.0",
+      "model": {
+        "id": "bbmp-ward-surge-v2",
+        "version": "2.0.0",
+        "approvalStatus": "SHADOW_MODE_ELIGIBLE",
+        "productionEligible": false
+      },
+      "artifactChecksum": "f98a1ad32d7f921aed00f179c70697731f591796f86cde9ec97e6dafd74a3486",
+      "calibrationType": "isotonic",
+      "dataSource": "PUBLIC_HISTORICAL_BBMP",
+      "geographicScope": "Bengaluru BBMP (1,880 pre-cutoff ward-category pairs)",
+      "fallbackUsed": false,
+      "uncertaintyNotes": [
+        "Ward-level granularity only; cannot predict arbitrary GPS points or unmapped sub-ward locations.",
+        "Restricted to 1,880 ward-category pairs with >=10 pre-2024-07-01 complaints.",
+        "XGB regressor improves MAE over rolling-4w baseline modestly (1.6973 vs 1.7182); monitor seasonal shifts (Aug-Oct 2026).",
+        "Trained on historical BBMP records; ineligible for autonomous production execution without real CivicConnect field observation."
+      ],
+      "limitations": [
+        "Ward-level granularity only; cannot predict arbitrary GPS points or unmapped sub-ward locations.",
+        "Restricted to 1,880 ward-category pairs with >=10 pre-2024-07-01 complaints.",
+        "XGB regressor improves MAE over rolling-4w baseline modestly (1.6973 vs 1.7182); monitor seasonal shifts (Aug-Oct 2026).",
+        "Trained on historical BBMP records; ineligible for autonomous production execution without real CivicConnect field observation."
+      ],
+      "operationalMode": "SHADOW_MODE",
+      "inferenceLatencyMs": 39.11,
+      "generatedAt": "2026-12-27T16:26:00.515Z",
+      "trace": {
+        "requestId": "m10-2bbe2cb1-0db6-41fc-8766-c2ec716716bd",
+        "startedAt": "2026-12-27T16:26:00.412Z",
+        "totalLatencyMs": 103,
+        "actorRole": "admin",
+        "task": "surge_risk",
+        "selectedModelId": "bbmp-ward-surge-v2",
+        "selectedModelVersion": "2.0.0",
+        "dataSource": "PUBLIC_HISTORICAL_BBMP",
+        "featureSchemaVersion": "bbmp_ward_v2",
+        "observationCutoff": null,
+        "registryDecision": "SHADOW_MODE_ELIGIBLE",
+        "inferenceStatus": "OK",
+        "outputValidationStatus": "VALID",
+        "geminiExplanationStatus": "SKIPPED",
+        "finalStatus": "SUCCESS",
+        "stages": [
+          {
+            "stage": "inputValidation",
+            "status": "PASS",
+            "durationMs": 0,
+            "meta": {
+              "city": "BENGALURU",
+              "task": "surge_risk"
+            }
+          },
+          {
+            "stage": "pythonInference",
+            "status": "OK",
+            "durationMs": 42,
+            "meta": {}
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "NYC_Grid_Gold_Validated_Predict",
+    "status": 200,
+    "response": {
+      "success": true,
+      "available": true,
+      "requestId": "m10-fde3ec71-c7c5-4a03-9514-6091d510e883",
+      "predictionAvailable": true,
+      "status": "OK",
+      "resultStatus": "SUCCESS",
+      "abstain": false,
+      "abstainReason": null,
+      "predictionMode": "SHADOW_MODE",
+      "prediction": {
+        "abstain": false,
+        "lat": 40.7027027027027,
+        "lon": -74.01176470588236,
+        "borough": "MANHATTAN",
+        "category": "Drainage_and_Sewer",
+        "rawProbability": 0.1771,
+        "calibratedProbability": 0.0408,
+        "calibratorType": "isotonic",
+        "decisionThreshold": 0.3,
+        "predictedSurge": false,
+        "riskLevel": "LOW",
+        "horizonDays": 7,
+        "modelId": "nyc-grid-risk-v2",
+        "modelVersion": "2.0.0",
+        "artifactChecksum": "48a0b3b8f689d4973ea7fc3872c5b18aeacf0804164061b85e8a1d93be155522",
+        "limitations": [
+          "Strictly valid within NYC bounding box [40.48..40.92, -74.26..-73.70]; NEVER valid for Bengaluru.",
+          "Restricted to 4,548 pre-2024 grid-category pairs; regional accuracy drops in Staten Island (F1 0.2973 on v1 benchmark).",
+          "Cross-city research & shadow spatial reference only."
+        ],
+        "inferenceLatencyMs": 51.38
+      },
+      "calibratedProbability": 0.0408,
+      "rawProbability": 0.1771,
+      "riskLevel": "LOW",
+      "confidenceStatus": "RESEARCH_VALIDATED",
+      "threshold": 0.3,
+      "modelId": "nyc-grid-risk-v2",
+      "modelVersion": "2.0.0",
+      "model": {
+        "id": "nyc-grid-risk-v2",
+        "version": "2.0.0",
+        "approvalStatus": "RESEARCH_VALIDATED",
+        "productionEligible": false
+      },
+      "artifactChecksum": "48a0b3b8f689d4973ea7fc3872c5b18aeacf0804164061b85e8a1d93be155522",
+      "calibrationType": "isotonic",
+      "dataSource": "PUBLIC_HISTORICAL_NYC311",
+      "geographicScope": "New York City 250m Grids Only (Out-of-domain for Bengaluru)",
+      "fallbackUsed": false,
+      "uncertaintyNotes": [
+        "Strictly valid within NYC bounding box [40.48..40.92, -74.26..-73.70]; NEVER valid for Bengaluru.",
+        "Restricted to 4,548 pre-2024 grid-category pairs; regional accuracy drops in Staten Island (F1 0.2973 on v1 benchmark).",
+        "Cross-city research & shadow spatial reference only."
+      ],
+      "limitations": [
+        "Strictly valid within NYC bounding box [40.48..40.92, -74.26..-73.70]; NEVER valid for Bengaluru.",
+        "Restricted to 4,548 pre-2024 grid-category pairs; regional accuracy drops in Staten Island (F1 0.2973 on v1 benchmark).",
+        "Cross-city research & shadow spatial reference only."
+      ],
+      "operationalMode": "SHADOW_MODE",
+      "inferenceLatencyMs": 51.38,
+      "generatedAt": "2026-12-27T16:26:00.643Z",
+      "trace": {
+        "requestId": "m10-fde3ec71-c7c5-4a03-9514-6091d510e883",
+        "startedAt": "2026-12-27T16:26:00.526Z",
+        "totalLatencyMs": 117,
+        "actorRole": "admin",
+        "task": "surge_risk",
+        "selectedModelId": "nyc-grid-risk-v2",
+        "selectedModelVersion": "2.0.0",
+        "dataSource": "PUBLIC_HISTORICAL_NYC311",
+        "featureSchemaVersion": "nyc_grid_v2",
+        "observationCutoff": null,
+        "registryDecision": "RESEARCH_VALIDATED",
+        "inferenceStatus": "OK",
+        "outputValidationStatus": "VALID",
+        "geminiExplanationStatus": "SKIPPED",
+        "finalStatus": "SUCCESS",
+        "stages": [
+          {
+            "stage": "inputValidation",
+            "status": "PASS",
+            "durationMs": 0,
+            "meta": {
+              "city": "NYC",
+              "task": "surge_risk"
+            }
+          },
+          {
+            "stage": "pythonInference",
+            "status": "OK",
+            "durationMs": 55,
+            "meta": {}
+          }
+        ]
+      }
+    }
+  }
+]

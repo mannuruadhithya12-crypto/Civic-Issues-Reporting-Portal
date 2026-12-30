@@ -84,7 +84,7 @@ const getGeminiConfig = () => {
   const model = (process.env.GEMINI_MODEL && process.env.GEMINI_MODEL.trim()) || DEFAULT_FLASH_MODEL;
   const timeoutMs = parseInteger(process.env.GEMINI_TIMEOUT_MS, 15000, 1000, 60000);
   const maxRetries = parseInteger(process.env.GEMINI_MAX_RETRIES, 2, 0, 5);
-  const maxOutputTokens = parseInteger(process.env.GEMINI_MAX_OUTPUT_TOKENS, 2048, 128, 8192);
+  const maxOutputTokens = parseInteger(process.env.GEMINI_MAX_OUTPUT_TOKENS, 4096, 128, 8192);
 
   return {
     apiKey,

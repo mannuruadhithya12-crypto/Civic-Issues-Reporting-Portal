@@ -1,0 +1,2 @@
+predictionId,modelId,horizonEndsAt,evaluationStatus,support,precision,recall,f1,balancedAccuracy,mae
+6b30b44ad46fce3f981c48de,bbmp-ward-surge-v2,2027-01-03T06:46:34.172Z,PENDING_OUTCOME,0,UNDEFINED,UNDEFINED,UNDEFINED,UNDEFINED,UNDEFINED

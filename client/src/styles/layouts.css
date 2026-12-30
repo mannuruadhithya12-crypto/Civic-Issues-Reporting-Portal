@@ -1,0 +1,247 @@
+/* CivicConnect UI/UX 2.0 Role-Based Layout System */
+
+.cc-shell {
+  display: flex;
+  min-height: 100vh;
+  height: 100vh;
+  width: 100%;
+  max-width: 100vw;
+  overflow: hidden;
+  background-color: var(--ui-bg);
+  color: var(--ui-text);
+  font-family: var(--font-family-base);
+}
+
+/* Sidebar */
+.cc-sidebar {
+  width: var(--ui-sidebar-width);
+  background-color: var(--ui-surface);
+  border-right: 1px solid var(--ui-border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  height: 100vh;
+  transition: width 0.2s ease, transform 0.25s ease;
+  z-index: 100;
+}
+
+.cc-sidebar.collapsed {
+  width: var(--ui-sidebar-collapsed);
+}
+
+.cc-sidebar-brand {
+  height: var(--ui-header-height);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ui-border);
+  flex-shrink: 0;
+}
+
+.cc-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.cc-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cc-brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ui-heading);
+  line-height: 1.2;
+}
+
+.cc-brand-subtitle {
+  font-size: 11px;
+  color: var(--ui-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cc-nav-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ui-text-muted);
+  cursor: pointer;
+}
+
+.cc-nav-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cc-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #475569;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.cc-nav-link:hover {
+  background-color: var(--ui-surface-subtle);
+  color: var(--ui-primary);
+}
+
+.cc-nav-link.active {
+  background-color: var(--ui-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.cc-nav-link.active svg {
+  stroke: #ffffff;
+}
+
+.cc-nav-badge {
+  margin-left: auto;
+  background-color: var(--ui-danger);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 9999px;
+}
+
+.cc-nav-link.active .cc-nav-badge {
+  background-color: #ffffff;
+  color: var(--ui-primary);
+}
+
+.cc-sidebar.collapsed .cc-brand-text,
+.cc-sidebar.collapsed .cc-nav-group-header span,
+.cc-sidebar.collapsed .cc-nav-label,
+.cc-sidebar.collapsed .cc-nav-badge {
+  display: none;
+}
+
+.cc-sidebar.collapsed .cc-nav-link {
+  justify-content: center;
+  padding: 8px;
+}
+
+/* Main Column */
+.cc-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.cc-topbar {
+  height: var(--ui-header-height);
+  background-color: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.cc-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.cc-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.cc-content-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--ui-content-padding);
+}
+
+.cc-content-inner {
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* Mobile Sidebar Drawer Backdrop */
+.cc-mobile-backdrop {
+  display: none;
+}
+
+/* Worker Mobile Bottom Navigation */
+.cc-mobile-bottom-nav {
+  display: none;
+}
+
+.cc-mobile-menu-btn {
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: var(--ui-surface);
+  color: var(--ui-heading);
+  cursor: pointer;
+}
+
+.cc-collapse-btn {
+  min-width: 32px;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-surface);
+  color: var(--ui-text-secondary);
+  cursor: pointer;
+}

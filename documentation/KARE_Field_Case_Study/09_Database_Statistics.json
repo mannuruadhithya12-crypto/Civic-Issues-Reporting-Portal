@@ -1,0 +1,159 @@
+{
+  "capturedAt": "2026-12-26T11:32:31.499Z",
+  "dbName": "test",
+  "collections": [
+    "adaptivepolicies",
+    "aiauditlogs",
+    "aiincidents",
+    "aimodelversions",
+    "aipromptversions",
+    "aiqualityevents",
+    "airequestevents",
+    "aisecurityevents",
+    "aiusagerecords",
+    "analystconversations",
+    "announcements",
+    "auditlogs",
+    "campaigns",
+    "citizenaiconversations",
+    "decisionrecords",
+    "faqs",
+    "interventionoutcomes",
+    "issues",
+    "notifications",
+    "publichistoricalincidents",
+    "reports",
+    "rlmodels",
+    "rltrainingruns",
+    "supporttickets",
+    "systemsettings",
+    "users",
+    "workeraiconversations"
+  ],
+  "collectionCounts": {
+    "adaptivepolicies": 4,
+    "aiauditlogs": 12,
+    "aiincidents": 0,
+    "aimodelversions": 3,
+    "aipromptversions": 8,
+    "aiqualityevents": 0,
+    "airequestevents": 90,
+    "aisecurityevents": 0,
+    "aiusagerecords": 8,
+    "analystconversations": 9,
+    "announcements": 2,
+    "auditlogs": 119,
+    "campaigns": 2,
+    "citizenaiconversations": 1,
+    "decisionrecords": 0,
+    "faqs": 8,
+    "interventionoutcomes": 2,
+    "issues": 76,
+    "notifications": 61,
+    "publichistoricalincidents": 50,
+    "reports": 5,
+    "rlmodels": 0,
+    "rltrainingruns": 2,
+    "supporttickets": 0,
+    "systemsettings": 1,
+    "users": 14,
+    "workeraiconversations": 9
+  },
+  "usersByRole": [
+    {
+      "_id": "worker",
+      "count": 6
+    },
+    {
+      "_id": "admin",
+      "count": 1
+    },
+    {
+      "_id": "citizen",
+      "count": 7
+    }
+  ],
+  "issuesByStatus": [
+    {
+      "_id": "in_progress",
+      "count": 12
+    },
+    {
+      "_id": "assigned",
+      "count": 8
+    },
+    {
+      "_id": "reported",
+      "count": 8
+    },
+    {
+      "_id": "verified",
+      "count": 8
+    },
+    {
+      "_id": "resolved",
+      "count": 33
+    },
+    {
+      "_id": "closed",
+      "count": 7
+    }
+  ],
+  "issuesByDepartment": [
+    {
+      "_id": "Water leakage",
+      "count": 15
+    },
+    {
+      "_id": "Streetlight failures",
+      "count": 14
+    },
+    {
+      "_id": "Potholes",
+      "count": 17
+    },
+    {
+      "_id": "Garbage overflow",
+      "count": 5
+    },
+    {
+      "_id": "Illegal parking",
+      "count": 5
+    },
+    {
+      "_id": "Drainage issues",
+      "count": 5
+    },
+    {
+      "_id": "Broken footpaths",
+      "count": 5
+    },
+    {
+      "_id": "Public safety issues",
+      "count": 5
+    },
+    {
+      "_id": "Noise pollution",
+      "count": 5
+    }
+  ],
+  "validGeoCoordinatesCount": 76,
+  "issuesWithImagesCount": 0,
+  "rlDataHealth": {
+    "totalRecords": 2,
+    "evaluatedRecords": 2,
+    "liveDataRecords": 2,
+    "trainingEligibleRecords": 2,
+    "eligibleTransitions": 0
+  },
+  "rlReadiness": "INSUFFICIENT_DATA",
+  "rlReasons": [
+    "Only 0 eligible transitions (requires 50).",
+    "Only 0 unique actions (requires 2).",
+    "Only 0 positive rewards (requires 5).",
+    "Only 0 negative rewards (requires 2).",
+    "Only 0 categories covered (requires 2).",
+    "Only 0 departments covered (requires 2).",
+    "Only 0 days of coverage (requires 7)."
+  ]
+}

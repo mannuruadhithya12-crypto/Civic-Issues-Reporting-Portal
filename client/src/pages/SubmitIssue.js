@@ -1,7 +1,6 @@
 import React, { useContext } from "react";
 import IssueWizard from "../components/IssueWizard/IssueWizard";
 import Button from "../components/common/Button";
-import Card from "../components/common/Card";
 import { AuthContext } from "../context/AuthContext";
 
 class ErrorBoundary extends React.Component {

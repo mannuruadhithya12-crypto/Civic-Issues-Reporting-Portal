@@ -1,11 +1,11 @@
 // server/services/weatherService.js
-const fetch = require('node-fetch');
+// Uses Node.js native globalThis.fetch cleanly without external node-fetch dependency
+// Never fabricates weather telemetry when Open-Meteo is unreachable.
 
 let cachedWeatherData = null;
 let lastFetchTime = 0;
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes cache
 
-// WMO Weather Code to Description & Icon Map
 const WMO_WEATHER_MAP = {
     0: { condition: 'Clear Sky', icon: '☀️' },
     1: { condition: 'Mainly Clear', icon: '🌤️' },
@@ -38,13 +38,28 @@ const getAqiCategory = (aqi) => {
     return 'Very Unhealthy';
 };
 
+const UNAVAILABLE_RESPONSE = (errorMsg) => ({
+    available: false,
+    status: 'UNAVAILABLE',
+    source: 'Open-Meteo',
+    message: errorMsg || 'Live weather data unavailable',
+    temp: 'Unavailable',
+    condition: 'Unavailable',
+    humidity: 'Unavailable',
+    wind: 'Unavailable',
+    airQuality: 'Unavailable',
+    rainChance: 'Unavailable',
+    city: 'Bengaluru',
+    updatedAt: new Date().toISOString()
+});
+
 /**
  * Fetches real-time weather & air quality data from Open-Meteo API
  * Default location: Bengaluru (12.9716, 77.5946)
  */
 async function getRealTimeWeather(lat = 12.9716, lng = 77.5946) {
     const now = Date.now();
-    if (cachedWeatherData && (now - lastFetchTime) < CACHE_TTL_MS) {
+    if (cachedWeatherData && cachedWeatherData.available && (now - lastFetchTime) < CACHE_TTL_MS) {
         return cachedWeatherData;
     }
 
@@ -52,44 +67,40 @@ async function getRealTimeWeather(lat = 12.9716, lng = 77.5946) {
         const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&hourly=precipitation_probability`;
         const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lng}&current=us_aqi`;
 
-        const [weatherRes, aqiRes] = await Promise.all([
-            fetch(weatherUrl).then(res => res.json()).catch(() => null),
-            fetch(aqiUrl).then(res => res.json()).catch(() => null)
+        const [wRes, aRes] = await Promise.all([
+            globalThis.fetch(weatherUrl, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null),
+            globalThis.fetch(aqiUrl, { signal: AbortSignal.timeout(6000) }).then(r => r.ok ? r.json() : null).catch(() => null)
         ]);
 
-        let temp = '28°C';
-        let condition = 'Partly Cloudy';
-        let humidity = '62%';
-        let wind = '12 km/h';
-        let rainChance = '10%';
-        let airQuality = 'Good';
+        if (!wRes || !wRes.current || typeof wRes.current.temperature_2m !== 'number') {
+            return UNAVAILABLE_RESPONSE('Open-Meteo API unreachable or returned incomplete telemetry.');
+        }
 
-        if (weatherRes && weatherRes.current) {
-            const cur = weatherRes.current;
-            temp = `${Math.round(cur.temperature_2m)}°C`;
-            humidity = `${Math.round(cur.relative_humidity_2m)}%`;
-            wind = `${Math.round(cur.wind_speed_10m)} km/h`;
+        const cur = wRes.current;
+        const wmoInfo = WMO_WEATHER_MAP[cur.weather_code] || { condition: `WMO Code ${cur.weather_code}` };
 
-            const wmoInfo = WMO_WEATHER_MAP[cur.weather_code] || { condition: 'Partly Cloudy', icon: '⛅' };
-            condition = wmoInfo.condition;
-
-            if (weatherRes.hourly && weatherRes.hourly.precipitation_probability) {
-                const probs = weatherRes.hourly.precipitation_probability;
-                const currentHourIndex = new Date().getHours();
-                const currentProb = probs[currentHourIndex] ?? probs[0] ?? 10;
+        let rainChance = 'Unavailable';
+        if (wRes.hourly && Array.isArray(wRes.hourly.precipitation_probability)) {
+            const currentHourIndex = new Date().getHours();
+            const currentProb = wRes.hourly.precipitation_probability[currentHourIndex] ?? wRes.hourly.precipitation_probability[0];
+            if (typeof currentProb === 'number') {
                 rainChance = `${Math.round(currentProb)}%`;
             }
         }
 
-        if (aqiRes && aqiRes.current && typeof aqiRes.current.us_aqi === 'number') {
-            airQuality = getAqiCategory(aqiRes.current.us_aqi);
+        let airQuality = 'Unavailable';
+        if (aRes && aRes.current && typeof aRes.current.us_aqi === 'number') {
+            airQuality = getAqiCategory(aRes.current.us_aqi);
         }
 
         cachedWeatherData = {
-            temp,
-            condition,
-            humidity,
-            wind,
+            available: true,
+            status: 'LIVE',
+            source: 'Open-Meteo',
+            temp: `${Math.round(cur.temperature_2m)}°C`,
+            condition: wmoInfo.condition,
+            humidity: typeof cur.relative_humidity_2m === 'number' ? `${Math.round(cur.relative_humidity_2m)}%` : 'Unavailable',
+            wind: typeof cur.wind_speed_10m === 'number' ? `${Math.round(cur.wind_speed_10m)} km/h` : 'Unavailable',
             airQuality,
             rainChance,
             city: 'Bengaluru',
@@ -97,20 +108,8 @@ async function getRealTimeWeather(lat = 12.9716, lng = 77.5946) {
         };
         lastFetchTime = now;
         return cachedWeatherData;
-
     } catch (err) {
-        console.error('Error fetching real-time weather data:', err.message);
-        // Fallback to sensible realistic weather if network issue
-        return cachedWeatherData || {
-            temp: '28°C',
-            condition: 'Partly Cloudy',
-            humidity: '62%',
-            wind: '12 km/h',
-            airQuality: 'Good',
-            rainChance: '10%',
-            city: 'Bengaluru',
-            updatedAt: new Date().toISOString()
-        };
+        return UNAVAILABLE_RESPONSE(err.message);
     }
 }
 

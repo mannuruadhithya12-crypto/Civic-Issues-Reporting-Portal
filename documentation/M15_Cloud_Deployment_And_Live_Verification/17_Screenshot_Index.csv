@@ -1,0 +1,17 @@
+﻿id,requested_capture,actual_path,status,notes
+M15-S01,Atlas cluster overview,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S02,Database collections/indexes,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S03,Successful database connection,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S04,Hosting dashboard,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S05,Successful production build,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S06,Public frontend,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S07,Citizen dashboard,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S08,Admin Command Center,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S09,Worker dashboard,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S10,Gemini interfaces,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S11,Intelligence Center,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S12,Live Map,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S13,Responsive mobile pages,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S14,ML governance,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S15,DQN insufficient-data status,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.
+M15-S16,Successful automated tests,,NOT_CAPTURED,No screenshot file captured for M15; no mock or archival image substituted.

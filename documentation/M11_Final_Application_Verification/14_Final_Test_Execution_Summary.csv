@@ -1,0 +1,9 @@
+Suite / Category,Planned,Executed,Passed,Failed,Skipped,Blocked,Notes
+Playwright Browser Suite (test-m11-browser-suite.js),7,7,7,0,0,0,33 routes & 70 viewport checks
+Responsive Matrix (7 viewports x 10 routes),70,70,70,0,0,0,0px overflow across Desktop/Tablet/Mobile
+M11 Targeted Regression Gates (test-m11-regression-gates.js),7,7,7,0,0,0,DEF-018/nav/AI truth/0 console/5xx
+Frontend Jest & Strict CI Build,36,36,36,0,0,0,7/7 Jest suites (35 tests) + CI=true build (exit 0)
+"Backend Security, Gemini (G1-G8/Gov), Hotspots, Predictions, Adaptive, DQN",354,354,354,0,0,0,14 backend suites verified in isolated MongoMemoryServer (M11_Reg_*.txt)
+M4-M9 ML Verification Suite,23,23,23,0,0,0,"Checksums, geo-isolation, 100-seq & 20-conc load"
+M10 Lifecycle E2E Suite,30,30,30,0,0,0,4-layer parity & provenance isolation
+Human Field Beneficiary Evaluation (USB-FIELD-01..03),3,0,0,0,0,3,Pending genuine human participant trials

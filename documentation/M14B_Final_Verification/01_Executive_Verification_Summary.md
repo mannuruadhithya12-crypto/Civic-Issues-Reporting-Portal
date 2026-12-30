@@ -1,0 +1,9 @@
+# 01. Executive Verification Summary — CivicConnect M14B Final Audit
+
+- **Overall Audit Verdict:** **`PASS`** (Research Milestone Ready for Freeze under `RESEARCH_VALIDATED / productionEligible=false`; **M15 Production RL Activation Remains BLOCKED** at `0/50` real transitions).
+- **Dataset & Leakage Audit:** Zero chronological date overlap across Train / Val / Holdout in both BBMP & NYC; Train-only scalers & censoring priors; `0` fabricated BBMP closure timestamps; exact dataset SHA-256 checksums verified.
+- **2,000 vs 1,500 Episode Discrepancy Audited & Resolved:** `data_prep.py` cached `2,000` holdout episodes per city while `run_experiments.py` evaluated the first `1,500` slice (`max_eval_episodes=1500`). Independent evaluation of ALL `2,000` cached holdout episodes confirmed consistent improvement over baselines (`BBMP Double DQN` best ckpt: `8.9117` on 2,000 vs `8.3916` 5-seed mean / `9.4064` Dueling best on 1,500; `NYC Double DQN` best ckpt: `14.8061` on 2,000 vs `14.7784` 5-seed mean).
+- **Regression & Security Suites:** `test-m14b-research-verification.js` (**`7/7 PASS`**), `test-m14-dqn-validation.js` (**`7/7 PASS`**), `test-m10-inference-lifecycle.js` (**`30/30 PASS`**), `test-security-hardening.js` (**`9/9 PASS`**) -> **`53/53 PASS`**.
+- **Defects Identified & Remediated During Audit:**
+  1. `interventionController.createIntervention` previously fell back to hardcoded `50/50/50` metrics under `source='LIVE_DATA'` if live metrics lookup failed -> hardened to return HTTP `400` blocking placeholder metrics from `LIVE_DATA` labelling.
+  2. `rlController.researchShadowRecommendation` previously defaulted missing/unvalidated payloads -> hardened with strict 16-feature finite `[0,1]` schema checks (`400`), negative resource guards (`400`), checksum integrity gating (`503`), and daemon unavailability propagation (`503`).

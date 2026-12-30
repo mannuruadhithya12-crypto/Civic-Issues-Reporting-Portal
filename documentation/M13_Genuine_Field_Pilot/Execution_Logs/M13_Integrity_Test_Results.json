@@ -1,0 +1,85 @@
+{
+  "executedAt": "2026-12-27T11:52:37.996Z",
+  "total": 11,
+  "passed": 11,
+  "failed": 0,
+  "results": [
+    {
+      "id": "M13-PROV-01",
+      "category": "Provenance",
+      "desc": "Genuine filter separates GENUINE_OPERATIONAL from SEEDED_DEMO, AUTOMATED_TEST, and SIMULATION",
+      "status": "PASS",
+      "detail": "All 3 non-genuine classes isolated cleanly"
+    },
+    {
+      "id": "M13-VERIF-01",
+      "category": "VerificationGate",
+      "desc": "Newly reported complaint stays pendingVerification until authorized reviewer verifies with evidence",
+      "status": "PASS",
+      "detail": "Unverified submission kept out of ground-truth corpus"
+    },
+    {
+      "id": "M13-DUP-01",
+      "category": "DuplicateControl",
+      "desc": "Duplicate field observations are excluded cleanly with DUPLICATE_CANDIDATE reason",
+      "status": "PASS",
+      "detail": "Duplicate candidate excluded without modifying original record"
+    },
+    {
+      "id": "M13-GEO-01",
+      "category": "GeoValidation",
+      "desc": "Invalid [0, 0] placeholder coordinates rejected from corpus with INVALID_COORDINATES reason",
+      "status": "PASS",
+      "detail": "Placeholder coordinates excluded; KARE bbox validated"
+    },
+    {
+      "id": "M13-FEAT-01",
+      "category": "FeatureReadiness",
+      "desc": "Local feature availability preserves INSUFFICIENT_HISTORICAL_COVERAGE instead of fabricating 0 lags",
+      "status": "PASS",
+      "detail": "monitoredWeeks=1, insufficient flagged honestly"
+    },
+    {
+      "id": "M13-DOMAIN-01",
+      "category": "DomainBoundary",
+      "desc": "KARE campus coordinates rejected cleanly as OUT_OF_GEOGRAPHIC_DOMAIN by BBMP and NYC routers",
+      "status": "PASS",
+      "detail": "All 3 out-of-domain KARE routes failed closed safely"
+    },
+    {
+      "id": "M13-DOMAIN-02",
+      "category": "DomainBoundary",
+      "desc": "BBMP model rejects coordinate-only requests without verified Bengaluru ward identifier",
+      "status": "PASS",
+      "detail": "Ward requirement strictly enforced"
+    },
+    {
+      "id": "M13-SHADOW-01",
+      "category": "HorizonEnforcement",
+      "desc": "7-day prediction generated on 2026-12-30 cannot evaluate before 2027-01-06; undefined metrics stay null",
+      "status": "PASS",
+      "detail": "Horizon lock enforced until full 7d elapsed; zero-support metrics kept null"
+    },
+    {
+      "id": "M13-ISOL-01",
+      "category": "ReadOnlyAudit",
+      "desc": "Pilot audit executes zero mutations across Issues and InterventionOutcomes",
+      "status": "PASS",
+      "detail": "Zero mutations confirmed"
+    },
+    {
+      "id": "M13-GOV-01",
+      "category": "Governance",
+      "desc": "Production ML approval remains false and DQN remains blocked below 50 transitions",
+      "status": "PASS",
+      "detail": "productionEligible=false across all models; DQN returned status=INSUFFICIENT_DATA cleanly"
+    },
+    {
+      "id": "M13-PRIVACY-01",
+      "category": "ConsentPrivacy",
+      "desc": "Consent directory isolated from analytical CSVs; audit output excludes user emails/phones",
+      "status": "PASS",
+      "detail": "No personal email/contact fields leaked in pilot audit payload"
+    }
+  ]
+}

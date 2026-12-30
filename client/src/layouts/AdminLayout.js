@@ -4,12 +4,61 @@ import { AuthContext } from '../context/AuthContext';
 import { useRealTime } from '../context/RealTimeContext';
 import { DataModeToggle } from '../components/common/DataModeControls';
 import api from '../services/api';
+import {
+  HomeIcon,
+  ClipboardIcon,
+  UsersIcon,
+  UserCheckIcon,
+  MapIcon,
+  ActivityIcon,
+  BrainIcon,
+  MessageSquareIcon,
+  TargetIcon,
+  CpuIcon,
+  LayersIcon,
+  BellIcon,
+  BarChartIcon,
+  SettingsIcon,
+  HelpCircleIcon,
+  SearchIcon,
+  LogOutIcon,
+  MenuIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronDownIcon,
+  XIcon
+} from '../components/ui/Icons';
+
+const getInitials = (name, username) => {
+  const source = (name || username || 'Admin').trim();
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  }
+  return source.substring(0, 2).toUpperCase();
+};
 
 const AdminLayout = ({ children }) => {
   const { user, logout } = useContext(AuthContext);
   const { subscribe } = useRealTime();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('cc_admin_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState({
+    Operations: true,
+    People: true,
+    Intelligence: true,
+    Administration: true
+  });
+
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -17,11 +66,27 @@ const AdminLayout = ({ children }) => {
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
+  const toggleCollapse = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('cc_admin_sidebar_collapsed', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const toggleGroup = (groupTitle) => {
+    setOpenGroups((prev) => ({ ...prev, [groupTitle]: !prev[groupTitle] }));
+  };
+
   const fetchUnreadCount = useCallback(async () => {
     try {
       const res = await api.get('/notifications');
       const list = Array.isArray(res.data) ? res.data : (res.data?.notifications || []);
-      const count = list.filter(n => !n.read).length;
+      const count = list.filter((n) => !n.read).length;
       setUnreadCount(count);
     } catch (err) {
       console.error('Error fetching notifications count:', err);
@@ -36,8 +101,12 @@ const AdminLayout = ({ children }) => {
     return () => unsubscribe();
   }, [fetchUnreadCount, subscribe]);
 
-  // Debounced search logic
-  React.useEffect(() => {
+  useEffect(() => {
+    setMobileOpen(false);
+    setProfileDropdownOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
     if (!searchQuery.trim()) {
       setSearchResults([]);
       setSearchOpen(false);
@@ -75,232 +144,232 @@ const AdminLayout = ({ children }) => {
     }
   };
 
-  const navItems = [
+  const navGroups = [
     {
-      name: 'Command Center',
-      path: '/admin',
-      exact: true,
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-          <polyline points="9 22 9 12 15 12 15 22"/>
-        </svg>
-      )
+      title: 'Operations',
+      items: [
+        { name: 'Command Center', path: '/admin', exact: true, icon: <HomeIcon size={18} /> },
+        { name: 'Civic Issues', path: '/admin/civic', icon: <ClipboardIcon size={18} /> },
+        { name: 'Live Map', path: '/admin/live-map', aliasPaths: ['/admin/live_map'], icon: <MapIcon size={18} /> },
+        { name: 'Live Operations', path: '/admin/live', exact: true, icon: <ActivityIcon size={18} /> }
+      ]
     },
     {
-      name: 'Civic Issues',
-      path: '/admin/civic',
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-          <line x1="16" y1="2" x2="16" y2="6"/>
-          <line x1="8" y1="2" x2="8" y2="6"/>
-          <line x1="3" y1="10" x2="21" y2="10"/>
-        </svg>
-      )
+      title: 'People',
+      items: [
+        { name: 'Citizens', path: '/admin/citizens', icon: <UsersIcon size={18} /> },
+        { name: 'Workers', path: '/admin/workers', icon: <UserCheckIcon size={18} /> }
+      ]
     },
     {
-      name: 'Citizens',
-      path: '/admin/citizens',
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-          <circle cx="9" cy="7" r="4"/>
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-        </svg>
-      )
+      title: 'Intelligence',
+      items: [
+        { name: 'Intelligence Center', path: '/admin/intelligence', icon: <BrainIcon size={18} /> },
+        { name: 'AI Analyst', path: '/admin/ai-analyst', icon: <MessageSquareIcon size={18} /> },
+        { name: 'Intervention Center', path: '/admin/interventions', icon: <TargetIcon size={18} /> },
+        { name: 'Adaptive Intelligence', path: '/admin/adaptive', icon: <LayersIcon size={18} /> },
+        { name: 'RL Model Center', path: '/admin/rl', icon: <CpuIcon size={18} /> }
+      ]
     },
     {
-      name: 'Workers',
-      path: '/admin/workers',
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-          <circle cx="12" cy="7" r="4"/>
-        </svg>
-      )
-    },
-    {
-      name: 'Live Map',
-      path: '/admin/live-map',
-      aliasPaths: ['/admin/live_map'],
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
-          <line x1="8" y1="2" x2="8" y2="18"/>
-          <line x1="16" y1="6" x2="16" y2="22"/>
-        </svg>
-      )
-    },
-
-    {
-      name: 'Intelligence',
-      path: '/admin/intelligence',
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M12 2a9 9 0 0 1 9 9c0 3.6-2.1 6.7-5.2 8.1l-1.3.6a.75.75 0 0 0-.5.7v1.6H10v-1.6a.75.75 0 0 0-.5-.7l-1.3-.6A9 9 0 0 1 3 11a9 9 0 0 1 9-9z"/>
-          <path d="M9 22h6"/>
-        </svg>
-      )
-    },
-
-    {
-      name: 'Live Operations',
-      path: '/admin/live',
-      exact: true,
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="12" cy="12" r="10"/>
-          <polygon points="10 8 16 12 10 16 10 8"/>
-        </svg>
-      )
-    },
-    {
-      name: 'Notifications',
-      path: '/admin/notifications',
-      badge: unreadCount > 0 ? unreadCount : null,
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-        </svg>
-      )
-    },
-    {
-      name: 'Reports & Analytics',
-      path: '/admin/reports',
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <line x1="18" y1="20" x2="18" y2="10"/>
-          <line x1="12" y1="20" x2="12" y2="4"/>
-          <line x1="6" y1="20" x2="6" y2="14"/>
-        </svg>
-      )
-    },
-    {
-      name: 'Settings',
-      path: '/admin/settings',
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      )
-    },
-    {
-      name: 'Help & Support',
-      path: '/help',
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="12" cy="12" r="10"/>
-          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-          <line x1="12" y1="17" x2="12.01" y2="17"/>
-        </svg>
-      )
+      title: 'Administration',
+      items: [
+        {
+          name: 'Notifications',
+          path: '/admin/notifications',
+          badge: unreadCount > 0 ? unreadCount : null,
+          icon: <BellIcon size={18} />
+        },
+        { name: 'Reports & Analytics', path: '/admin/reports', icon: <BarChartIcon size={18} /> },
+        { name: 'Settings & Audit', path: '/admin/settings', aliasPaths: ['/admin/audit'], icon: <SettingsIcon size={18} /> },
+        { name: 'Help & Support', path: '/admin/help', icon: <HelpCircleIcon size={18} /> }
+      ]
     }
   ];
 
-  const displayName = user?.name || user?.username || 'System Administrator';
-  const displayRole = user?.role ? (user.role.charAt(0).toUpperCase() + user.role.slice(1)) : 'Administrator';
-  const initials = displayName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'SA';
+  const displayName = user?.name || user?.username || 'City Administrator';
+  const displayRole = user?.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : 'Admin';
+  const initials = getInitials(user?.name, user?.username);
+
+  const checkActive = (item) => {
+    const matchPath = (target) => location.pathname === target || location.pathname === `${target}/`;
+    if (item.exact) {
+      return matchPath(item.path) || (item.aliasPaths && item.aliasPaths.some(matchPath));
+    }
+    return (
+      matchPath(item.path) ||
+      location.pathname.startsWith(`${item.path}/`) ||
+      (item.aliasPaths && item.aliasPaths.some((p) => matchPath(p) || location.pathname.startsWith(`${p}/`)))
+    );
+  };
 
   return (
-    <div className="admin-layout">
-      {/* Sidebar */}
-      <aside className="admin-sidebar">
-        <div className="admin-sidebar-header">
-          <Link to="/admin" className="admin-logo">
-            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="4" y="4" width="24" height="24" rx="6" fill="#2563eb"/>
-              <path d="M16 8L23 12V20L16 24L9 20V12L16 8Z" fill="#ffffff" fillOpacity="0.9"/>
-              <path d="M16 11L20 13.5V18.5L16 21L12 18.5V13.5L16 11Z" fill="#2563eb"/>
+    <div className="cc-shell admin-app">
+      {mobileOpen && (
+        <div className="cc-mobile-backdrop" onClick={() => setMobileOpen(false)} aria-hidden="true" />
+      )}
+
+      <aside className={`cc-sidebar ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`} aria-label="Admin Navigation">
+        <div className="cc-sidebar-brand">
+          <Link to="/admin" className="cc-brand-link" title="CivicConnect Command Center">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+              <rect x="4" y="4" width="24" height="24" rx="6" fill="#2563EB" />
+              <path d="M16 8L23 12V20L16 24L9 20V12L16 8Z" fill="#FFFFFF" fillOpacity="0.92" />
+              <path d="M16 11L20 13.5V18.5L16 21L12 18.5V13.5L16 11Z" fill="#2563EB" />
             </svg>
-            <div className="admin-logo-text">
-              <span className="admin-logo-title">CivicConnect</span>
-              <span className="admin-logo-subtitle">Municipal Intelligence Platform</span>
+            <div className="cc-brand-text">
+              <span className="cc-brand-title">CivicConnect</span>
+              <span className="cc-brand-subtitle">Municipal Operations</span>
             </div>
           </Link>
+
+          <button
+            type="button"
+            className="cc-collapse-btn"
+            onClick={toggleCollapse}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? <ChevronRightIcon size={16} /> : <ChevronLeftIcon size={16} />}
+          </button>
+
+          {mobileOpen && (
+            <button
+              type="button"
+              className="cc-mobile-menu-btn"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close navigation menu"
+            >
+              <XIcon size={18} />
+            </button>
+          )}
         </div>
-        
-        <nav className="admin-nav">
-          {navItems.map((item) => {
-            const isPathMatch = (targetPath) => {
-              if (location.pathname === targetPath) return true;
-              if (location.pathname === targetPath + '/') return true;
-              return false;
-            };
 
-            const isActive = item.exact 
-              ? isPathMatch(item.path) || (item.aliasPaths && item.aliasPaths.some(isPathMatch))
-              : (isPathMatch(item.path) || location.pathname.startsWith(item.path + '/') || (item.aliasPaths && item.aliasPaths.some(p => location.pathname.startsWith(p))));
-
+        <nav className="cc-sidebar-scroll">
+          {navGroups.map((group) => {
+            const isOpen = openGroups[group.title] !== false;
             return (
-              <Link 
-                key={item.path}
-                to={item.path}
-                className={`admin-nav-item ${isActive ? 'active' : ''}`}
-              >
-                <span className="admin-nav-icon">{item.icon}</span>
-                <span>{item.name}</span>
-                {item.badge && <span className="admin-nav-badge">{item.badge}</span>}
-              </Link>
+              <div key={group.title}>
+                {!collapsed && (
+                  <button
+                    type="button"
+                    className="cc-nav-group-header"
+                    onClick={() => toggleGroup(group.title)}
+                    aria-expanded={isOpen}
+                  >
+                    <span>{group.title}</span>
+                    <ChevronDownIcon
+                      size={13}
+                      className={isOpen ? '' : 'rotate-neg-90'}
+                    />
+                  </button>
+                )}
+
+                {(isOpen || collapsed) && (
+                  <div className="cc-nav-group-items">
+                    {group.items.map((item) => {
+                      const isActive = checkActive(item);
+                      return (
+                        <Link
+                          key={item.path}
+                          to={item.path}
+                          title={collapsed ? item.name : undefined}
+                          className={`cc-nav-link ${isActive ? 'active' : ''}`}
+                          aria-current={isActive ? 'page' : undefined}
+                        >
+                          <span style={{ display: 'flex', flexShrink: 0 }}>{item.icon}</span>
+                          <span className="cc-nav-label">{item.name}</span>
+                          {item.badge && <span className="cc-nav-badge">{item.badge}</span>}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             );
           })}
         </nav>
+
+        <div style={{ padding: '12px 10px', borderTop: '1px solid var(--ui-border)' }}>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="cc-nav-link"
+            style={{ width: '100%', border: 'none', background: 'transparent', color: 'var(--ui-danger)', cursor: 'pointer' }}
+            title="Logout"
+          >
+            <LogOutIcon size={18} />
+            <span className="cc-nav-label">Logout</span>
+          </button>
+        </div>
       </aside>
 
-      {/* Main Area */}
-      <div className="admin-main">
-        {/* Top Header */}
-        <header className="admin-header">
-          <div className="admin-header-left">
-            <form onSubmit={handleSearchSubmit} className="admin-header-search" style={{ position: 'relative' }}>
-              <svg 
-                style={{ position: 'absolute', left: '12px', top: '10px', color: '#94a3b8' }} 
-                width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-              >
-                <circle cx="11" cy="11" r="8"/>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
-              <input 
-                type="text" 
-                placeholder="Search issues, citizens, workers, locations, or keywords..." 
+      <div className="cc-main">
+        <header className="cc-topbar">
+          <div className="cc-topbar-left">
+            <button
+              type="button"
+              className="cc-mobile-menu-btn"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
+            >
+              <MenuIcon size={20} />
+            </button>
+
+            <form onSubmit={handleSearchSubmit} style={{ position: 'relative', flex: '1 1 280px', maxWidth: 460 }}>
+              <span className="cc-search-icon" aria-hidden="true"><SearchIcon size={16} /></span>
+              <input
+                type="search"
+                className="cc-input cc-search-input"
+                placeholder="Search issues, citizens, workers, locations..."
+                aria-label="Global admin search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => { if (searchResults.length > 0) setSearchOpen(true); }}
               />
 
               {searchOpen && (
-                <div style={{
-                  position: 'absolute',
-                  top: '100%',
-                  left: 0,
-                  right: 0,
-                  marginTop: '6px',
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                  boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)',
-                  zIndex: 1000,
-                  maxHeight: '350px',
-                  overflowY: 'auto'
-                }}>
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '100%',
+                    left: 0,
+                    right: 0,
+                    marginTop: 6,
+                    backgroundColor: '#ffffff',
+                    border: '1px solid var(--ui-border)',
+                    borderRadius: 10,
+                    boxShadow: 'var(--ui-shadow-lg)',
+                    zIndex: 1000,
+                    maxHeight: 340,
+                    overflowY: 'auto'
+                  }}
+                >
                   {isSearching ? (
-                    <div style={{ padding: '12px', fontSize: '13px', color: '#64748b', textAlign: 'center' }}>Searching...</div>
+                    <div style={{ padding: 12, fontSize: 13, color: 'var(--ui-text-secondary)', textAlign: 'center' }}>
+                      Searching...
+                    </div>
                   ) : searchResults.length === 0 ? (
-                    <div style={{ padding: '12px', fontSize: '13px', color: '#64748b', textAlign: 'center' }}>No results found.</div>
+                    <div style={{ padding: 12, fontSize: 13, color: 'var(--ui-text-secondary)', textAlign: 'center' }}>
+                      No results found.
+                    </div>
                   ) : (
                     searchResults.map((item) => (
-                      <div 
+                      <button
+                        type="button"
                         key={`${item.type}-${item.id}`}
                         style={{
+                          width: '100%',
+                          textAlign: 'left',
                           padding: '10px 14px',
-                          borderBottom: '1px solid #f1f5f9',
+                          border: 'none',
+                          borderBottom: '1px solid var(--ui-surface-subtle)',
+                          background: 'transparent',
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
-                          justifyContent: 'space-between'
+                          justifyContent: 'space-between',
+                          gap: 10
                         }}
                         onClick={() => {
                           setSearchOpen(false);
@@ -308,118 +377,145 @@ const AdminLayout = ({ children }) => {
                           navigate(item.route);
                         }}
                       >
-                        <div>
-                          <div style={{ fontSize: '13px', fontWeight: '600', color: '#0f172a' }}>{item.title}</div>
-                          <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>{item.subtitle}</div>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ui-heading)' }}>{item.title}</div>
+                          <div style={{ fontSize: 12, color: 'var(--ui-text-secondary)' }}>{item.subtitle}</div>
                         </div>
-                        <span style={{
-                          fontSize: '10px',
-                          fontWeight: '700',
-                          padding: '2px 8px',
-                          borderRadius: '12px',
-                          backgroundColor: item.type === 'Issue' ? '#dbeafe' : item.type === 'Worker' ? '#fef3c7' : '#e0e7ff',
-                          color: item.type === 'Issue' ? '#1d4ed8' : item.type === 'Worker' ? '#b45309' : '#4338ca'
-                        }}>
-                          {item.type}
-                        </span>
-                      </div>
+                        <span className="cc-badge primary">{item.type}</span>
+                      </button>
                     ))
                   )}
                 </div>
               )}
             </form>
           </div>
-          
-          <div className="admin-header-right" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            {/* Demo vs Live Data Mode Toggle */}
-            <DataModeToggle />
 
-            {/* Notification Bell */}
-            <div 
-              style={{ position: 'relative', cursor: 'pointer' }}
+          <div className="cc-topbar-right">
+            <div className="hidden-md">
+              <DataModeToggle />
+            </div>
+
+            <button
+              type="button"
               onClick={() => navigate('/admin/notifications')}
+              aria-label={`Notifications (${unreadCount} unread)`}
               title="Notifications"
+              style={{
+                position: 'relative',
+                minWidth: 40,
+                minHeight: 40,
+                borderRadius: 8,
+                border: '1px solid var(--ui-border)',
+                background: 'var(--ui-surface)',
+                color: 'var(--ui-text-secondary)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer'
+              }}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-              </svg>
+              <BellIcon size={18} />
               {unreadCount > 0 && (
-                <span style={{
-                  position: 'absolute',
-                  top: '-4px',
-                  right: '-4px',
-                  backgroundColor: '#ef4444',
-                  color: 'white',
-                  fontSize: '10px',
-                  fontWeight: '700',
-                  borderRadius: '50%',
-                  width: '16px',
-                  height: '16px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}>
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: -4,
+                    right: -4,
+                    backgroundColor: 'var(--ui-danger)',
+                    color: '#fff',
+                    fontSize: 10,
+                    fontWeight: 700,
+                    borderRadius: '50%',
+                    minWidth: 16,
+                    height: 16,
+                    padding: '0 4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
                   {unreadCount}
                 </span>
               )}
-            </div>
-            
-            {/* User Profile */}
-            <div 
-              style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', position: 'relative' }}
-              onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-            >
-              <div className="admin-avatar">{initials}</div>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: '13px', fontWeight: '600', color: '#0f172a', lineHeight: '1.2' }}>{displayName}</span>
-                <span style={{ fontSize: '11px', color: '#64748b' }}>{displayRole}</span>
-              </div>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
+            </button>
+
+            <div style={{ position: 'relative' }}>
+              <button
+                type="button"
+                onClick={() => setProfileDropdownOpen((p) => !p)}
+                aria-expanded={profileDropdownOpen}
+                aria-label="Administrator profile menu"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  background: 'transparent',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: '4px 6px',
+                  borderRadius: 8
+                }}
+              >
+                <div className="admin-avatar">{initials}</div>
+                <div className="hidden-md" style={{ textAlign: 'left' }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ui-heading)', lineHeight: 1.2 }}>
+                    {displayName}
+                  </div>
+                  <div style={{ fontSize: 11, color: 'var(--ui-text-secondary)' }}>{displayRole}</div>
+                </div>
+                <ChevronDownIcon size={14} />
+              </button>
 
               {profileDropdownOpen && (
-                <div style={{
-                  position: 'absolute',
-                  top: '100%',
-                  right: 0,
-                  marginTop: '8px',
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                  boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)',
-                  width: '180px',
-                  zIndex: 100,
-                  overflow: 'hidden'
-                }}>
-                  <div 
-                    style={{ padding: '10px 14px', cursor: 'pointer', borderBottom: '1px solid #f1f5f9', fontSize: '13px', color: '#0f172a' }}
-                    onClick={() => { setProfileDropdownOpen(false); navigate('/profile'); }}
-                  >
-                    👤 Profile Settings
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '100%',
+                    right: 0,
+                    marginTop: 8,
+                    width: 210,
+                    background: '#ffffff',
+                    border: '1px solid var(--ui-border)',
+                    borderRadius: 10,
+                    boxShadow: 'var(--ui-shadow-lg)',
+                    zIndex: 1100,
+                    padding: '6px 0'
+                  }}
+                >
+                  <div style={{ padding: '8px 14px', borderBottom: '1px solid var(--ui-surface-subtle)' }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ui-heading)' }}>{displayName}</div>
+                    <div style={{ fontSize: 12, color: 'var(--ui-text-secondary)' }}>{user?.email || displayRole}</div>
                   </div>
-                  <div 
-                    style={{ padding: '10px 14px', cursor: 'pointer', borderBottom: '1px solid #f1f5f9', fontSize: '13px', color: '#0f172a' }}
-                    onClick={() => { setProfileDropdownOpen(false); navigate('/admin/settings'); }}
+                  <button
+                    type="button"
+                    onClick={() => { navigate('/admin/settings'); setProfileDropdownOpen(false); }}
+                    style={{ width: '100%', textAlign: 'left', padding: '9px 14px', border: 'none', background: 'transparent', fontSize: 13, fontWeight: 500, color: 'var(--ui-text)', cursor: 'pointer' }}
                   >
-                    ⚙️ Admin Settings
-                  </div>
-                  <div 
-                    style={{ padding: '10px 14px', cursor: 'pointer', color: '#ef4444', fontSize: '13px' }}
-                    onClick={() => { setProfileDropdownOpen(false); handleLogout(); }}
+                    Settings & Audit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { navigate('/admin/help'); setProfileDropdownOpen(false); }}
+                    style={{ width: '100%', textAlign: 'left', padding: '9px 14px', border: 'none', background: 'transparent', fontSize: 13, fontWeight: 500, color: 'var(--ui-text)', cursor: 'pointer' }}
                   >
-                    ⏻ Logout
-                  </div>
+                    Help & Support
+                  </button>
+                  <div style={{ height: 1, background: 'var(--ui-surface-subtle)', margin: '4px 0' }} />
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    style={{ width: '100%', textAlign: 'left', padding: '9px 14px', border: 'none', background: 'transparent', fontSize: 13, fontWeight: 600, color: 'var(--ui-danger)', cursor: 'pointer' }}
+                  >
+                    Logout
+                  </button>
                 </div>
               )}
             </div>
           </div>
         </header>
-        
-        {/* Main Content Area */}
-        <main className="admin-content">
-          {children}
+
+        <main className="cc-content-scroll">
+          <div className="cc-content-inner">{children}</div>
         </main>
       </div>
     </div>
@@ -427,4 +523,3 @@ const AdminLayout = ({ children }) => {
 };
 
 export default AdminLayout;
-

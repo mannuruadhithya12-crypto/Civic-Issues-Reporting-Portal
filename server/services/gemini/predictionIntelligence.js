@@ -51,6 +51,84 @@ const PREDICTION_INTELLIGENCE_SYSTEM_INSTRUCTION =
   '9. Always return strictly valid JSON matching the requested schema. Keep "summary" under 300 characters.';
 
 /**
+ * JSON Schema enforcing constrained decoding across all required explanation fields.
+ */
+const PREDICTION_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    summary: {
+      type: 'STRING',
+      description: 'Concise factual summary under 300 characters.'
+    },
+    predictionInterpretation: {
+      type: 'STRING',
+      description: 'Explanation of what the Random Forest model predicts operationally.'
+    },
+    observedHistoricalPatterns: {
+      type: 'ARRAY',
+      items: { type: 'STRING' },
+      description: 'Observed historical patterns matching verified evidence.'
+    },
+    contributingFactors: {
+      type: 'ARRAY',
+      items: { type: 'STRING' },
+      description: 'Hypothetical contributing factors, each starting with "Hypothesis:".'
+    },
+    riskAssessment: {
+      type: 'OBJECT',
+      properties: {
+        level: {
+          type: 'STRING',
+          enum: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'],
+          description: 'Risk level matching authoritative prediction.'
+        },
+        explanation: {
+          type: 'STRING',
+          description: 'Factual justification for risk level based on evidence.'
+        }
+      },
+      required: ['level', 'explanation']
+    },
+    uncertaintyAndLimitations: {
+      type: 'ARRAY',
+      items: { type: 'STRING' },
+      description: 'Known model uncertainties, sample size limitations, or uncalibrated probabilities.'
+    },
+    recommendedInvestigations: {
+      type: 'ARRAY',
+      items: { type: 'STRING' },
+      description: 'Actionable municipal field inspections or audits.'
+    },
+    suggestedInterventions: {
+      type: 'ARRAY',
+      items: { type: 'STRING' },
+      description: 'Actionable municipal remediation or preventive maintenance interventions.'
+    },
+    monitoringRecommendations: {
+      type: 'ARRAY',
+      items: { type: 'STRING' },
+      description: 'Signals or metrics to monitor over upcoming horizon.'
+    },
+    confidenceExplanation: {
+      type: 'STRING',
+      description: 'Analytical confidence rationale based strictly on training and verification samples.'
+    }
+  },
+  required: [
+    'summary',
+    'predictionInterpretation',
+    'observedHistoricalPatterns',
+    'contributingFactors',
+    'riskAssessment',
+    'uncertaintyAndLimitations',
+    'recommendedInvestigations',
+    'suggestedInterventions',
+    'monitoringRecommendations',
+    'confidenceExplanation'
+  ]
+};
+
+/**
  * Bounded in-memory explanation cache with TTL and LRU eviction.
  */
 class PredictionExplanationCache {
@@ -544,7 +622,14 @@ async function explainPredictionIntelligence({
     const rawResult = await client.generateStructuredResponse({
       prompt: userPrompt,
       systemInstruction: PREDICTION_INTELLIGENCE_SYSTEM_INSTRUCTION,
-      maxOutputTokens: 3500,
+      responseSchema: PREDICTION_RESPONSE_SCHEMA,
+      maxOutputTokens: 4096,
+      governanceContext: {
+        moduleId: 'G5_PREDICTIVE_INTELLIGENCE',
+        promptId: 'pmt_g5_prediction_explainer',
+        promptVersion: 'v1.0.0',
+        serviceName: 'predictionIntelligence'
+      },
       schemaValidator: (data) => {
         if (!data || typeof data !== 'object') {
           return { isValid: false, error: 'Expected root JSON object' };
@@ -581,11 +666,129 @@ async function explainPredictionIntelligence({
         inputTokens: rawResult.usage?.promptTokens || null,
         outputTokens: rawResult.usage?.candidateTokens || null,
         totalTokens: rawResult.usage?.totalTokens || null,
-        cached: false
+        cached: false,
+        recovered: false
       }
     };
-  } catch (err) {
-    console.warn(`[PredictionIntelligence] Explanation generation degraded: ${err.message}`);
+  } catch (primaryErr) {
+    const isTruncated = primaryErr.code === ERROR_CODES.MAX_TOKENS_EXCEEDED ||
+                        primaryErr.code === ERROR_CODES.TRUNCATED_RESPONSE ||
+                        primaryErr.message?.includes('truncated') ||
+                        primaryErr.message?.includes('maximum output token limit');
+
+    if (isTruncated) {
+      console.warn(`[PredictionIntelligence] Output truncated (${primaryErr.code}). Attempting single concise recovery...`);
+      try {
+        const concisePrompt = [
+          'CRITICAL RECOVERY ATTEMPT: Previous output exceeded token budget.',
+          'Provide an ULTRA-CONCISE explanation. Exactly 1 sentence per field. Exactly 1 item per array.',
+          'Limit all text fields to under 100 characters. Ground strictly in this prediction and evidence:',
+          '',
+          `Target: ${prediction.category} in grid [${gridLat}, ${gridLon}], Predicted Risk: ${prediction.riskLevel} (${prediction.riskScore}/100).`,
+          `Evidence: ${verifiedEvidence.metrics?.category90DaysIssues || 0} category issues in 90 days, ${verifiedEvidence.metrics?.issuesLast7Days || 0} recent total issues.`,
+          '',
+          'Required JSON output format:',
+          '{',
+          '  "summary": "Ultra-concise summary under 150 chars",',
+          '  "predictionInterpretation": "Brief 1-sentence interpretation",',
+          '  "observedHistoricalPatterns": ["1 concise pattern"],',
+          '  "contributingFactors": ["Hypothesis: 1 concise plausible factor"],',
+          '  "riskAssessment": { "level": "' + (prediction.riskLevel || 'LOW') + '", "explanation": "1-sentence risk explanation" },',
+          '  "uncertaintyAndLimitations": ["1 concise limitation"],',
+          '  "recommendedInvestigations": ["1 concise field investigation"],',
+          '  "suggestedInterventions": ["1 concise intervention"],',
+          '  "monitoringRecommendations": ["1 concise monitoring metric"],',
+          '  "confidenceExplanation": "1-sentence analytical confidence"',
+          '}'
+        ].join('\n');
+
+        const recoveredResult = await client.generateStructuredResponse({
+          prompt: concisePrompt,
+          systemInstruction: PREDICTION_INTELLIGENCE_SYSTEM_INSTRUCTION,
+          responseSchema: PREDICTION_RESPONSE_SCHEMA,
+          maxOutputTokens: 4096,
+          governanceContext: {
+            moduleId: 'G5_PREDICTIVE_INTELLIGENCE',
+            promptId: 'pmt_g5_prediction_explainer',
+            promptVersion: 'v1.0.0-concise-recovery',
+            serviceName: 'predictionIntelligence'
+          },
+          schemaValidator: (data) => {
+            if (!data || typeof data !== 'object') {
+              return { isValid: false, error: 'Expected root JSON object' };
+            }
+            if (typeof data.summary !== 'string') {
+              return { isValid: false, error: 'Missing or non-string summary' };
+            }
+            return { isValid: true };
+          }
+        });
+
+        const normalizedRecovered = normalizePredictionExplanation(recoveredResult.data, prediction, verifiedEvidence);
+        const generatedAt = new Date().toISOString();
+
+        predictionCache.set(cacheKey, {
+          explanation: normalizedRecovered,
+          generatedAt,
+          usage: recoveredResult.usage
+        });
+
+        try {
+          const { aiGovernanceService } = require('../aiGovernance/aiGovernanceService');
+          aiGovernanceService.recordQuality({
+            moduleId: 'G5_PREDICTIVE_INTELLIGENCE',
+            evaluationType: 'OUTPUT_NORMALIZATION',
+            outcome: 'REPAIRED_CONCISE',
+            details: { reason: 'Previous output truncated by token limit, concise recovery succeeded' }
+          });
+        } catch (e) {}
+
+        return {
+          success: true,
+          available: true,
+          prediction,
+          evidence: verifiedEvidence,
+          explanation: normalizedRecovered,
+          metadata: {
+            provider: 'Google Gemini',
+            model: recoveredResult.model || modelName,
+            modelVersion: recoveredResult.model || modelName,
+            generatedAt,
+            latencyMs: Date.now() - startTime,
+            inputTokens: recoveredResult.usage?.promptTokens || null,
+            outputTokens: recoveredResult.usage?.candidateTokens || null,
+            totalTokens: recoveredResult.usage?.totalTokens || null,
+            cached: false,
+            recovered: true
+          }
+        };
+      } catch (recoveryErr) {
+        console.warn(`[PredictionIntelligence] Concise recovery failed: ${recoveryErr.message}`);
+        return {
+          success: false,
+          available: false,
+          prediction,
+          evidence: verifiedEvidence,
+          explanation: null,
+          metadata: {
+            provider: 'Google Gemini',
+            model: modelName,
+            modelVersion: modelName,
+            generatedAt: new Date().toISOString(),
+            latencyMs: Date.now() - startTime,
+            inputTokens: null,
+            outputTokens: null,
+            cached: false,
+            error: `Primary attempt truncated; recovery failed: ${recoveryErr.message}`,
+            errorCode: recoveryErr.code || primaryErr.code || ERROR_CODES.MAX_TOKENS_EXCEEDED,
+            recoveryAttempted: true,
+            recoverySucceeded: false
+          }
+        };
+      }
+    }
+
+    console.warn(`[PredictionIntelligence] Explanation generation degraded: ${primaryErr.message}`);
     return {
       success: false,
       available: false,
@@ -601,8 +804,258 @@ async function explainPredictionIntelligence({
         inputTokens: null,
         outputTokens: null,
         cached: false,
-        error: err.message,
-        errorCode: err.code || ERROR_CODES.SERVICE_UNAVAILABLE
+        error: primaryErr.message,
+        errorCode: primaryErr.code || ERROR_CODES.SERVICE_UNAVAILABLE
+      }
+    };
+  }
+}
+
+async function explainValidatedModelOutput({
+  routedResult,
+  modelEntry = null,
+  queryContext = {},
+  forceRefresh = false,
+  geminiClient = null
+}) {
+  const startTime = Date.now();
+  const client = geminiClient || getGeminiClient();
+
+  if (!routedResult || typeof routedResult !== 'object') {
+    throw new GeminiError(
+      'Valid routedResult object is required for M7 grounded explanation.',
+      ERROR_CODES.INVALID_REQUEST,
+      null,
+      false
+    );
+  }
+
+  // Strip any PII fields from queryContext before prompt construction
+  const sanitizedContext = {
+    city: queryContext.city || null,
+    ward: queryContext.ward || null,
+    borough: queryContext.borough || null,
+    category: queryContext.category || null,
+    agency: queryContext.agency || null,
+    task: queryContext.task || null
+  };
+
+  const modelName = client.getModel ? client.getModel() : (client.config?.model || 'gemini-2.5-flash');
+
+  // Versioned fingerprint keyed by output values + model version + sanitized context
+  const cacheFingerprint = crypto
+    .createHash('sha256')
+    .update(JSON.stringify({
+      modelId: routedResult.modelId,
+      modelVersion: routedResult.modelVersion,
+      calProb: routedResult.calibratedProbability,
+      rawProb: routedResult.rawProbability,
+      riskLevel: routedResult.riskLevel,
+      abstain: routedResult.abstain,
+      status: routedResult.status,
+      sanitizedContext
+    }))
+    .digest('hex')
+    .slice(0, 24);
+  const cacheKey = `m10_val_exp:${modelName}:${routedResult.modelId || 'none'}:${routedResult.modelVersion || '0'}:${cacheFingerprint}`;
+
+  const deterministicFallback = {
+    summary: routedResult.abstain
+      ? `Model abstained (${routedResult.abstainReason || routedResult.status}) for ${sanitizedContext.category || 'requested'} scope.`
+      : `${routedResult.modelId} (${routedResult.modelVersion}) returned ${routedResult.riskLevel} risk (calibrated p=${routedResult.calibratedProbability ?? 'N/A'}) in ${routedResult.operationalMode}.`,
+    predictionInterpretation: routedResult.abstain
+      ? 'No predictive score emitted due to domain, schema, or governance guard.'
+      : `Operates in ${routedResult.operationalMode}; human administrative verification remains mandatory.`,
+    observedHistoricalPatterns: [`Data origin: ${routedResult.dataSource || 'UNKNOWN'}`],
+    contributingFactors: ['Hypothesis: Historical weekly incidence and lagged counts drive model scoring.'],
+    riskAssessment: { level: routedResult.riskLevel || 'UNKNOWN', explanation: 'Deterministic fallback summary (no LLM claim synthesis).' },
+    uncertaintyAndLimitations: routedResult.limitations || [],
+    recommendedInvestigations: ['Review verified local database records manually.'],
+    suggestedInterventions: ['Advisory only: no automated operational changes permitted.'],
+    monitoringRecommendations: ['Monitor subsequent horizon observations via Shadow Mode.'],
+    confidenceExplanation: `Model governance status: ${modelEntry?.approvalStatus || routedResult.confidenceStatus || 'UNVERIFIED'}.`
+  };
+
+  function validateGroundedClaims(data) {
+    if (!data || typeof data !== 'object') return { sanitized: false, data };
+    let sanitized = false;
+    const isBlr = String(routedResult.geographicScope || '').toLowerCase().includes('bengaluru');
+    const isNyc = String(routedResult.geographicScope || '').toLowerCase().includes('new york') ||
+      String(routedResult.geographicScope || '').toLowerCase().includes('nyc');
+    const forbidden = [];
+    if (!modelEntry?.productionEligible) forbidden.push(/production[\s-]*approved|approved for autonomous|production[\s-]*ready/gi);
+    if (isNyc) forbidden.push(/applies directly to bengaluru|valid for bengaluru/gi);
+    if (isBlr) forbidden.push(/applies directly to new york|valid for nyc/gi);
+    forbidden.push(/dispatched crews|automatically assigned|confirmed physical incident|closed the issue/gi);
+
+    const scrubText = (s) => {
+      if (typeof s !== 'string') return s;
+      let out = s;
+      for (const re of forbidden) {
+        if (re.test(out)) {
+          sanitized = true;
+          out = out.replace(re, '[REDACTED_UNSUPPORTED_CLAIM]');
+        }
+      }
+      return out;
+    };
+
+    const clone = JSON.parse(JSON.stringify(data));
+    clone.summary = scrubText(clone.summary);
+    clone.predictionInterpretation = scrubText(clone.predictionInterpretation);
+    clone.confidenceExplanation = scrubText(clone.confidenceExplanation);
+    if (Array.isArray(clone.observedHistoricalPatterns)) clone.observedHistoricalPatterns = clone.observedHistoricalPatterns.map(scrubText);
+    if (Array.isArray(clone.contributingFactors)) clone.contributingFactors = clone.contributingFactors.map(scrubText);
+    if (Array.isArray(clone.suggestedInterventions)) clone.suggestedInterventions = clone.suggestedInterventions.map(scrubText);
+    if (sanitized && Array.isArray(clone.uncertaintyAndLimitations)) {
+      clone.uncertaintyAndLimitations.push('Unsupported scope/approval phrasing was automatically redacted by M10 grounding validator.');
+    }
+    return { sanitized, data: clone };
+  }
+
+  if (!client.isAvailable()) {
+    return {
+      success: true,
+      available: false,
+      fallbackUsed: true,
+      groundedModelOutput: routedResult,
+      explanation: deterministicFallback,
+      governanceBoundary: 'EXPLANATION_ONLY_NO_AUTO_EXECUTION_OR_APPROVAL',
+      metadata: {
+        provider: 'Google Gemini',
+        model: null,
+        cacheKey,
+        generatedAt: new Date().toISOString(),
+        latencyMs: 0,
+        message: 'Gemini AI disabled or unavailable; returning grounded deterministic explanation alongside verified model output.'
+      }
+    };
+  }
+
+  if (!forceRefresh) {
+    const cached = predictionCache.get(cacheKey);
+    if (cached) {
+      return {
+        success: true,
+        available: true,
+        fallbackUsed: false,
+        groundedModelOutput: routedResult,
+        explanation: cached.explanation,
+        claimsSanitized: Boolean(cached.claimsSanitized),
+        governanceBoundary: 'EXPLANATION_ONLY_NO_AUTO_EXECUTION_OR_APPROVAL',
+        metadata: {
+          provider: 'Google Gemini',
+          model: modelName,
+          cacheKey,
+          cached: true,
+          generatedAt: cached.generatedAt,
+          latencyMs: Date.now() - startTime
+        }
+      };
+    }
+  }
+
+  const userPrompt = [
+    'Summarize the following verified CivicConnect ML model prediction strictly from the supplied JSON telemetry.',
+    'Do NOT fabricate metrics, sample counts, or approval states. Do NOT recommend bypassing human governance or RL readiness gates.',
+    '',
+    'VERIFIED ML ROUTER OUTPUT:',
+    JSON.stringify({
+      status: routedResult.status,
+      predictionAvailable: routedResult.predictionAvailable,
+      abstain: routedResult.abstain,
+      abstainReason: routedResult.abstainReason,
+      calibratedProbability: routedResult.calibratedProbability,
+      rawProbability: routedResult.rawProbability,
+      decisionThreshold: routedResult.threshold,
+      riskLevel: routedResult.riskLevel,
+      calibrationType: routedResult.calibrationType,
+      operationalMode: routedResult.operationalMode,
+      modelId: routedResult.modelId,
+      modelVersion: routedResult.modelVersion,
+      geographicScope: routedResult.geographicScope,
+      dataSource: routedResult.dataSource,
+      limitations: routedResult.limitations || []
+    }, null, 2),
+    '',
+    'MODEL REGISTRY METADATA (VERIFIED):',
+    JSON.stringify(modelEntry ? {
+      approvalStatus: modelEntry.approvalStatus,
+      productionEligible: Boolean(modelEntry.productionEligible),
+      metrics: modelEntry.metrics || {},
+      limitations: modelEntry.limitations || []
+    } : {}, null, 2),
+    '',
+    'SANITIZED QUERY CONTEXT (ZERO PII):',
+    JSON.stringify(sanitizedContext, null, 2),
+    '',
+    'GUIDELINES: Concise 1-sentence fields. Label hypotheses with "Hypothesis:". Respect abstention and limitations honestly.'
+  ].join('\n');
+
+  try {
+    const rawResult = await client.generateStructuredResponse({
+      prompt: userPrompt,
+      systemInstruction: PREDICTION_INTELLIGENCE_SYSTEM_INSTRUCTION,
+      responseSchema: PREDICTION_RESPONSE_SCHEMA,
+      maxOutputTokens: 2048,
+      governanceContext: {
+        moduleId: 'G5_PREDICTIVE_INTELLIGENCE',
+        promptId: 'pmt_m7_validated_model_explainer',
+        promptVersion: 'v2.0.0',
+        serviceName: 'predictionIntelligence'
+      },
+      schemaValidator: (data) => {
+        if (!data || typeof data !== 'object' || typeof data.summary !== 'string') {
+          return { isValid: false, error: 'Invalid JSON narrative structure' };
+        }
+        return { isValid: true };
+      }
+    });
+
+    const grounded = validateGroundedClaims(rawResult.data);
+    const generatedAt = new Date().toISOString();
+    predictionCache.set(cacheKey, {
+      explanation: grounded.data,
+      claimsSanitized: grounded.sanitized,
+      generatedAt,
+      usage: rawResult.usage
+    });
+
+    return {
+      success: true,
+      available: true,
+      fallbackUsed: false,
+      claimsSanitized: grounded.sanitized,
+      groundedModelOutput: routedResult,
+      explanation: grounded.data,
+      governanceBoundary: 'EXPLANATION_ONLY_NO_AUTO_EXECUTION_OR_APPROVAL',
+      metadata: {
+        provider: 'Google Gemini',
+        model: rawResult.model || modelName,
+        cacheKey,
+        cached: false,
+        generatedAt,
+        latencyMs: Date.now() - startTime,
+        inputTokens: rawResult.usage?.promptTokens || null,
+        outputTokens: rawResult.usage?.candidateTokens || null,
+        totalTokens: rawResult.usage?.totalTokens || null
+      }
+    };
+  } catch (err) {
+    return {
+      success: true,
+      available: false,
+      fallbackUsed: true,
+      groundedModelOutput: routedResult,
+      explanation: deterministicFallback,
+      governanceBoundary: 'EXPLANATION_ONLY_NO_AUTO_EXECUTION_OR_APPROVAL',
+      metadata: {
+        provider: 'Google Gemini',
+        model: modelName,
+        cacheKey,
+        generatedAt: new Date().toISOString(),
+        latencyMs: Date.now() - startTime,
+        error: err.message
       }
     };
   }
@@ -612,9 +1065,11 @@ module.exports = {
   PROMPT_VERSION,
   SCHEMA_VERSION,
   PREDICTION_INTELLIGENCE_SYSTEM_INSTRUCTION,
+  PREDICTION_RESPONSE_SCHEMA,
   PredictionExplanationCache,
   predictionCache,
   buildPredictionEvidence,
   normalizePredictionExplanation,
-  explainPredictionIntelligence
+  explainPredictionIntelligence,
+  explainValidatedModelOutput
 };

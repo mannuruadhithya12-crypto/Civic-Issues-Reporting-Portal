@@ -1,0 +1,34 @@
+{
+  "scope": "Observed isolated local production-config rehearsal; aggregate reconstruction from actual tool output, not raw API capture",
+  "database": {
+    "status": "connected",
+    "readyState": 1
+  },
+  "pythonInference": {
+    "required": false,
+    "available": false,
+    "status": "UNAVAILABLE",
+    "circuitState": "CLOSED"
+  },
+  "modelRegistry": {
+    "schemaVersion": "2.0.0",
+    "totalModels": 10,
+    "checksumVerifiedCount": 0,
+    "productionEligibleCount": 0
+  },
+  "gemini": {
+    "available": false,
+    "configured": false,
+    "status": "NOT_CONFIGURED"
+  },
+  "shadowMode": {
+    "mode": "SHADOW_MODE_READ_ONLY",
+    "autonomousExecutionEnabled": false
+  },
+  "checks_passed": 20,
+  "checks_total": 20,
+  "isolated_demo_fixtures": 2,
+  "media_files_written": 0,
+  "source_records_touched": 0,
+  "cloud": "NOT_EXECUTED"
+}

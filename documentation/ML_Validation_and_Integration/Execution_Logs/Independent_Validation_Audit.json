@@ -1,0 +1,1630 @@
+{
+  "audited_at": "2026-12-27T11:40:44.407126",
+  "bbmp_audit": {
+    "reproduction_rf_cls": {
+      "n": 189591,
+      "pos": 59314,
+      "accuracy": 0.828,
+      "precision": 0.6714,
+      "recall": 0.8815,
+      "specificity": 0.8036,
+      "f1": 0.7622,
+      "balanced_accuracy": 0.8425,
+      "mcc": 0.6457,
+      "roc_auc": 0.9241,
+      "pr_auc": 0.87,
+      "brier": 0.12443,
+      "tp": 52286,
+      "tn": 104688,
+      "fp": 25589,
+      "fn": 7028
+    },
+    "reproduction_xgb_cls": {
+      "n": 189591,
+      "pos": 59314,
+      "accuracy": 0.8286,
+      "precision": 0.6737,
+      "recall": 0.8769,
+      "specificity": 0.8066,
+      "f1": 0.762,
+      "balanced_accuracy": 0.8418,
+      "mcc": 0.645,
+      "roc_auc": 0.923,
+      "pr_auc": 0.8676,
+      "brier": 0.12324,
+      "tp": 52015,
+      "tn": 105079,
+      "fp": 25198,
+      "fn": 7299
+    },
+    "purged_past_universe_rf_cls": {
+      "n": 135360,
+      "pos": 46245,
+      "accuracy": 0.8175,
+      "precision": 0.6745,
+      "recall": 0.9001,
+      "specificity": 0.7746,
+      "f1": 0.7712,
+      "balanced_accuracy": 0.8374,
+      "mcc": 0.6425,
+      "roc_auc": 0.9263,
+      "pr_auc": 0.8862,
+      "brier": 0.13158,
+      "tp": 41624,
+      "tn": 69032,
+      "fp": 20083,
+      "fn": 4621
+    },
+    "late_2026_subperiod_rf_cls": {
+      "n": 48880,
+      "pos": 12496,
+      "accuracy": 0.8225,
+      "precision": 0.6008,
+      "recall": 0.9108,
+      "specificity": 0.7921,
+      "f1": 0.724,
+      "balanced_accuracy": 0.8515,
+      "mcc": 0.6294,
+      "roc_auc": 0.9345,
+      "pr_auc": 0.8591,
+      "brier": 0.13276,
+      "tp": 11381,
+      "tn": 28821,
+      "fp": 7563,
+      "fn": 1115
+    },
+    "universe_selection_leakage": {
+      "total_active_pairs_2020_2026": 3208,
+      "eligible_by_train_cutoff_ge10": 1880,
+      "future_threshold_only_pairs": 1328,
+      "future_only_pct": 41.4
+    },
+    "cross_split_exact_overlaps": {
+      "train_val": 0,
+      "val_test": 0,
+      "train_test": 0
+    },
+    "temporal_uncertainty_monthly": {
+      "months": [
+        {
+          "month": "2025-07",
+          "n": 5640,
+          "f1": 0.8109,
+          "roc_auc": 0.9119
+        },
+        {
+          "month": "2025-08",
+          "n": 7520,
+          "f1": 0.8184,
+          "roc_auc": 0.9184
+        },
+        {
+          "month": "2025-09",
+          "n": 9400,
+          "f1": 0.7947,
+          "roc_auc": 0.9151
+        },
+        {
+          "month": "2025-10",
+          "n": 7520,
+          "f1": 0.7782,
+          "roc_auc": 0.9189
+        },
+        {
+          "month": "2025-11",
+          "n": 7520,
+          "f1": 0.7731,
+          "roc_auc": 0.9153
+        },
+        {
+          "month": "2025-12",
+          "n": 9400,
+          "f1": 0.783,
+          "roc_auc": 0.9259
+        },
+        {
+          "month": "2026-01",
+          "n": 7520,
+          "f1": 0.7633,
+          "roc_auc": 0.9195
+        },
+        {
+          "month": "2026-02",
+          "n": 7520,
+          "f1": 0.7892,
+          "roc_auc": 0.9278
+        },
+        {
+          "month": "2026-03",
+          "n": 9400,
+          "f1": 0.7949,
+          "roc_auc": 0.9315
+        },
+        {
+          "month": "2026-04",
+          "n": 7520,
+          "f1": 0.779,
+          "roc_auc": 0.924
+        },
+        {
+          "month": "2026-05",
+          "n": 7520,
+          "f1": 0.8033,
+          "roc_auc": 0.9297
+        },
+        {
+          "month": "2026-06",
+          "n": 9400,
+          "f1": 0.8097,
+          "roc_auc": 0.9284
+        },
+        {
+          "month": "2026-07",
+          "n": 7520,
+          "f1": 0.7925,
+          "roc_auc": 0.9286
+        },
+        {
+          "month": "2026-08",
+          "n": 9400,
+          "f1": 0.7027,
+          "roc_auc": 0.905
+        },
+        {
+          "month": "2026-09",
+          "n": 7520,
+          "f1": 0.4419,
+          "roc_auc": 0.92
+        },
+        {
+          "month": "2026-10",
+          "n": 7520,
+          "f1": 0.685,
+          "roc_auc": 0.9541
+        },
+        {
+          "month": "2026-11",
+          "n": 7520,
+          "f1": 0.7524,
+          "roc_auc": 0.9692
+        }
+      ],
+      "f1_mean": 0.7572,
+      "f1_95pct_band": [
+        0.5391,
+        0.8154
+      ]
+    },
+    "regression_audit": {
+      "xgb_mae": 1.5037,
+      "xgb_rmse": 4.9465,
+      "xgb_medae": 0.519,
+      "xgb_r2": 0.5987,
+      "roll4_mae": 1.5156,
+      "overprediction_rate": 0.2832,
+      "underprediction_rate": 0.2255,
+      "by_top_categories": {
+        "Electrical": {
+          "n": 14256,
+          "xgb_mae": 3.1119,
+          "roll4_mae": 2.9357
+        },
+        "Forest": {
+          "n": 13464,
+          "xgb_mae": 1.3453,
+          "roll4_mae": 1.3543
+        },
+        "Health Dept": {
+          "n": 13896,
+          "xgb_mae": 0.8786,
+          "roll4_mae": 0.8945
+        },
+        "Others": {
+          "n": 7992,
+          "xgb_mae": 0.608,
+          "roll4_mae": 0.6045
+        },
+        "Parks and Play grounds": {
+          "n": 5760,
+          "xgb_mae": 0.3768,
+          "roll4_mae": 0.3527
+        },
+        "Revenue Department": {
+          "n": 5112,
+          "xgb_mae": 0.5133,
+          "roll4_mae": 0.5022
+        },
+        "Road Infrastructure": {
+          "n": 9360,
+          "xgb_mae": 0.6516,
+          "roll4_mae": 0.6122
+        },
+        "Road Maintenance(Engg)": {
+          "n": 14256,
+          "xgb_mae": 2.9298,
+          "roll4_mae": 3.0834
+        },
+        "Solid Waste (Garbage) Related": {
+          "n": 14256,
+          "xgb_mae": 5.1981,
+          "roll4_mae": 5.4573
+        },
+        "Storm  Water Drain(SWD)": {
+          "n": 6048,
+          "xgb_mae": 0.4029,
+          "roll4_mae": 0.3496
+        },
+        "Town Planning": {
+          "n": 6192,
+          "xgb_mae": 0.3043,
+          "roll4_mae": 0.2455
+        },
+        "veterinary": {
+          "n": 12888,
+          "xgb_mae": 1.2187,
+          "roll4_mae": 1.2455
+        }
+      }
+    },
+    "calibration_rf": {
+      "model": "BBMP_RF_Surge",
+      "raw_test": {
+        "n": 189591,
+        "pos": 59314,
+        "accuracy": 0.828,
+        "precision": 0.6714,
+        "recall": 0.8815,
+        "specificity": 0.8036,
+        "f1": 0.7622,
+        "balanced_accuracy": 0.8425,
+        "mcc": 0.6457,
+        "roc_auc": 0.9241,
+        "pr_auc": 0.87,
+        "brier": 0.12443,
+        "tp": 52286,
+        "tn": 104688,
+        "fp": 25589,
+        "fn": 7028,
+        "ece": 0.13445,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 47242,
+            "mean_pred": 0.053,
+            "emp_pos_rate": 0.0152
+          },
+          {
+            "bin": "0.1-0.2",
+            "count": 24795,
+            "mean_pred": 0.1447,
+            "emp_pos_rate": 0.0451
+          },
+          {
+            "bin": "0.2-0.3",
+            "count": 16593,
+            "mean_pred": 0.2487,
+            "emp_pos_rate": 0.0883
+          },
+          {
+            "bin": "0.3-0.4",
+            "count": 13206,
+            "mean_pred": 0.3472,
+            "emp_pos_rate": 0.1316
+          },
+          {
+            "bin": "0.4-0.5",
+            "count": 9880,
+            "mean_pred": 0.448,
+            "emp_pos_rate": 0.2011
+          },
+          {
+            "bin": "0.5-0.6",
+            "count": 8700,
+            "mean_pred": 0.5499,
+            "emp_pos_rate": 0.2799
+          },
+          {
+            "bin": "0.6-0.7",
+            "count": 8966,
+            "mean_pred": 0.6506,
+            "emp_pos_rate": 0.3714
+          },
+          {
+            "bin": "0.7-0.8",
+            "count": 9719,
+            "mean_pred": 0.7514,
+            "emp_pos_rate": 0.4701
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 12012,
+            "mean_pred": 0.8514,
+            "emp_pos_rate": 0.6179
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 38478,
+            "mean_pred": 0.9727,
+            "emp_pos_rate": 0.8974
+          }
+        ]
+      },
+      "sigmoid_test": {
+        "n": 189591,
+        "pos": 59314,
+        "accuracy": 0.8634,
+        "precision": 0.8122,
+        "recall": 0.733,
+        "specificity": 0.9228,
+        "f1": 0.7706,
+        "balanced_accuracy": 0.8279,
+        "mcc": 0.6755,
+        "roc_auc": 0.9241,
+        "pr_auc": 0.87,
+        "brier": 0.09757,
+        "tp": 43477,
+        "tn": 120222,
+        "fp": 10055,
+        "fn": 15837,
+        "ece": 0.01027,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 79223,
+            "mean_pred": 0.0393,
+            "emp_pos_rate": 0.0298
+          },
+          {
+            "bin": "0.1-0.2",
+            "count": 25974,
+            "mean_pred": 0.1433,
+            "emp_pos_rate": 0.1262
+          },
+          {
+            "bin": "0.2-0.3",
+            "count": 13060,
+            "mean_pred": 0.246,
+            "emp_pos_rate": 0.2405
+          },
+          {
+            "bin": "0.3-0.4",
+            "count": 9747,
+            "mean_pred": 0.3481,
+            "emp_pos_rate": 0.3554
+          },
+          {
+            "bin": "0.4-0.5",
+            "count": 8055,
+            "mean_pred": 0.4484,
+            "emp_pos_rate": 0.4459
+          },
+          {
+            "bin": "0.5-0.6",
+            "count": 7483,
+            "mean_pred": 0.5495,
+            "emp_pos_rate": 0.5435
+          },
+          {
+            "bin": "0.6-0.7",
+            "count": 6660,
+            "mean_pred": 0.649,
+            "emp_pos_rate": 0.6449
+          },
+          {
+            "bin": "0.7-0.8",
+            "count": 6840,
+            "mean_pred": 0.7514,
+            "emp_pos_rate": 0.7211
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 9276,
+            "mean_pred": 0.8543,
+            "emp_pos_rate": 0.8383
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 23273,
+            "mean_pred": 0.9697,
+            "emp_pos_rate": 0.9628
+          }
+        ]
+      },
+      "isotonic_test_at_0_5": {
+        "n": 189591,
+        "pos": 59314,
+        "accuracy": 0.8634,
+        "precision": 0.8093,
+        "recall": 0.737,
+        "specificity": 0.9209,
+        "f1": 0.7714,
+        "balanced_accuracy": 0.8289,
+        "mcc": 0.6758,
+        "roc_auc": 0.924,
+        "pr_auc": 0.8661,
+        "brier": 0.0976,
+        "tp": 43712,
+        "tn": 119977,
+        "fp": 10300,
+        "fn": 15602,
+        "ece": 0.00997,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 83220,
+            "mean_pred": 0.0419,
+            "emp_pos_rate": 0.033
+          },
+          {
+            "bin": "0.1-0.2",
+            "count": 20945,
+            "mean_pred": 0.146,
+            "emp_pos_rate": 0.1287
+          },
+          {
+            "bin": "0.2-0.3",
+            "count": 14327,
+            "mean_pred": 0.2447,
+            "emp_pos_rate": 0.2384
+          },
+          {
+            "bin": "0.3-0.4",
+            "count": 7682,
+            "mean_pred": 0.3447,
+            "emp_pos_rate": 0.35
+          },
+          {
+            "bin": "0.4-0.5",
+            "count": 9405,
+            "mean_pred": 0.4395,
+            "emp_pos_rate": 0.4313
+          },
+          {
+            "bin": "0.5-0.6",
+            "count": 8078,
+            "mean_pred": 0.5489,
+            "emp_pos_rate": 0.5404
+          },
+          {
+            "bin": "0.6-0.7",
+            "count": 5235,
+            "mean_pred": 0.6423,
+            "emp_pos_rate": 0.6315
+          },
+          {
+            "bin": "0.7-0.8",
+            "count": 9302,
+            "mean_pred": 0.7418,
+            "emp_pos_rate": 0.7293
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 8908,
+            "mean_pred": 0.8545,
+            "emp_pos_rate": 0.8464
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 22489,
+            "mean_pred": 0.9774,
+            "emp_pos_rate": 0.9657
+          }
+        ]
+      },
+      "isotonic_test_val_tuned_th": {
+        "threshold": 0.375,
+        "n": 189591,
+        "pos": 59314,
+        "accuracy": 0.855,
+        "precision": 0.7455,
+        "recall": 0.8147,
+        "specificity": 0.8733,
+        "f1": 0.7786,
+        "balanced_accuracy": 0.844,
+        "mcc": 0.6726,
+        "roc_auc": 0.924,
+        "pr_auc": 0.8661,
+        "brier": 0.0976,
+        "tp": 48325,
+        "tn": 113777,
+        "fp": 16500,
+        "fn": 10989
+      }
+    },
+    "calibration_xgb": {
+      "model": "BBMP_XGB_Surge",
+      "raw_test": {
+        "n": 189591,
+        "pos": 59314,
+        "accuracy": 0.8286,
+        "precision": 0.6737,
+        "recall": 0.8769,
+        "specificity": 0.8066,
+        "f1": 0.762,
+        "balanced_accuracy": 0.8418,
+        "mcc": 0.645,
+        "roc_auc": 0.923,
+        "pr_auc": 0.8676,
+        "brier": 0.12324,
+        "tp": 52015,
+        "tn": 105079,
+        "fp": 25198,
+        "fn": 7299,
+        "ece": 0.12509,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 52670,
+            "mean_pred": 0.0462,
+            "emp_pos_rate": 0.0182
+          },
+          {
+            "bin": "0.1-0.2",
+            "count": 24925,
+            "mean_pred": 0.1451,
+            "emp_pos_rate": 0.0532
+          },
+          {
+            "bin": "0.2-0.3",
+            "count": 14884,
+            "mean_pred": 0.2465,
+            "emp_pos_rate": 0.0971
+          },
+          {
+            "bin": "0.3-0.4",
+            "count": 10884,
+            "mean_pred": 0.3481,
+            "emp_pos_rate": 0.151
+          },
+          {
+            "bin": "0.4-0.5",
+            "count": 9015,
+            "mean_pred": 0.4487,
+            "emp_pos_rate": 0.2135
+          },
+          {
+            "bin": "0.5-0.6",
+            "count": 8272,
+            "mean_pred": 0.5495,
+            "emp_pos_rate": 0.284
+          },
+          {
+            "bin": "0.6-0.7",
+            "count": 8323,
+            "mean_pred": 0.6509,
+            "emp_pos_rate": 0.3702
+          },
+          {
+            "bin": "0.7-0.8",
+            "count": 9402,
+            "mean_pred": 0.7516,
+            "emp_pos_rate": 0.4611
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 11699,
+            "mean_pred": 0.853,
+            "emp_pos_rate": 0.6092
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 39517,
+            "mean_pred": 0.9736,
+            "emp_pos_rate": 0.8888
+          }
+        ]
+      },
+      "sigmoid_test": {
+        "n": 189591,
+        "pos": 59314,
+        "accuracy": 0.8629,
+        "precision": 0.8151,
+        "recall": 0.7266,
+        "specificity": 0.925,
+        "f1": 0.7683,
+        "balanced_accuracy": 0.8258,
+        "mcc": 0.6737,
+        "roc_auc": 0.923,
+        "pr_auc": 0.8676,
+        "brier": 0.09837,
+        "tp": 43097,
+        "tn": 120503,
+        "fp": 9774,
+        "fn": 16217,
+        "ece": 0.00692,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 82926,
+            "mean_pred": 0.0385,
+            "emp_pos_rate": 0.0327
+          },
+          {
+            "bin": "0.1-0.2",
+            "count": 23228,
+            "mean_pred": 0.1435,
+            "emp_pos_rate": 0.1377
+          },
+          {
+            "bin": "0.2-0.3",
+            "count": 12942,
+            "mean_pred": 0.2466,
+            "emp_pos_rate": 0.2507
+          },
+          {
+            "bin": "0.3-0.4",
+            "count": 9444,
+            "mean_pred": 0.3482,
+            "emp_pos_rate": 0.36
+          },
+          {
+            "bin": "0.4-0.5",
+            "count": 8180,
+            "mean_pred": 0.449,
+            "emp_pos_rate": 0.4482
+          },
+          {
+            "bin": "0.5-0.6",
+            "count": 7158,
+            "mean_pred": 0.5494,
+            "emp_pos_rate": 0.5525
+          },
+          {
+            "bin": "0.6-0.7",
+            "count": 6836,
+            "mean_pred": 0.6501,
+            "emp_pos_rate": 0.6539
+          },
+          {
+            "bin": "0.7-0.8",
+            "count": 7230,
+            "mean_pred": 0.7509,
+            "emp_pos_rate": 0.7488
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 8586,
+            "mean_pred": 0.8522,
+            "emp_pos_rate": 0.8234
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 23061,
+            "mean_pred": 0.9712,
+            "emp_pos_rate": 0.9621
+          }
+        ]
+      },
+      "isotonic_test_at_0_5": {
+        "n": 189591,
+        "pos": 59314,
+        "accuracy": 0.8629,
+        "precision": 0.8137,
+        "recall": 0.7286,
+        "specificity": 0.9241,
+        "f1": 0.7688,
+        "balanced_accuracy": 0.8263,
+        "mcc": 0.6739,
+        "roc_auc": 0.9229,
+        "pr_auc": 0.8646,
+        "brier": 0.09846,
+        "tp": 43214,
+        "tn": 120385,
+        "fp": 9892,
+        "fn": 16100,
+        "ece": 0.00784,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 83393,
+            "mean_pred": 0.039,
+            "emp_pos_rate": 0.033
+          },
+          {
+            "bin": "0.1-0.2",
+            "count": 24648,
+            "mean_pred": 0.1479,
+            "emp_pos_rate": 0.1435
+          },
+          {
+            "bin": "0.2-0.3",
+            "count": 9688,
+            "mean_pred": 0.2438,
+            "emp_pos_rate": 0.2519
+          },
+          {
+            "bin": "0.3-0.4",
+            "count": 13423,
+            "mean_pred": 0.3622,
+            "emp_pos_rate": 0.3654
+          },
+          {
+            "bin": "0.4-0.5",
+            "count": 5333,
+            "mean_pred": 0.4695,
+            "emp_pos_rate": 0.462
+          },
+          {
+            "bin": "0.5-0.6",
+            "count": 7755,
+            "mean_pred": 0.5398,
+            "emp_pos_rate": 0.5551
+          },
+          {
+            "bin": "0.6-0.7",
+            "count": 7503,
+            "mean_pred": 0.6555,
+            "emp_pos_rate": 0.6636
+          },
+          {
+            "bin": "0.7-0.8",
+            "count": 7772,
+            "mean_pred": 0.7586,
+            "emp_pos_rate": 0.7589
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 7020,
+            "mean_pred": 0.8558,
+            "emp_pos_rate": 0.8332
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 23056,
+            "mean_pred": 0.9783,
+            "emp_pos_rate": 0.9621
+          }
+        ]
+      },
+      "isotonic_test_val_tuned_th": {
+        "threshold": 0.375,
+        "n": 189591,
+        "pos": 59314,
+        "accuracy": 0.8552,
+        "precision": 0.7487,
+        "recall": 0.8087,
+        "specificity": 0.8764,
+        "f1": 0.7775,
+        "balanced_accuracy": 0.8425,
+        "mcc": 0.6716,
+        "roc_auc": 0.9229,
+        "pr_auc": 0.8646,
+        "brier": 0.09846,
+        "tp": 47967,
+        "tn": 114175,
+        "fp": 16102,
+        "fn": 11347
+      }
+    }
+  },
+  "nyc_grid_audit": {
+    "reproduction_xgb": {
+      "n": 255000,
+      "pos": 44196,
+      "accuracy": 0.7992,
+      "precision": 0.4525,
+      "recall": 0.7541,
+      "specificity": 0.8087,
+      "f1": 0.5656,
+      "balanced_accuracy": 0.7814,
+      "mcc": 0.47,
+      "roc_auc": 0.855,
+      "pr_auc": 0.6401,
+      "brier": 0.14779,
+      "tp": 33327,
+      "tn": 170477,
+      "fp": 40327,
+      "fn": 10869
+    },
+    "reproduction_rf": {
+      "n": 255000,
+      "pos": 44196,
+      "accuracy": 0.8165,
+      "precision": 0.4804,
+      "recall": 0.7211,
+      "specificity": 0.8364,
+      "f1": 0.5766,
+      "balanced_accuracy": 0.7788,
+      "mcc": 0.481,
+      "roc_auc": 0.8521,
+      "pr_auc": 0.6359,
+      "brier": 0.13904,
+      "tp": 31871,
+      "tn": 176326,
+      "fp": 34478,
+      "fn": 12325
+    },
+    "purged_past_universe_xgb": {
+      "n": 222852,
+      "pos": 41687,
+      "accuracy": 0.784,
+      "precision": 0.4542,
+      "recall": 0.7683,
+      "specificity": 0.7876,
+      "f1": 0.5709,
+      "balanced_accuracy": 0.7779,
+      "mcc": 0.4661,
+      "roc_auc": 0.8533,
+      "pr_auc": 0.6495,
+      "brier": 0.15657,
+      "tp": 32028,
+      "tn": 142685,
+      "fp": 38480,
+      "fn": 9659
+    },
+    "universe_selection_leakage": {
+      "sampled_pairs_total": 5000,
+      "eligible_by_2023_cutoff_ge12": 4548,
+      "future_threshold_only_pairs": 452,
+      "note": "Original 5,000 grid-cat pairs were filtered >=25 over 2022-2025 combined, introducing future survivorship bias in sparse pairs."
+    },
+    "by_borough": {
+      "BRONX": {
+        "n": 37791,
+        "pos": 8256,
+        "accuracy": 0.772,
+        "precision": 0.4875,
+        "recall": 0.8493,
+        "specificity": 0.7504,
+        "f1": 0.6195,
+        "balanced_accuracy": 0.7999,
+        "mcc": 0.5104,
+        "roc_auc": 0.8765,
+        "pr_auc": 0.7034,
+        "brier": 0.16099,
+        "tp": 7012,
+        "tn": 22164,
+        "fp": 7371,
+        "fn": 1244
+      },
+      "BROOKLYN": {
+        "n": 74511,
+        "pos": 14239,
+        "accuracy": 0.7662,
+        "precision": 0.4361,
+        "recall": 0.7629,
+        "specificity": 0.767,
+        "f1": 0.555,
+        "balanced_accuracy": 0.7649,
+        "mcc": 0.4416,
+        "roc_auc": 0.8394,
+        "pr_auc": 0.6331,
+        "brier": 0.16751,
+        "tp": 10863,
+        "tn": 46227,
+        "fp": 14045,
+        "fn": 3376
+      },
+      "MANHATTAN": {
+        "n": 29223,
+        "pos": 7945,
+        "accuracy": 0.7142,
+        "precision": 0.4857,
+        "recall": 0.8688,
+        "specificity": 0.6565,
+        "f1": 0.6231,
+        "balanced_accuracy": 0.7627,
+        "mcc": 0.4676,
+        "roc_auc": 0.8562,
+        "pr_auc": 0.7152,
+        "brier": 0.19614,
+        "tp": 6903,
+        "tn": 13968,
+        "fp": 7310,
+        "fn": 1042
+      },
+      "QUEENS": {
+        "n": 87822,
+        "pos": 12010,
+        "accuracy": 0.8357,
+        "precision": 0.4346,
+        "recall": 0.6702,
+        "specificity": 0.8619,
+        "f1": 0.5273,
+        "balanced_accuracy": 0.766,
+        "mcc": 0.4481,
+        "roc_auc": 0.8433,
+        "pr_auc": 0.5897,
+        "brier": 0.12659,
+        "tp": 8049,
+        "tn": 65340,
+        "fp": 10472,
+        "fn": 3961
+      },
+      "STATEN ISLAND": {
+        "n": 25602,
+        "pos": 1737,
+        "accuracy": 0.9082,
+        "precision": 0.3095,
+        "recall": 0.2861,
+        "specificity": 0.9535,
+        "f1": 0.2973,
+        "balanced_accuracy": 0.6198,
+        "mcc": 0.2486,
+        "roc_auc": 0.7406,
+        "pr_auc": 0.2552,
+        "brier": 0.08817,
+        "tp": 497,
+        "tn": 22756,
+        "fp": 1109,
+        "fn": 1240
+      }
+    },
+    "calibration_xgb": {
+      "model": "NYC_XGB_250m_Grid",
+      "raw_test": {
+        "n": 255000,
+        "pos": 44196,
+        "accuracy": 0.7992,
+        "precision": 0.4525,
+        "recall": 0.7541,
+        "specificity": 0.8087,
+        "f1": 0.5656,
+        "balanced_accuracy": 0.7814,
+        "mcc": 0.47,
+        "roc_auc": 0.855,
+        "pr_auc": 0.6401,
+        "brier": 0.14779,
+        "tp": 33327,
+        "tn": 170477,
+        "fp": 40327,
+        "fn": 10869,
+        "ece": 0.20275,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 27000,
+            "mean_pred": 0.0762,
+            "emp_pos_rate": 0.0185
+          },
+          {
+            "bin": "0.1-0.2",
+            "count": 64673,
+            "mean_pred": 0.1492,
+            "emp_pos_rate": 0.0359
+          },
+          {
+            "bin": "0.2-0.3",
+            "count": 43541,
+            "mean_pred": 0.2453,
+            "emp_pos_rate": 0.0619
+          },
+          {
+            "bin": "0.3-0.4",
+            "count": 26871,
+            "mean_pred": 0.3465,
+            "emp_pos_rate": 0.0988
+          },
+          {
+            "bin": "0.4-0.5",
+            "count": 19261,
+            "mean_pred": 0.4476,
+            "emp_pos_rate": 0.1399
+          },
+          {
+            "bin": "0.5-0.6",
+            "count": 15110,
+            "mean_pred": 0.5483,
+            "emp_pos_rate": 0.2015
+          },
+          {
+            "bin": "0.6-0.7",
+            "count": 13480,
+            "mean_pred": 0.6498,
+            "emp_pos_rate": 0.2759
+          },
+          {
+            "bin": "0.7-0.8",
+            "count": 13716,
+            "mean_pred": 0.7507,
+            "emp_pos_rate": 0.3875
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 15716,
+            "mean_pred": 0.8516,
+            "emp_pos_rate": 0.544
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 15632,
+            "mean_pred": 0.9501,
+            "emp_pos_rate": 0.8124
+          }
+        ]
+      },
+      "sigmoid_test": {
+        "n": 255000,
+        "pos": 44196,
+        "accuracy": 0.8715,
+        "precision": 0.7127,
+        "recall": 0.4337,
+        "specificity": 0.9633,
+        "f1": 0.5392,
+        "balanced_accuracy": 0.6985,
+        "mcc": 0.4893,
+        "roc_auc": 0.855,
+        "pr_auc": 0.6401,
+        "brier": 0.09558,
+        "tp": 19167,
+        "tn": 203076,
+        "fp": 7728,
+        "fn": 25029,
+        "ece": 0.00194,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 151410,
+            "mean_pred": 0.0447,
+            "emp_pos_rate": 0.0461
+          },
+          {
+            "bin": "0.1-0.2",
+            "count": 38231,
+            "mean_pred": 0.1414,
+            "emp_pos_rate": 0.1416
+          },
+          {
+            "bin": "0.2-0.3",
+            "count": 17405,
+            "mean_pred": 0.246,
+            "emp_pos_rate": 0.2495
+          },
+          {
+            "bin": "0.3-0.4",
+            "count": 11797,
+            "mean_pred": 0.3477,
+            "emp_pos_rate": 0.3526
+          },
+          {
+            "bin": "0.4-0.5",
+            "count": 9262,
+            "mean_pred": 0.4484,
+            "emp_pos_rate": 0.446
+          },
+          {
+            "bin": "0.5-0.6",
+            "count": 7844,
+            "mean_pred": 0.5488,
+            "emp_pos_rate": 0.5546
+          },
+          {
+            "bin": "0.6-0.7",
+            "count": 6449,
+            "mean_pred": 0.6471,
+            "emp_pos_rate": 0.6465
+          },
+          {
+            "bin": "0.7-0.8",
+            "count": 4732,
+            "mean_pred": 0.7486,
+            "emp_pos_rate": 0.7555
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 4293,
+            "mean_pred": 0.8481,
+            "emp_pos_rate": 0.8542
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 3577,
+            "mean_pred": 0.9432,
+            "emp_pos_rate": 0.9522
+          }
+        ]
+      },
+      "isotonic_test_at_0_5": {
+        "n": 255000,
+        "pos": 44196,
+        "accuracy": 0.8713,
+        "precision": 0.717,
+        "recall": 0.4255,
+        "specificity": 0.9648,
+        "f1": 0.534,
+        "balanced_accuracy": 0.6951,
+        "mcc": 0.4863,
+        "roc_auc": 0.855,
+        "pr_auc": 0.6365,
+        "brier": 0.09561,
+        "tp": 18805,
+        "tn": 203380,
+        "fp": 7424,
+        "fn": 25391,
+        "ece": 0.0022,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 146940,
+            "mean_pred": 0.0435,
+            "emp_pos_rate": 0.0446
+          },
+          {
+            "bin": "0.1-0.2",
+            "count": 43248,
+            "mean_pred": 0.1363,
+            "emp_pos_rate": 0.1379
+          },
+          {
+            "bin": "0.2-0.3",
+            "count": 17710,
+            "mean_pred": 0.248,
+            "emp_pos_rate": 0.2527
+          },
+          {
+            "bin": "0.3-0.4",
+            "count": 11258,
+            "mean_pred": 0.3531,
+            "emp_pos_rate": 0.3578
+          },
+          {
+            "bin": "0.4-0.5",
+            "count": 9615,
+            "mean_pred": 0.451,
+            "emp_pos_rate": 0.4539
+          },
+          {
+            "bin": "0.5-0.6",
+            "count": 7606,
+            "mean_pred": 0.5465,
+            "emp_pos_rate": 0.5575
+          },
+          {
+            "bin": "0.6-0.7",
+            "count": 5285,
+            "mean_pred": 0.6494,
+            "emp_pos_rate": 0.643
+          },
+          {
+            "bin": "0.7-0.8",
+            "count": 5782,
+            "mean_pred": 0.7535,
+            "emp_pos_rate": 0.7535
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 3606,
+            "mean_pred": 0.855,
+            "emp_pos_rate": 0.8489
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 3950,
+            "mean_pred": 0.9455,
+            "emp_pos_rate": 0.9491
+          }
+        ]
+      },
+      "isotonic_test_val_tuned_th": {
+        "threshold": 0.3,
+        "n": 255000,
+        "pos": 44196,
+        "accuracy": 0.8553,
+        "precision": 0.5774,
+        "recall": 0.6154,
+        "specificity": 0.9056,
+        "f1": 0.5958,
+        "balanced_accuracy": 0.7605,
+        "mcc": 0.5081,
+        "roc_auc": 0.855,
+        "pr_auc": 0.6365,
+        "brier": 0.09561,
+        "tp": 27197,
+        "tn": 190899,
+        "fp": 19905,
+        "fn": 16999
+      }
+    }
+  },
+  "nyc_hotspot_audit": {
+    "universe_grids": 11151,
+    "total_2025_incidents": 2635448,
+    "capture": {
+      "top_1pct": {
+        "grids": 111,
+        "hits_2025": 325919,
+        "pct_captured": 12.37,
+        "pai": 12.37
+      },
+      "top_5pct": {
+        "grids": 557,
+        "hits_2025": 718823,
+        "pct_captured": 27.28,
+        "pai": 5.46
+      },
+      "top_10pct": {
+        "grids": 1115,
+        "hits_2025": 1048351,
+        "pct_captured": 39.78,
+        "pai": 3.98
+      },
+      "top_20pct": {
+        "grids": 2230,
+        "hits_2025": 1544252,
+        "pct_captured": 58.6,
+        "pai": 2.93
+      }
+    },
+    "dbscan_sensitivity": {
+      "eps_250m": {
+        "clusters": 0,
+        "noise_pct": 100.0
+      },
+      "eps_500m": {
+        "clusters": 13,
+        "noise_pct": 0.77
+      },
+      "eps_750m": {
+        "clusters": 5,
+        "noise_pct": 0.18
+      }
+    }
+  },
+  "nyc_sla_audit": {
+    "censoring_audit": {
+      "total_cohort": 298329,
+      "closed_rows": 295086,
+      "open_censored_total": 3243,
+      "open_uncertain_lt_72h": 11,
+      "open_confirmed_breach_gt_72h": 3232,
+      "sla_definition_note": "72h is a uniform CivicConnect benchmark threshold; municipal agencies follow distinct statutory SLAs."
+    },
+    "reproduction_xgb_closed_only": {
+      "n": 78948,
+      "pos": 14984,
+      "accuracy": 0.8625,
+      "precision": 0.5874,
+      "recall": 0.9257,
+      "specificity": 0.8477,
+      "f1": 0.7187,
+      "balanced_accuracy": 0.8867,
+      "mcc": 0.6623,
+      "roc_auc": 0.9496,
+      "pr_auc": 0.7911,
+      "brier": 0.09792,
+      "tp": 13870,
+      "tn": 54222,
+      "fp": 9742,
+      "fn": 1114
+    },
+    "censoring_aware_2025_breach": {
+      "n": 79994,
+      "pos": 16030,
+      "accuracy": 0.8622,
+      "precision": 0.6023,
+      "recall": 0.9203,
+      "specificity": 0.8477,
+      "f1": 0.7281,
+      "balanced_accuracy": 0.884,
+      "mcc": 0.667,
+      "roc_auc": 0.9494,
+      "pr_auc": 0.8052,
+      "brier": 0.09772,
+      "tp": 14752,
+      "tn": 54222,
+      "fp": 9742,
+      "fn": 1278
+    },
+    "duration_reg_audit": {
+      "mae_hours": 170.75,
+      "rmse_hours": 782.23,
+      "medae_hours": 2.83,
+      "verdict": "REJECTED FOR EXACT HOUR PREDICTION (RMSE 782h high-variance tail); binary SLA risk bracket validated."
+    },
+    "calibration_xgb_sla": {
+      "model": "NYC_XGB_SLA_72h",
+      "raw_test": {
+        "n": 78948,
+        "pos": 14984,
+        "accuracy": 0.8625,
+        "precision": 0.5874,
+        "recall": 0.9257,
+        "specificity": 0.8477,
+        "f1": 0.7187,
+        "balanced_accuracy": 0.8867,
+        "mcc": 0.6623,
+        "roc_auc": 0.9496,
+        "pr_auc": 0.7911,
+        "brier": 0.09792,
+        "tp": 13870,
+        "tn": 54222,
+        "fp": 9742,
+        "fn": 1114,
+        "ece": 0.09823,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 46962,
+            "mean_pred": 0.0028,
+            "emp_pos_rate": 0.0011
+          },
+          {
+            "bin": "0.1-0.2",
+            "count": 876,
+            "mean_pred": 0.1556,
+            "emp_pos_rate": 0.0514
+          },
+          {
+            "bin": "0.2-0.3",
+            "count": 1991,
+            "mean_pred": 0.2545,
+            "emp_pos_rate": 0.0844
+          },
+          {
+            "bin": "0.3-0.4",
+            "count": 2775,
+            "mean_pred": 0.3505,
+            "emp_pos_rate": 0.1214
+          },
+          {
+            "bin": "0.4-0.5",
+            "count": 2732,
+            "mean_pred": 0.4482,
+            "emp_pos_rate": 0.1881
+          },
+          {
+            "bin": "0.5-0.6",
+            "count": 1682,
+            "mean_pred": 0.5443,
+            "emp_pos_rate": 0.2848
+          },
+          {
+            "bin": "0.6-0.7",
+            "count": 2169,
+            "mean_pred": 0.6598,
+            "emp_pos_rate": 0.3568
+          },
+          {
+            "bin": "0.7-0.8",
+            "count": 4147,
+            "mean_pred": 0.7538,
+            "emp_pos_rate": 0.3537
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 5059,
+            "mean_pred": 0.8507,
+            "emp_pos_rate": 0.5033
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 10555,
+            "mean_pred": 0.9468,
+            "emp_pos_rate": 0.8152
+          }
+        ]
+      },
+      "sigmoid_test": {
+        "n": 78948,
+        "pos": 14984,
+        "accuracy": 0.8962,
+        "precision": 0.7248,
+        "recall": 0.73,
+        "specificity": 0.9351,
+        "f1": 0.7274,
+        "balanced_accuracy": 0.8326,
+        "mcc": 0.6633,
+        "roc_auc": 0.9496,
+        "pr_auc": 0.7911,
+        "brier": 0.07081,
+        "tp": 10939,
+        "tn": 59811,
+        "fp": 4153,
+        "fn": 4045,
+        "ece": 0.01031,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 49700,
+            "mean_pred": 0.0048,
+            "emp_pos_rate": 0.0049
+          },
+          {
+            "bin": "0.1-0.2",
+            "count": 5547,
+            "mean_pred": 0.1464,
+            "emp_pos_rate": 0.1532
+          },
+          {
+            "bin": "0.2-0.3",
+            "count": 2262,
+            "mean_pred": 0.2419,
+            "emp_pos_rate": 0.2918
+          },
+          {
+            "bin": "0.3-0.4",
+            "count": 2995,
+            "mean_pred": 0.3548,
+            "emp_pos_rate": 0.3482
+          },
+          {
+            "bin": "0.4-0.5",
+            "count": 3352,
+            "mean_pred": 0.4507,
+            "emp_pos_rate": 0.372
+          },
+          {
+            "bin": "0.5-0.6",
+            "count": 2827,
+            "mean_pred": 0.5478,
+            "emp_pos_rate": 0.463
+          },
+          {
+            "bin": "0.6-0.7",
+            "count": 2717,
+            "mean_pred": 0.653,
+            "emp_pos_rate": 0.6474
+          },
+          {
+            "bin": "0.7-0.8",
+            "count": 4173,
+            "mean_pred": 0.7547,
+            "emp_pos_rate": 0.7759
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 4751,
+            "mean_pred": 0.842,
+            "emp_pos_rate": 0.8459
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 624,
+            "mean_pred": 0.9634,
+            "emp_pos_rate": 0.984
+          }
+        ]
+      },
+      "isotonic_test_at_0_5": {
+        "n": 78948,
+        "pos": 14984,
+        "accuracy": 0.8984,
+        "precision": 0.7623,
+        "recall": 0.6756,
+        "specificity": 0.9506,
+        "f1": 0.7163,
+        "balanced_accuracy": 0.8131,
+        "mcc": 0.6565,
+        "roc_auc": 0.9496,
+        "pr_auc": 0.7856,
+        "brier": 0.07028,
+        "tp": 10123,
+        "tn": 60807,
+        "fp": 3157,
+        "fn": 4861,
+        "ece": 0.00609,
+        "bins": [
+          {
+            "bin": "0.0-0.1",
+            "count": 48809,
+            "mean_pred": 0.0035,
+            "emp_pos_rate": 0.0035
+          },
+          {
+            "bin": "0.1-0.2",
+            "count": 5780,
+            "mean_pred": 0.1498,
+            "emp_pos_rate": 0.1362
+          },
+          {
+            "bin": "0.2-0.3",
+            "count": 2536,
+            "mean_pred": 0.2586,
+            "emp_pos_rate": 0.2646
+          },
+          {
+            "bin": "0.3-0.4",
+            "count": 6377,
+            "mean_pred": 0.3499,
+            "emp_pos_rate": 0.3563
+          },
+          {
+            "bin": "0.4-0.5",
+            "count": 2166,
+            "mean_pred": 0.4307,
+            "emp_pos_rate": 0.4432
+          },
+          {
+            "bin": "0.5-0.6",
+            "count": 1177,
+            "mean_pred": 0.553,
+            "emp_pos_rate": 0.4945
+          },
+          {
+            "bin": "0.6-0.7",
+            "count": 2234,
+            "mean_pred": 0.6768,
+            "emp_pos_rate": 0.641
+          },
+          {
+            "bin": "0.7-0.8",
+            "count": 4536,
+            "mean_pred": 0.7636,
+            "emp_pos_rate": 0.7745
+          },
+          {
+            "bin": "0.8-0.9",
+            "count": 4185,
+            "mean_pred": 0.8652,
+            "emp_pos_rate": 0.8428
+          },
+          {
+            "bin": "0.9-1.0",
+            "count": 1148,
+            "mean_pred": 0.954,
+            "emp_pos_rate": 0.9312
+          }
+        ]
+      },
+      "isotonic_test_val_tuned_th": {
+        "threshold": 0.375,
+        "n": 78948,
+        "pos": 14984,
+        "accuracy": 0.8901,
+        "precision": 0.6829,
+        "recall": 0.7856,
+        "specificity": 0.9146,
+        "f1": 0.7307,
+        "balanced_accuracy": 0.8501,
+        "mcc": 0.6646,
+        "roc_auc": 0.9496,
+        "pr_auc": 0.7856,
+        "brier": 0.07028,
+        "tp": 11772,
+        "tn": 58499,
+        "fp": 5465,
+        "fn": 3212
+      }
+    }
+  },
+  "nyc_routing_audit": {
+    "reproduction_test_2025": {
+      "acc": 0.9992,
+      "macro_f1": 0.9976,
+      "weighted_f1": 0.9992
+    },
+    "taxonomy_purity_pct": 98.58,
+    "unique_descriptors_train": 494,
+    "unseen_descriptors_in_2025_count": 40,
+    "ablations": {
+      "1_descriptor_only": {
+        "n_test": 67355,
+        "acc": 0.9981,
+        "macro_f1": 0.9637,
+        "weighted_f1": 0.9981
+      },
+      "2_location_type_only": {
+        "n_test": 67355,
+        "acc": 0.8543,
+        "macro_f1": 0.6831,
+        "weighted_f1": 0.8323
+      },
+      "3_full_structured_intake": {
+        "n_test": 67355,
+        "acc": 0.9992,
+        "macro_f1": 0.9976,
+        "weighted_f1": 0.9992
+      },
+      "4_agency_vocab_scrubbed_descriptor": {
+        "n_test": 67355,
+        "acc": 0.998,
+        "macro_f1": 0.9628,
+        "weighted_f1": 0.998
+      },
+      "5_unseen_descriptor_groups_heldout": {
+        "n_test": 76190,
+        "acc": 0.9362,
+        "macro_f1": 0.8423,
+        "weighted_f1": 0.9315
+      },
+      "6_borough_time_metadata_only": {
+        "n_test": 67355,
+        "acc": 0.3849,
+        "macro_f1": 0.1223,
+        "weighted_f1": 0.4143
+      }
+    },
+    "classification": "STRUCTURED_INTAKE_ROUTING (Deterministic taxonomy lookup replication; NOT general citizen free-text classifier)"
+  },
+  "duration_sec": 308.74
+}

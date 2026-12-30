@@ -23,5 +23,6 @@ router.post('/validate', rlController.evaluateModel);
 router.post('/evaluate', rlController.evaluateModel);
 router.post('/inference', rlController.runInference);
 router.post('/shadow-recommendation', rlController.shadowRecommendation);
+router.post('/research-shadow', rlController.researchShadowRecommendation);
 
 module.exports = router;

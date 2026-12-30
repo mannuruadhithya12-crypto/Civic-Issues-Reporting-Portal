@@ -1,0 +1,212 @@
+{
+  "auditedAt": "2026-12-27T08:43:59.85Z",
+  "mode": "READ_ONLY_NATIVE_DRIVER_AGGREGATES",
+  "source": {
+    "loopbackBound": true,
+    "serverVersion": "8.2.6",
+    "storageEngine": "wiredTiger",
+    "persistentAppDbPath": true
+  },
+  "databases": {
+    "mernDB": {
+      "counts": {
+        "auditlogs": 0,
+        "interventionoutcomes": 0,
+        "issues": 0,
+        "notifications": 0,
+        "publichistoricalincidents": 0,
+        "rlmodels": 0,
+        "shadowpredictionlogs": 0,
+        "systemsettings": 0,
+        "users": 0
+      },
+      "readOnlyIndexChecks": {
+        "usersEmailUnique": true,
+        "issuesGeo2dsphere": true,
+        "issuesStatusCreated": true,
+        "issuesAssignedStatus": true,
+        "notificationsUserCreated": true,
+        "notificationsUserReadCreated": true,
+        "auditLogsCreated": true,
+        "shadowLogsModelId": true,
+        "historicalCompositeUnique": true
+      },
+      "provenance": {
+        "issueProvenance": {
+          "GENUINE_OPERATIONAL": 0,
+          "SEEDED_DEMO": 0,
+          "AUTOMATED_TEST": 0,
+          "SIMULATION": 0,
+          "PUBLIC_HISTORICAL": 0,
+          "UNVERIFIED_LEGACY": 0
+        },
+        "issueStatus": {},
+        "validGeoCount": 0,
+        "genuineVerifiedPilotCandidates": 0,
+        "genuinePendingPilotCandidates": 0,
+        "genuineIncompleteCandidates": 0,
+        "userRoleCounts": {},
+        "userExplicitDemo": 0,
+        "userKnownSeedEmails": 0,
+        "userNonDemoNonSeedUnverified": 0,
+        "duplicateNormalizedEmails": 0,
+        "relationships": {
+          "orphanCreatedBy": 0,
+          "orphanAssignedTo": 0,
+          "orphanVerifiedBy": 0,
+          "orphanNotificationUsers": 0,
+          "orphanOutcomeIssues": 0
+        },
+        "schemaChecks": {
+          "missingOrBlankRequiredField": 0,
+          "invalidIssueStatus": 0
+        },
+        "interventions": {
+          "status": {},
+          "evaluationSource": {},
+          "trainingEligibleFlagTrue": 0,
+          "bothMetricSourcesLive": 0
+        }
+      }
+    },
+    "test": {
+      "counts": {
+        "adaptivepolicies": 4,
+        "aiauditlogs": 18,
+        "aiincidents": 0,
+        "aimodelversions": 3,
+        "aipromptversions": 8,
+        "aiqualityevents": 0,
+        "airequestevents": 107,
+        "aisecurityevents": 0,
+        "aiusagerecords": 12,
+        "analystconversations": 13,
+        "announcements": 2,
+        "auditlogs": 140,
+        "campaigns": 2,
+        "citizenaiconversations": 4,
+        "decisionrecords": 0,
+        "faqs": 8,
+        "interventionoutcomes": 3,
+        "issues": 76,
+        "notifications": 62,
+        "publichistoricalincidents": 50,
+        "reports": 5,
+        "rlmodels": 0,
+        "rltrainingruns": 2,
+        "shadowpredictionlogs": 1,
+        "supporttickets": 0,
+        "systemsettings": 1,
+        "users": 14,
+        "workeraiconversations": 12
+      },
+      "readOnlyIndexChecks": {
+        "usersEmailUnique": true,
+        "issuesGeo2dsphere": true,
+        "issuesStatusCreated": true,
+        "issuesAssignedStatus": true,
+        "notificationsUserCreated": true,
+        "notificationsUserReadCreated": true,
+        "auditLogsCreated": true,
+        "shadowLogsModelId": true,
+        "historicalCompositeUnique": true
+      },
+      "provenance": {
+        "issueProvenance": {
+          "GENUINE_OPERATIONAL": 1,
+          "SEEDED_DEMO": 0,
+          "AUTOMATED_TEST": 0,
+          "SIMULATION": 0,
+          "PUBLIC_HISTORICAL": 0,
+          "UNVERIFIED_LEGACY": 75
+        },
+        "issueStatus": {
+          "verified": 7,
+          "reported": 8,
+          "assigned": 9,
+          "resolved": 33,
+          "closed": 7,
+          "in_progress": 12
+        },
+        "validGeoCount": 76,
+        "genuineVerifiedPilotCandidates": 0,
+        "genuinePendingPilotCandidates": 1,
+        "genuineIncompleteCandidates": 0,
+        "userRoleCounts": {
+          "citizen": 7,
+          "admin": 1,
+          "worker": 6
+        },
+        "userExplicitDemo": 0,
+        "userKnownSeedEmails": 7,
+        "userNonDemoNonSeedUnverified": 7,
+        "duplicateNormalizedEmails": 0,
+        "relationships": {
+          "orphanCreatedBy": 0,
+          "orphanAssignedTo": 0,
+          "orphanVerifiedBy": 0,
+          "orphanNotificationUsers": 0,
+          "orphanOutcomeIssues": 2
+        },
+        "schemaChecks": {
+          "missingOrBlankRequiredField": 0,
+          "invalidIssueStatus": 0
+        },
+        "interventions": {
+          "status": {
+            "EVALUATED": 2,
+            "EXECUTED": 1
+          },
+          "evaluationSource": {
+            "MISSING_OR_UNKNOWN": 1,
+            "LIVE_DATA": 2
+          },
+          "trainingEligibleFlagTrue": 2,
+          "bothMetricSourcesLive": 2,
+          "linkedHumanVerifiedGenuineIssue": 0,
+          "flaggedCandidateOrphanIssue": 2,
+          "genuineEligibleTransitions": 0,
+          "minimumRequired": 50,
+          "verdict": "INSUFFICIENT_DATA"
+        }
+      }
+    }
+  },
+  "existingBackupVerification": [
+    {
+      "manifest": "civicconnect-backup-2026-12-27T07-28-19-353Z.manifest.json",
+      "verified": true,
+      "recordCount": 0,
+      "collections": {
+        "issues": 0,
+        "users": 0,
+        "systemsettings": 0,
+        "auditlogs": 0,
+        "shadowpredictionlogs": 0
+      },
+      "credentialsRedacted": true,
+      "byteLength": 106,
+      "createdAt": "2026-12-27T07:28:19.367Z"
+    },
+    {
+      "manifest": "civicconnect-backup-2026-12-27T07-29-24-704Z.manifest.json",
+      "verified": true,
+      "recordCount": 223,
+      "collections": {
+        "issues": 76,
+        "users": 14,
+        "systemsettings": 1,
+        "auditlogs": 131,
+        "shadowpredictionlogs": 1
+      },
+      "credentialsRedacted": true,
+      "byteLength": 221827,
+      "createdAt": "2026-12-27T07:29:24.747Z"
+    }
+  ],
+  "newFullBackup": "BLOCKED: explicit permission required for secret-bearing personal-record snapshot; no new raw data copied",
+  "sourceWrites": 0,
+  "cloudWrites": 0,
+  "existingMigrationScriptExecution": "NOT_EXECUTED: contains syncIndexes() which modifies source indexes",
+  "migrationDecision": "Zero authorized records; preserve local source; initialize clean isolated staging only after secure cloud target established and approve configuration whitelist separately."
+}

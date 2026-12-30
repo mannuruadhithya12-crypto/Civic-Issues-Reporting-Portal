@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -76,16 +76,18 @@ function Step3Location({
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
+  const updateFormDataRef = useRef(updateFormData);
+  updateFormDataRef.current = updateFormData;
 
   useEffect(() => {
     if (!position) return;
-    updateFormData({
+    updateFormDataRef.current({
       coordinates: { lat: position.lat, lng: position.lng }
     });
 
     const key = getCoordKey(position.lat, position.lng);
     if (clientGeocodeCache.has(key)) {
-      updateFormData({
+      updateFormDataRef.current({
         locationName: clientGeocodeCache.get(key)
       });
       return;
@@ -100,7 +102,7 @@ function Step3Location({
         if (data && (data.display_name || data.address)) {
           const locName = data.display_name || data.address;
           clientGeocodeCache.set(key, locName);
-          updateFormData({
+          updateFormDataRef.current({
             locationName: locName
           });
         }

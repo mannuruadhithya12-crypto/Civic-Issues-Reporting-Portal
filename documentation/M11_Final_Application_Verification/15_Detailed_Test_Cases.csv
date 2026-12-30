@@ -1,0 +1,8 @@
+Test ID,Suite,Description,Status,Evidence Detail
+M11-SEC-02,Security,Public registration UI exposes zero admin/worker role selector,PASS,{}
+M11-SEC-03,Security,Citizen navigating to /admin is redirected safely out of admin routes,PASS,{}
+M11-CIT-WALK,CitizenPortal,"Visited 9 citizen routes (9 passed, 5xx=0)",PASS,"{""consoleErrors"": [], ""server5xx"": []}"
+M11-ADM-WALK,AdminPortal,"Visited 16 admin routes (16 passed, 5xx=0)",PASS,"{""consoleErrors"": [], ""server5xx"": []}"
+M11-AI-TRUTH,AIGovernance,UI truthfully displays LOW_CONFIDENCE/Unavailable & 0/50 DQN readiness gate,PASS,{}
+M11-WRK-WALK,WorkerPortal,"Visited 8 worker routes (8 passed, 5xx=0)",PASS,"{""consoleErrors"": [], ""server5xx"": []}"
+M11-RSP-ALL,Responsive,"Tested 70 viewport-route checks (70 PASS, 0 FAIL)",PASS,"{""failures"": []}"

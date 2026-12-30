@@ -1,0 +1,15 @@
+======================================================================
+  CIVICCONNECT — ISOLATED E2E WORKFLOW & API CAPTURE
+  Timestamp: 2026-12-26T12:07:43.963Z
+======================================================================
+Saved 10 sanitized API request/response examples.
+  ✓ PASS [E2E-01] Citizen reports isolated test issue with Bengaluru coordinates (24ms) — Created issue 6b2fae19189be3d8addd7b27
+  ✓ PASS [E2E-02] Admin verifies citizen issue (reported -> verified) (31ms) — Status updated to verified
+  ✓ PASS [E2E-03] Admin assigns verified issue to field worker (34ms) — Assigned to worker 6ac7cf8a1b448da4b7d54ad1
+  ✓ PASS [E2E-04] Worker sees assignment and starts work (assigned -> in_progress) (71ms) — Status transitioned to in_progress
+  ✓ PASS [E2E-05] Worker records field progress update note (16ms) — Progress comment & timeline entry saved
+  ✓ PASS [E2E-06] Worker submits resolution with image evidence (in_progress -> resolved) (33ms) — Resolved with proof /uploads/1798286874083-372739310.png
+  ✓ PASS [E2E-07] Citizen views resolved status & Admin confirms audit trail (45ms) — Citizen verified resolved status; audit logs count=20
+  ✓ PASS [E2E-08] RBAC & RL Safety Gates enforce strict boundaries (54ms) — Citizen 403, Worker 403, RL floor(<50) 400, DQN prod train gate 400
+Cleaned up isolated E2E fixture 6b2fae19189be3d8addd7b27 and temporary upload artifacts.
+SUMMARY: 8 PASSED, 0 FAILED (Total 8)

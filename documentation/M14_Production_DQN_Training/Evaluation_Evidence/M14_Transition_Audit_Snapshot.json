@@ -1,0 +1,204 @@
+{
+  "auditedAt": "2026-12-27T07:54:03.171Z",
+  "totalInterventionRecords": 3,
+  "executedInterventions": 3,
+  "evaluatedInterventions": 2,
+  "genuineEligibleTransitions": 0,
+  "rejectedTransitionsCount": 3,
+  "requiredMinimumTransitions": 50,
+  "remainingTransitionsRequired": 50,
+  "productionTrainingDecision": "NOT_EXECUTED",
+  "productionReadinessStatus": "INSUFFICIENT_DATA",
+  "rlDataQualitySummary": {
+    "success": true,
+    "readiness": "INSUFFICIENT_DATA",
+    "summary": {
+      "totalRecords": 3,
+      "evaluatedRecords": 2,
+      "liveDataRecords": 2,
+      "trainingEligibleRecords": 2,
+      "eligibleTransitions": 0
+    },
+    "actionDiversity": {
+      "uniqueActions": 0,
+      "actionCounts": {}
+    },
+    "rewardDistribution": {
+      "total": 0,
+      "positive": 0,
+      "negative": 0,
+      "zero": 0
+    },
+    "categoryDiversity": {
+      "uniqueCategories": 0
+    },
+    "departmentDiversity": {
+      "uniqueDepartments": 0
+    },
+    "temporalCoverage": {
+      "earliest": null,
+      "latest": null,
+      "coverageDays": 0,
+      "activeDays": 0
+    },
+    "missingValues": {
+      "missingCriticalValues": 0,
+      "missingFeaturesVsZero": 0
+    },
+    "duplicates": {
+      "exactDuplicates": 0,
+      "nearDuplicates": 0
+    },
+    "leakageAudit": {
+      "leakageDetected": false,
+      "features": [
+        {
+          "name": "priorityScore",
+          "preAction": true,
+          "leaked": false
+        },
+        {
+          "name": "riskScore",
+          "preAction": true,
+          "leaked": false
+        },
+        {
+          "name": "slaRisk",
+          "preAction": true,
+          "leaked": false
+        },
+        {
+          "name": "openIssues",
+          "preAction": true,
+          "leaked": false
+        },
+        {
+          "name": "recurringCount",
+          "preAction": true,
+          "leaked": false
+        },
+        {
+          "name": "hotspotLevel",
+          "preAction": true,
+          "leaked": false
+        },
+        {
+          "name": "departmentWorkload",
+          "preAction": true,
+          "leaked": false
+        }
+      ]
+    },
+    "resourceQuality": {
+      "resourceViolations": 0,
+      "resourceAvailabilityUnknown": 0
+    },
+    "consistency": {
+      "consistentTransitions": 0,
+      "passed": true
+    },
+    "thresholds": {
+      "minimumEligibleTransitions": 50,
+      "minimumUniqueActions": 2,
+      "minimumPositiveRewards": 5,
+      "minimumNegativeRewards": 2,
+      "minimumCategories": 2,
+      "minimumDepartments": 2,
+      "minimumTemporalCoverageDays": 7
+    },
+    "reasons": [
+      "Only 0 eligible transitions (requires 50).",
+      "Only 0 unique actions (requires 2).",
+      "Only 0 positive rewards (requires 5).",
+      "Only 0 negative rewards (requires 2).",
+      "Only 0 categories covered (requires 2).",
+      "Only 0 departments covered (requires 2).",
+      "Only 0 days of coverage (requires 7)."
+    ],
+    "recommendation": "Do not build/train DQN yet. Collect additional real Sprint 7 intervention outcomes."
+  },
+  "rlModelsCount": 0,
+  "rlTrainingRunsRecorded": [
+    {
+      "id": "6b2e64b9e7cf031b17fa91f3",
+      "mode": "production",
+      "status": "INSUFFICIENT_DATA",
+      "eligibleTransitions": 0
+    },
+    {
+      "id": "6b2e64d9e7cf031b17fa9206",
+      "mode": "production",
+      "status": "INSUFFICIENT_DATA",
+      "eligibleTransitions": 0
+    }
+  ],
+  "historicalDatasetCompatibility": {
+    "bbmpUniqueComplaints": 1316505,
+    "nyc311Complaints": 10004610,
+    "publicHistoricalArchiveDocs": 50,
+    "compatibilityStatus": "NOT_APPLICABLE_FOR_PRODUCTION_DQN",
+    "reason": "Neither BBMP nor NYC 311 logs contain CivicConnect pre-intervention risk snapshots, approved discrete action types, crew/cost allocations, or post-intervention delta rewards. Closing a municipal ticket does not establish intervention trajectory causality."
+  },
+  "eligibleTransitions": [],
+  "rejectedTransitions": [
+    {
+      "transitionId": "6ac836aee19c49f822392194",
+      "issueId": "6ac836ade19c49f822391dbe",
+      "category": "Water leakage",
+      "department": "Water leakage",
+      "interventionType": "ROAD_PATCHING",
+      "status": "EVALUATED",
+      "evaluationSource": "LIVE_DATA",
+      "recordedTrainingEligibleFlag": true,
+      "executedAt": "2026-10-09T00:34:54.558Z",
+      "evaluatedAt": "2026-10-09T00:34:54.595Z",
+      "rewardValue": 0,
+      "rejectionReasons": [
+        "UNKNOWN_OR_INVALID_ACTION:ROAD_PATCHING",
+        "PREMATURE_EVALUATION:37ms_LT_1H",
+        "ZERO_OBSERVED_OUTCOME_DELTA",
+        "ORPHAN_ISSUE_REFERENCE"
+      ]
+    },
+    {
+      "transitionId": "6ae81ae596755b2bfeca80a8",
+      "issueId": "6ae816d296755b2bfeca6b12",
+      "category": "Water leakage",
+      "department": "Water leakage",
+      "interventionType": "ROAD_PATCHING",
+      "status": "EVALUATED",
+      "evaluationSource": "LIVE_DATA",
+      "recordedTrainingEligibleFlag": true,
+      "executedAt": "2026-11-02T05:08:53.572Z",
+      "evaluatedAt": "2026-11-02T05:08:53.636Z",
+      "rewardValue": 0,
+      "rejectionReasons": [
+        "UNKNOWN_OR_INVALID_ACTION:ROAD_PATCHING",
+        "PREMATURE_EVALUATION:64ms_LT_1H",
+        "ZERO_OBSERVED_OUTCOME_DELTA",
+        "ORPHAN_ISSUE_REFERENCE"
+      ]
+    },
+    {
+      "transitionId": "6b30c0577cb35d0175345c13",
+      "issueId": "6b2f9d233e79009839e7e8e9",
+      "category": "Potholes",
+      "department": "Potholes",
+      "interventionType": "inspection",
+      "status": "EXECUTED",
+      "evaluationSource": "NULL",
+      "recordedTrainingEligibleFlag": false,
+      "executedAt": "2026-12-27T07:38:10.809Z",
+      "evaluatedAt": "",
+      "rewardValue": null,
+      "rejectionReasons": [
+        "INCOMPLETE_LIFECYCLE:EXECUTED",
+        "NON_LIVE_SOURCE:NULL",
+        "TRAINING_ELIGIBLE_FALSE",
+        "MISSING_EXECUTION_OR_EVALUATION_TIMESTAMP",
+        "MISSING_BEFORE_OR_AFTER_METRICS",
+        "NON_GENUINE_LINKED_ISSUE:UNKNOWN"
+      ]
+    }
+  ]
+}

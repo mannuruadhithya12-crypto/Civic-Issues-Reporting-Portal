@@ -6,11 +6,27 @@ const { evaluateDataHealth } = require('./services/rlDataQualityService');
 const stateEncoder = require('./ml/reinforcementLearning/stateEncoder');
 const actionEncoder = require('./ml/reinforcementLearning/actionEncoder');
 
+const fs = require('fs');
+const path = require('path');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+
+const localCachedBinary = path.join(__dirname, 'node_modules', '.cache', 'mongodb-memory-server', 'mongod-x64-win32-8.2.6.exe');
+if (fs.existsSync(localCachedBinary) && !process.env.MONGOMS_SYSTEM_BINARY) {
+    process.env.MONGOMS_SYSTEM_BINARY = localCachedBinary;
+}
+
 const RLEnvironment = require('./ml/reinforcementLearning/environment');
 
 async function runTests() {
-    console.log("Connecting to Database...");
-    await mongoose.connect(process.env.MONGO_URI);
+    let memServer = null;
+    if (process.env.USE_ATLAS_URI === 'true' && process.env.MONGO_URI) {
+        console.log("Connecting to Configured Database...");
+        await mongoose.connect(process.env.MONGO_URI);
+    } else {
+        memServer = await MongoMemoryServer.create();
+        await mongoose.connect(memServer.getUri());
+        console.log("Connected to Isolated MongoMemoryServer for Testing.");
+    }
     
     console.log("\n=============================================");
     console.log("TESTING SPRINT 8.1, 8.2, 8.3 & 8.4");
@@ -30,6 +46,7 @@ async function runTests() {
             }
         });
         if (!leakage) console.log("   [SUCCESS] No leakage detected in State Encoder.");
+        else throw new Error("Leakage detected in State Encoder!");
 
         console.log("\n3. Testing Dataset Extraction (Dry Run)...");
         const dataset = await buildRLDataset();
@@ -85,8 +102,10 @@ async function runTests() {
         
     } catch (err) {
         console.error("Test failed:", err);
+        process.exitCode = 1;
     } finally {
-        mongoose.connection.close();
+        await mongoose.connection.close();
+        if (memServer) await memServer.stop();
     }
 }
 

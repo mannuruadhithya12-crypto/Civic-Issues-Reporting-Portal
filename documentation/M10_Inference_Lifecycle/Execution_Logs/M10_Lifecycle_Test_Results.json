@@ -1,0 +1,229 @@
+{
+  "executedAt": "2026-12-27T16:26:58.000Z",
+  "total": 30,
+  "passed": 30,
+  "failed": 0,
+  "tests": [
+    {
+      "id": "T-M10-01",
+      "kind": "REAL_ARTIFACT",
+      "desc": "Compatible NYC/BBMP historical inference passes 4-layer consistency cleanly",
+      "status": "PASS",
+      "extra": {
+        "directCal": 0.7809,
+        "pyCal": 0.7809,
+        "nodeCal": 0.7809,
+        "expCal": 0.7809
+      }
+    },
+    {
+      "id": "T-M10-02",
+      "kind": "REAL_ARTIFACT",
+      "desc": "Shadow-mode BBMP & NYC 250m predictions match direct offline artifacts cleanly",
+      "status": "PASS",
+      "extra": {
+        "nycDirect": 0.0408,
+        "expNyc": 0.0408
+      }
+    },
+    {
+      "id": "T-M10-03",
+      "kind": "REAL_ARTIFACT",
+      "desc": "Missing historical operational records return honest zero/empty dataset state",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-04",
+      "kind": "REAL_ARTIFACT",
+      "desc": "Insufficient genuine observations (<20 samples) preserves INSUFFICIENT_DATA",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-05",
+      "kind": "REAL_ARTIFACT",
+      "desc": "Negative lag feature rejected cleanly by runtime validation",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-06",
+      "kind": "REAL_ARTIFACT",
+      "desc": "Incomplete/mismatched feature schema caught before inference",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-07",
+      "kind": "REAL_ARTIFACT",
+      "desc": "Runtime UTC ISO-week binning & growth ratio match offline pandas features to <1e-3",
+      "status": "PASS",
+      "extra": {
+        "runtime": 0.1429,
+        "offline": 0.1429
+      }
+    },
+    {
+      "id": "T-M10-08",
+      "kind": "REAL_ARTIFACT",
+      "desc": "Unsupported category triggers explicit model abstention",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-09",
+      "kind": "REAL_ARTIFACT",
+      "desc": "Unsupported geographic region fails closed as OUT_OF_DOMAIN",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-10",
+      "kind": "REAL_ARTIFACT",
+      "desc": "NYC grid & SLA models refuse Bengaluru coordinates/queries explicitly",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-11",
+      "kind": "REAL_ARTIFACT",
+      "desc": "Rejected exact-duration capability returns MODEL_NOT_APPROVED cleanly",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-12",
+      "kind": "FAULT_INJECTION",
+      "desc": "Missing model artifact file on disk cleanly marked unavailable at startup",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-13",
+      "kind": "FAULT_INJECTION",
+      "desc": "Invalid SHA-256 model checksum blocked cleanly from loading",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-14",
+      "kind": "MOCKED_FAULT_PATH",
+      "desc": "Unavailable Python service degrades gracefully to MODEL_UNAVAILABLE without crashing",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-15",
+      "kind": "MOCKED_FAULT_PATH",
+      "desc": "Python inference timeout returns TIMEOUT cleanly without hanging Express",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-16",
+      "kind": "UNIT_CONTRACT",
+      "desc": "Invalid/NaN inference output rejected by outputValidatorService",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-17",
+      "kind": "REAL_ARTIFACT",
+      "desc": "Classification abstention propagated with status=ABSTAINED",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-18",
+      "kind": "UNIT_CONTRACT",
+      "desc": "Out-of-bounds calibrated probability (>1.0) rejected cleanly",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-19",
+      "kind": "MOCKED_FAULT_PATH",
+      "desc": "Gemini unavailable preserves numeric model output with deterministic fallback",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-20",
+      "kind": "MOCKED_FAULT_PATH",
+      "desc": "Gemini timeout degrades safely and preserves numeric prediction",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-21",
+      "kind": "MOCKED_GEMINI",
+      "desc": "Unsupported Gemini claims (production-approved, cross-city, auto-dispatch) sanitized cleanly",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-22",
+      "kind": "UNIT_CACHE",
+      "desc": "Changed model output invalidates stale cached explanation cleanly",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-30",
+      "kind": "UNIT_CACHE",
+      "desc": "Identical output reuses cache while version bump invalidates cleanly",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-23",
+      "kind": "SECURITY",
+      "desc": "Unauthenticated prediction request blocked with HTTP 401",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-24",
+      "kind": "SECURITY",
+      "desc": "Non-admin blocked from trace diagnostics (403); admin succeeds (200)",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-25",
+      "kind": "GOVERNANCE",
+      "desc": "Shadow mode causes zero mutations to InterventionOutcome & enforces horizon-elapsed check",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-26",
+      "kind": "PROVENANCE",
+      "desc": "Seeded demo & automated test fixtures excluded from genuine operational counts",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-27",
+      "kind": "PROVENANCE",
+      "desc": "Public historical archive isolated separately from operational Issues",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-28",
+      "kind": "GOVERNANCE",
+      "desc": "DQN safety gate blocked at 0/50 eligible transitions (INSUFFICIENT_DATA)",
+      "status": "PASS",
+      "extra": {}
+    },
+    {
+      "id": "T-M10-29",
+      "kind": "API_COMPAT",
+      "desc": "Existing prediction overview & registry endpoints remain backward compatible",
+      "status": "PASS",
+      "extra": {}
+    }
+  ]
+}

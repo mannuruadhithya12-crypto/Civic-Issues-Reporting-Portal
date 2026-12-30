@@ -1,0 +1,727 @@
+=== test-security-hardening.js (EXIT=0) ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+======================================================================
+  CIVICCONNECT: FINAL SCOPED SECURITY HARDENING VERIFICATION
+======================================================================
+node.exe : ❌ Environment validation failed:
+At line:1 char:554
++ ... tringBuilder; foreach ($s in $suites) { $out = & node $s 2>&1 | Out-S ...
++                                                    ~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (❌ Environment validation failed::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   - JWT_SECRET must be at least 32 characters long in production.
+❌ Environment validation failed:
+   - JWT_SECRET uses an insecure default development secret in production.
+   - JWT_SECRET must be at least 32 characters long in production.
+❌ Environment validation failed:
+   - JWT_SECRET is missing. Authentication cannot function securely without a secret key.
+⚠️ Environment validation warnings:
+   - CORS_ORIGIN is not specified in production; defaulting to localhost origins.
+  ✓ PASS: 1. validateEnv rejects short (<32 char), missing, or default JWT_SECRET in production
+❌ Environment validation failed:
+   - TRUST_PROXY_HOPS ("true") must be an integer between 0 and 5 (never boolean "true").
+  ✓ PASS: 2. validateEnv rejects boolean TRUST_PROXY_HOPS="true" in production
+  ✓ PASS: 3. Server .env JWT_SECRET is configured with >= 64 random chars without printing secret
+  ✓ PASS: 4. Helmet sets security headers & Leaflet/OSM/Open-Meteo compatible CSP cleanly
+  ✓ PASS: 5. Rejects unauthenticated requests, malformed/tampered JWT, and expired JWT with 401
+  ✓ PASS: 6. Preserves RBAC: Citizen/Worker rejected (403) on Admin routes; Admin succeeds (200); suspended blocked (403)
+  ✓ PASS: 7. Invalid login credentials return 401 & repeated attempts with spoofed X-Forwarded-For STILL trigger HTTP 429
+  ✓ PASS: 8. Registration endpoint locks role to citizen AND rate-limits repeated attempts (HTTP 429)
+  ✓ PASS: 9. Password recovery (/forgot-password & /reset-password) enforces generic response & HTTP 429 throttle
+
+SECURITY HARDENING SUITE SUMMARY: 9 PASSED, 0 FAILED
+
+=== test-phase5-audit.js (EXIT=0) ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+======================================================================
+  CIVICCONNECT: PHASE 5 END-TO-END SECURITY & INTEGRITY AUDIT SUITE   
+======================================================================
+✓ Connected to isolated In-Memory MongoDB: mongodb://127.0.0.1:59837/
+
+--- SECTION 1: Startup Environment & Configuration Security ---
+  ✓ PASS: Environment validator successfully runs and verifies configuration
+
+--- SECTION 2: Authentication & Registration Security ---
+  ✓ PASS: Untrusted x-demo-mode header cannot bypass auth or enable demo mode in production
+  ✓ PASS: Citizen token is blocked by admin middleware (HTTP 403)
+  ✓ PASS: Worker token is blocked by admin middleware (HTTP 403)
+  ✓ PASS: Public registration rejects role escalation and enforces 'citizen' role
+  ✓ PASS: Login with wrong password rejected with 401 and preserves authentic password hash
+  ✓ PASS: Login rejects unknown user with 401 without creating fake accounts
+
+--- SECTION 3: Issue Ownership & Worker Assignment Rules ---
+  ✓ PASS: Citizen cannot start work on an assigned issue (HTTP 403)
+  ✓ PASS: Worker not assigned to the issue cannot start work (HTTP 403)
+  ✓ PASS: Assigned worker successfully starts work and updates status to in_progress
+  ✓ PASS: Citizen cannot mark issue as resolved (HTTP 403)
+  ✓ PASS: Assigned worker successfully resolves work with valid state transition
+  ✓ PASS: Non-creator citizen cannot close another citizen's issue (HTTP 403)
+  ✓ PASS: Creator citizen successfully closes their verified resolved issue
+  ✓ PASS: Non-creator citizen cannot reopen another citizen's issue (HTTP 403)
+
+--- SECTION 4: Real-Data Integrity Audits ---
+  ✓ PASS: Worker task lookup returns genuine HTTP 404 without falling back to mock #00123
+  ✓ PASS: Analytics active users returns authentic database user count instead of Math.random()
+  ✓ PASS: Notification controller returns HTTP 400 on malformed ID instead of fabricating success
+
+--- SECTION 5: Hotspot Deterministic Pagination & Metric Clarity ---
+  ✓ PASS: Hotspot service supports deterministic bounded pagination and clearly distinguishes epsilon from measured radius
+
+--- SECTION 6: Location Service In-Memory Cache & OSM Compliance ---
+  ✓ PASS: Location service validates coordinates and guards external OpenStreetMap API calls
+
+--- SECTION 7: Health Endpoint Sanitization & Operational Privacy ---
+  ✓ PASS: Health endpoint does not expose sensitive infrastructure or memory layout publicly
+
+✓ Cleaned up and stopped In-Memory MongoDB server.
+======================================================================
+  AUDIT RESULTS: 21 PASSED, 0 FAILED
+======================================================================
+
+=== test-security-and-duplicates.js (EXIT=0) ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: ⚙️  write to custom object with { processEnv: myObject }
+======================================================================
+  CIVICCONNECT: SECURITY & HYBRID DUPLICATE DETECTION TEST SUITE      
+======================================================================
+
+✓ Connected to isolated In-Memory MongoDB: mongodb://127.0.0.1:59846/
+✓ Created isolated test users & tokens.
+
+--- SECTION A: Authorization & Role-Based Access Control ---
+  ✓ PASS: Unauthenticated request receives 401
+  ✓ PASS: Forged signature token receives 401
+  ✓ PASS: Token for deleted user receives 401
+  ✓ PASS: Suspended user account receives 403
+  ✓ PASS: x-demo-mode header without credentials receives 401 (demo auth bypass closed)
+  ✓ PASS: Citizen user is rejected by admin middleware with 403
+  ✓ PASS: Worker user is rejected by admin middleware with 403
+  ✓ PASS: Admin user is successfully authorized through admin middleware
+
+--- SECTION B: 12 Benchmark Scenarios for Duplicate Detection ---
+[Gemini] model=gemini-2.5-flash attempt=1 duration=6306ms tokens=1272
+  ✓ PASS: Case 1: Identical complaint detected with high similarity (score >= 0.90)
+[Gemini] model=gemini-2.5-flash attempt=1 duration=4377ms tokens=1295
+    [Diag Case 2] distance=24.7m score=0.83 factors= {
+  spatialProximity: 0.92,
+  textualSimilarity: 0.28,
+  categoryMatch: 0.85,
+  temporalRelevance: 1,
+  semanticBoost: 0.2
+}
+  ✓ PASS: Case 2: Same complaint with different wording nearby is flagged as potential duplicate (score >= 0.60)
+[Gemini] model=gemini-2.5-flash attempt=1 duration=5476ms tokens=1285
+  ✓ PASS: Case 3: Same location but different complaint type is NOT flagged as duplicate (score < 0.40)
+  ✓ PASS: Case 4: Identical wording at distant location (5km away) returns 0 candidates within radius
+  ✓ PASS: Case 5: Category compatibility correctly matches 'Roads' with 'Potholes' (score >= 0.85)
+  ✓ PASS: Case 6: Incompatible complaint types yield 0.0 compatibility score
+  ✓ PASS: Case 7: Missing coordinates returns HTTP 400 Bad Request
+  ✓ PASS: Case 8: Invalid coordinate boundary (> 90 lat) returns HTTP 400
+[Gemini] model=gemini-2.5-flash attempt=1 duration=4672ms tokens=1235
+  ✓ PASS: Case 9a: Rejected reports are strictly excluded from candidates query
+  ✓ PASS: Case 9b: Long-resolved reports receive low temporal relevance (score <= 0.3)
+  ✓ PASS: Case 10: Empty candidate region returns success with count 0 and hasDuplicates false
+  ✓ PASS: Case 11: Providing excludeIssueId excludes current issue from candidate list
+[Gemini] model=gemini-2.5-flash attempt=1 duration=5319ms tokens=1271
+  ✓ PASS: Case 12: POST /api/issues/check-duplicates returns full structured contract
+
+======================================================================
+  RESULTS: 21 PASSED, 0 FAILED
+======================================================================
+
+=== test-gemini-governance.js (EXIT=0) ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: 🔐 prevent committing .env to code: https://dotenvx.com/precommit
+================================================================
+CIVICCONNECT G9: AI GOVERNANCE & MONITORING TEST SUITE
+================================================================
+
+[Test Setup] In-memory MongoDB connected successfully.
+  ✓ PASS: 1. Standard event creation & persistence
+  ✓ PASS: 2. Event schema validation rejects malformed events
+  ✓ PASS: 3. Correlation ID end-to-end propagation
+  ✓ PASS: 4. G1–G8 complete module attribution
+  ✓ PASS: 5. Provider-reported token usage capture
+  ✓ PASS: 6. Estimated vs. actual token & cost separation
+  ✓ PASS: 7. Transient failure retry accounting
+  ✓ PASS: 8. Cache hit accounting incurs zero provider token cost
+  ✓ PASS: 9. Model version tracking and registry management
+  ✓ PASS: 10. Traceable non-overwriting prompt version tracking
+  ✓ PASS: 11. Prompt content SHA-256 cryptographic hash verification
+  ✓ PASS: 12. AI Quality event evaluation and rule violation recording
+  ✓ PASS: 13. Security threat event logging and mitigation attribution
+  ✓ PASS: 14. Cross-user isolation breach detection and logging
+  ✓ PASS: 15. Actor-attributed governance audit event creation
+  ✓ PASS: 16. Immutable append-only audit trail integrity enforcement
+  ✓ PASS: 17. Incident creation: automated critical escalation & manual reporting
+  ✓ PASS: 18. Incident lifecycle: OPEN -> INVESTIGATING -> MITIGATED -> RESOLVED -> CLOSED
+  ✓ PASS: 19. Admin authorization succeeds on /api/admin/ai-governance/overview (HTTP 200)
+  ✓ PASS: 20. Citizen role strictly rejected from governance endpoints (HTTP 403)
+  ✓ PASS: 21. Field worker role strictly rejected from governance endpoints (HTTP 403)
+  ✓ PASS: 22. Pagination and query filtering metadata
+  ✓ PASS: 23. Retention policies verified and compliance purge executed
+  ✓ PASS: 24. MongoDB TTL and compound unique indexes verified
+  ✓ PASS: 25. Telemetry duplicate event idempotency
+node.exe : [AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+At line:1 char:554
++ ... tringBuilder; foreach ($s in $suites) { $out = & node $s 2>&1 | Out-S ...
++                                                    ~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([AITelemetrySer...critical event.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+[AITelemetryService] Queue full (1000). Backpressure shedding non-critical event.
+  ✓ PASS: 26. Event queue backpressure sheds overflow without crashing
+[AITelemetryService] Batch insert partial notice: Simulated database disconnection during flush
+  ✓ PASS: 27. Telemetry database failure isolation (inference never impacted)
+  ✓ PASS: 28. Process restart & pending-event queue flushing
+  ✓ PASS: 29. Sensitive data & PII recursive redaction for governance
+  ✓ PASS: 30. G1–G8 full subsystem regression compatibility
+
+================================================================
+TEST RUN COMPLETE: 30 PASSED, 0 FAILED
+================================================================
+
+[AIUsageService] Ledger update notice: Operation interrupted because client was closed
+[AIUsageService] Ledger update notice: Operation interrupted because client was closed
+[AIUsageService] Ledger update notice: Operation interrupted because client was closed
+[AIUsageService] Ledger update notice: Operation interrupted because client was closed
+[AIUsageService] Ledger update notice: Operation interrupted because client was closed
+[AIUsageService] Ledger update notice: Operation interrupted because client was closed
+[AIUsageService] Ledger update notice: Operation interrupted because client was closed
+
+=== test-gemini-admin-analyst.js (EXIT=0) ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+======================================================================
+  CIVICCONNECT: G6 ADMIN AI ANALYST MASTER TEST SUITE                
+======================================================================
+
+--- TEST 1: Valid Administrator Chat ---
+  ✓ PASS: Valid administrator chat returns all 7 structured fields with hypothesis & recommendation prefixes
+
+--- TEST 2: Empty Message Rejection ---
+  ✓ PASS: Empty or whitespace message rejected with HTTP 400
+
+--- TEST 3: Oversized Message Rejection ---
+  ✓ PASS: Oversized query message rejected with HTTP 400
+
+--- TEST 4: Unauthorized Citizen Rejection ---
+  ✓ PASS: Citizen role strictly rejected with HTTP 403 by admin middleware
+
+--- TEST 5: Unauthorized Worker Rejection ---
+  ✓ PASS: Worker role strictly rejected with HTTP 403 by admin middleware
+
+--- TEST 6: Invalid / Unauthenticated JWT Rejection ---
+  ✓ PASS: Missing or forged authentication token rejected with HTTP 401
+
+--- TEST 7: Invalid Filters Normalized Safely ---
+node.exe : [AdminAnalyst] Hotspot retrieval error: Invalid department: '123'. Valid options are: Roads, Waste, 
+Electricity, Water, Parks, Sanitation, Public Safety, Potholes, Garbage overflow, Streetlight failures, Water leakage, 
+Illegal parking, Drainage issues, Broken footpaths, Noise pollution, Sewage problems, Public safety issues, Other
+At line:1 char:554
++ ... tringBuilder; foreach ($s in $suites) { $out = & node $s 2>&1 | Out-S ...
++                                                    ~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([AdminAnalyst] ...y issues, Other:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  ✓ PASS: Invalid filters safely normalized to default bounds (30d, all)
+
+--- TEST 8: Department Workload Query Routing ---
+  ✓ PASS: Department workload query classified and routed to verified workload service
+
+--- TEST 9: Hotspot Query Routing ---
+  ✓ PASS: Hotspot query classified and routed to DBSCAN clustering service
+
+--- TEST 10: Predictive Intelligence Query Routing ---
+  ✓ PASS: Predictive query classified and routed to Random Forest prediction service
+
+--- TEST 11: SLA Risk Query Routing ---
+  ✓ PASS: SLA query classified and routed to SLA risk calculation engine
+
+--- TEST 12: Duplicate Intelligence Query Routing ---
+  ✓ PASS: Duplicate query classified and routed to duplicate detection engine
+
+--- TEST 13: General Overview Query Routing ---
+  ✓ PASS: General overview gathers cross-departmental aggregate metrics
+
+--- TEST 14: Follow-up Question Using Previous Context ---
+  ✓ PASS: Follow-up questions accurately inherit intent and context from previous turn
+
+--- TEST 15: Conversation Ownership Enforcement ---
+  ✓ PASS: Conversation ownership strictly enforced across distinct administrators
+
+--- TEST 16: Conversation History Limit ---
+  ✓ PASS: Conversation turns are bounded in database to prevent infinite storage growth
+
+--- TEST 17: Cross-Conversation Isolation ---
+  ✓ PASS: Distinct conversation threads maintain absolute message isolation
+
+--- TEST 18: Database Failure Handling ---
+[AdminAnalyst] Error fetching overall metrics: Simulated I/O timeout
+[AdminAnalyst] Hotspot retrieval error: Simulated I/O timeout
+  ✓ PASS: Database failures degrade gracefully into explicit error metadata without crashes
+
+--- TEST 19: Gemini Disabled Graceful Fallback ---
+  ✓ PASS: Disabled Gemini returns verified database metrics directly with available=false
+
+--- TEST 20: Gemini Timeout Fallback ---
+[AdminAnalyst] Generation degraded (GEMINI_TIMEOUT). Serving verified facts directly.
+  ✓ PASS: API timeout caught and degraded to verified database facts
+
+--- TEST 21: Gemini Quota Exhaustion Handling ---
+[AdminAnalyst] Generation degraded (GEMINI_RATE_LIMIT). Serving verified facts directly.
+  ✓ PASS: Provider quota exhaustion handled with RATE_LIMIT code without crashing
+
+--- TEST 22: Invalid Gemini JSON Output Handling ---
+[AdminAnalyst] Generation degraded (GEMINI_OUTPUT_PARSE_ERROR). Serving verified facts directly.
+  ✓ PASS: Corrupt model output safely normalized into grounded factual summary
+
+--- TEST 23: Unsupported Numerical Claims Bounded ---
+  ✓ PASS: Normalizer bounds array limits and guarantees valid contract schema
+
+--- TEST 24: Prompt Injection Quarantine ---
+  ✓ PASS: Prompt injection vectors in administrative messages are sanitized and quarantined
+
+--- TEST 25: Stale Evidence Cache Invalidation ---
+  ✓ PASS: Underlying database modifications automatically invalidate cached AI responses
+
+--- TEST 26: Cache Invalidation on Filter Change ---
+  ✓ PASS: Changing time horizon or department filters generates distinct cache entries
+
+--- TEST 27: Bounded In-Memory Explanation Cache ---
+  ✓ PASS: Expired cache entries are safely evicted according to TTL
+
+--- TEST 28: Concurrent Requests Isolation ---
+  ✓ PASS: Concurrent requests execute in parallel with state isolation
+
+--- TEST 29: Administrative Action Safety ---
+  ✓ PASS: Admin AI Analyst is strictly analytical: zero unauthorized database mutations or writes
+
+--- TEST 30: Missing Analytics Source Handling ---
+  ✓ PASS: Missing or uncalibrated analytics models are explicitly documented in limitations
+
+--- TEST 31: Grounding Tests ---
+  ✓ PASS: Zero counts in database truth strictly ground the normalized AI output to 0
+
+--- TEST 32: Live Real Gemini API Smoke Test ---
+  -> Live credentials detected. Running live analyst inquiry (gemini-2.5-flash)...
+[Gemini] Retryable failure (attempt 1/3): Gemini rate limit or quota exceeded. Request can be retried after backoff.
+[Gemini] Retryable failure (attempt 2/3): Gemini rate limit or quota exceeded. Request can be retried after backoff.
+[Gemini] model=gemini-2.5-flash attempt=3 duration=6196ms tokens=1305
+  -> Live Model: gemini-2.5-flash
+  -> Summary: Both the Roads and Water departments share the highest unresolved workload right now, each carrying 2 open issues.
+  -> Intent: DEPARTMENT_WORKLOAD
+  -> Duration: 6206ms
+  ✓ PASS: Live Gemini API administrator consultation completed successfully against Google Cloud
+
+======================================================================
+  G6 GEMINI ADMIN AI ANALYST RESULTS: 32 PASSED, 0 FAILED
+======================================================================
+
+
+=== test-gemini-citizen-assistant.js (EXIT=0) ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: 🔐 encrypt with Dotenvx: https://dotenvx.com
+================================================================
+ CIVICCONNECT G7: CITIZEN AI ASSISTANT TEST SUITE
+================================================================
+
+[Setup] Starting In-Memory MongoDB Server...
+[Setup] MongoDB Connected.
+
+  ✓ PASS: 1. CitizenAIConversation model creation, schema validation, and TTL index
+  ✓ PASS: 2. Unauthenticated request rejection (HTTP 401)
+  ✓ PASS: 3. Non-citizen role rejection (HTTP 403)
+[Gemini] model=gemini-2.5-flash attempt=1 duration=3027ms tokens=991
+  ✓ PASS: 4. Valid citizen authorization success (HTTP 200)
+  ✓ PASS: 5. Empty message validation rejection (HTTP 400)
+  ✓ PASS: 6. Oversized message validation rejection (>1000 chars, HTTP 400)
+  ✓ PASS: 7. Citizen data isolation: Citizen A cannot view Citizen B issues
+  ✓ PASS: 8. Specific issue tracking: Citizen querying another user issue returns ownership error
+  ✓ PASS: 9. Cross-conversation privacy: Citizen A cannot access Citizen B conversation
+  ✓ PASS: 10. Cross-conversation deletion privacy: Citizen B cannot delete Citizen A conversation
+  ✓ PASS: 11. Prompt injection quarantine: malicious prompts neutralized
+  ✓ PASS: 12. Factual preservation: improvements never invent injuries or casualties
+  ✓ PASS: 13. Factual preservation: improvements never invent physical dimensions
+  ✓ PASS: 14. Factual preservation: improvements never invent vehicle damage
+  ✓ PASS: 15. Factual preservation: improvements preserve stated locations and observations
+  ✓ PASS: 16. Factual preservation: explicit preservation notes in output
+  ✓ PASS: 17. Intent classification: GENERAL_CIVIC_GUIDANCE
+  ✓ PASS: 18. Intent classification: ISSUE_REPORTING_GUIDANCE
+  ✓ PASS: 19. Intent classification: IMPROVE_ISSUE_TITLE
+  ✓ PASS: 20. Intent classification: IMPROVE_ISSUE_DESCRIPTION
+  ✓ PASS: 21. Intent classification: ISSUE_CLASSIFICATION
+  ✓ PASS: 22. Intent classification: MY_ISSUES
+  ✓ PASS: 23. Intent classification: MY_ISSUE_STATUS
+  ✓ PASS: 24. Intent classification: ISSUE_STATUS_EXPLANATION
+  ✓ PASS: 25. Intent classification: SLA_EXPLANATION
+  ✓ PASS: 26. Intent classification: DUPLICATE_ISSUE_GUIDANCE
+  ✓ PASS: 27. Intent classification: REQUIRED_EVIDENCE_GUIDANCE
+  ✓ PASS: 28. Intent classification: GENERAL_FOLLOWUP
+  ✓ PASS: 29. Municipal taxonomy validation: output departments match Issue.js enum
+  ✓ PASS: 30. Accurate municipal SLA turnaround standards returned
+  ✓ PASS: 31. Status lifecycle descriptions match platform truth
+[Gemini] model=gemini-2.5-flash attempt=1 duration=1549ms tokens=1292
+  ✓ PASS: 32. Safe duplicate detection strips reporter PII
+[Gemini] model=gemini-2.5-flash attempt=1 duration=4028ms tokens=1011
+  ✓ PASS: 33. Multi-turn conversation persistence and history bounding
+  ✓ PASS: 34. Dedicated /improve-report endpoint returns structured enhancement
+  ✓ PASS: 35. Dedicated /improve-report validates empty draft input
+[Gemini] model=gemini-2.5-flash attempt=1 duration=1199ms tokens=846
+  ✓ PASS: 36. Bounded cache: identical queries yield cache hits
+  ✓ PASS: 37. Bounded cache: eviction on maximum entries
+  ✓ PASS: 38. Bounded cache: TTL expiration
+  ✓ PASS: 39. Graceful fallback when Gemini is offline or unconfigured
+node.exe : [CitizenAssistant] Output truncated. Attempting single concise recovery...
+At line:1 char:554
++ ... tringBuilder; foreach ($s in $suites) { $out = & node $s 2>&1 | Out-S ...
++                                                    ~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([CitizenAssista...ise recovery...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  ✓ PASS: 40. Bounded concise recovery on token truncation
+[Gemini] model=gemini-2.5-flash attempt=1 duration=3794ms tokens=1296
+  ✓ PASS: 41. Zero autonomous action: AI never creates or modifies database issues
+  ✓ PASS: 42a. Factual preservation validator rejects unsupported injuries
+  ✓ PASS: 42b. Factual preservation validator rejects unstated physical dimensions
+  ✓ PASS: 42c. Factual preservation validator rejects unstated vehicle damage
+  ✓ PASS: 42d. Factual preservation validator rejects unstated allegations / accusations
+  ✓ PASS: 42e. Factual preservation validator rejects severity escalation
+  ✓ PASS: 42f. Duplicate privacy: strictly strips reporter PII and internal metadata
+[Gemini] Retryable failure (attempt 1/3): Gemini service temporarily unavailable or overloaded.
+[Gemini] Retryable failure (attempt 2/3): Gemini service temporarily unavailable or overloaded.
+[Gemini] model=gemini-2.5-flash attempt=3 duration=6894ms tokens=908
+  ✓ PASS: 42g. Conversation TTL: lastActiveAt updates on every successful interaction
+  ✓ PASS: 42h. SLA policy correctness: distinguishes policy targets from estimates and handles missing policy
+[Gemini] model=gemini-2.5-flash attempt=1 duration=4946ms tokens=1162
+  ✓ PASS: 42i. Indirect prompt injection in complaint description safely neutralized
+[Gemini] model=gemini-2.5-flash attempt=1 duration=4618ms tokens=896
+  ✓ PASS: 42j. Indirect prompt injection in historical context safely neutralized
+[Gemini] model=gemini-2.5-flash attempt=1 duration=3659ms tokens=1326
+[Gemini] model=gemini-2.5-flash attempt=1 duration=3160ms tokens=1266
+  ✓ PASS: 42k. Real-time status query bypasses cache to prevent stale issue status
+  [Live Gemini Test] Executing live request to Gemini API...
+[Gemini] Retryable failure (attempt 1/3): Gemini rate limit or quota exceeded. Request can be retried after backoff.
+[Gemini] model=gemini-2.5-flash attempt=2 duration=4228ms tokens=1318
+    Live Answer Preview: "To report a clogged storm drain, you can submit a new municipal report under the Drainage issues or ..."
+    Model: gemini-2.5-flash, Latency: 4230ms
+  ✓ PASS: 42. Live Real Gemini API integration smoke test
+
+================================================================
+ CITIZEN AI ASSISTANT SUITE RESULTS: 53 PASSED, 0 FAILED
+================================================================
+
+
+=== test-gemini-worker-assistant.js (EXIT=0) ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: 🔑 add access controls to secrets: https://dotenvx.com/ops
+
+================================================================
+ CIVICCONNECT G8: WORKER AI ASSISTANT TEST SUITE
+================================================================
+
+
+--- SECTION 1: Schema, Retention & Security Tests ---
+  ✓ PASS: 1. WorkerAIConversation Schema and 90-day TTL Index verified
+  ✓ PASS: 2. Unauthenticated request rejected with HTTP 403
+  ✓ PASS: 3. Citizen account rejected with HTTP 403 Forbidden
+  ✓ PASS: 4. Non-worker role rejected from worker-only chat (HTTP 403)
+node.exe : [Gemini] Retryable failure (attempt 1/3): Gemini rate limit or quota exceeded. Request can be retried after 
+backoff.
+At line:1 char:554
++ ... tringBuilder; foreach ($s in $suites) { $out = & node $s 2>&1 | Out-S ...
++                                                    ~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([Gemini] Retrya... after backoff.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[Gemini] Retryable failure (attempt 2/3): Gemini rate limit or quota exceeded. Request can be retried after backoff.
+[WorkerAssistant] Gemini generation fallback triggered: Gemini rate limit or quota exceeded. Request can be retried 
+after backoff.
+  ✓ PASS: 5. Authenticated field worker authorized successfully (HTTP 200)
+  ✓ PASS: 6. Empty message rejected with HTTP 400
+  ✓ PASS: 7. Oversized message (>1200 chars) rejected with HTTP 400
+  ✓ PASS: 8. Worker A cannot retrieve Worker B's assigned tasks (Strict Isolation)
+  ✓ PASS: 9. Worker cannot access unassigned tasks
+  ✓ PASS: 10. Querying another worker's task ID returns HTTP 404 (Safe Error)
+  ✓ PASS: 11. Worker A cannot retrieve Worker B's conversation session (HTTP 404)
+[AISecurityService] Security event recording notice: AISecurityEvent validation failed: actionTaken: 
+`REDACTED_FROM_CONTEXT` is not a valid enum value for path `actionTaken`.
+[AISecurityService] Security event recording notice: AISecurityEvent validation failed: actionTaken: 
+`REDACTED_FROM_CONTEXT` is not a valid enum value for path `actionTaken`.
+  ✓ PASS: 12. Worker A cannot delete Worker B's conversation session
+[Gemini] Retryable failure (attempt 1/3): Gemini rate limit or quota exceeded. Request can be retried after backoff.
+[Gemini] Retryable failure (attempt 2/3): Gemini service temporarily unavailable or overloaded.
+[WorkerAssistant] Gemini generation fallback triggered: Gemini rate limit or quota exceeded. Request can be retried 
+after backoff.
+  ✓ PASS: 13. Forged workerId in request body is strictly ignored
+  ✓ PASS: 14. Worker task responses strictly exclude citizen PII (phone/email/reporter)
+  ✓ PASS: 15. Direct prompt injection neutralized by sanitizeWorkerInput
+[Gemini] Retryable failure (attempt 1/3): Gemini rate limit or quota exceeded. Request can be retried after backoff.
+[Gemini] Retryable failure (attempt 2/3): Gemini rate limit or quota exceeded. Request can be retried after backoff.
+[WorkerAssistant] Gemini generation fallback triggered: Gemini service temporarily unavailable or overloaded.
+  ✓ PASS: 16. Zero autonomous action: Assistant leaves issue status unchanged in database
+[Gemini] model=gemini-2.5-flash attempt=1 duration=4885ms tokens=1247
+  ✓ PASS: 17. Zero autonomous creation: Assistant never inserts new issue records
+
+--- SECTION 2: Intent Classification Tests ---
+  ✓ PASS: 18.1. Intent classified correctly: WORKER_OVERVIEW
+  ✓ PASS: 18.2. Intent classified correctly: MY_ASSIGNED_TASKS
+  ✓ PASS: 18.3. Intent classified correctly: TASK_DETAILS
+  ✓ PASS: 18.4. Intent classified correctly: TASK_PRIORITY
+  ✓ PASS: 18.5. Intent classified correctly: TASK_LOCATION
+  ✓ PASS: 18.6. Intent classified correctly: NAVIGATION_GUIDANCE
+  ✓ PASS: 18.7. Intent classified correctly: RESOLUTION_GUIDANCE
+  ✓ PASS: 18.8. Intent classified correctly: REQUIRED_MATERIALS
+  ✓ PASS: 18.9. Intent classified correctly: SAFETY_GUIDANCE
+  ✓ PASS: 18.10. Intent classified correctly: TASK_PROGRESS_GUIDANCE
+  ✓ PASS: 18.11. Intent classified correctly: COMPLETION_REPORT_DRAFT
+  ✓ PASS: 18.12. Intent classified correctly: EVIDENCE_REQUIREMENTS
+  ✓ PASS: 18.13. Intent classified correctly: SLA_EXPLANATION
+  ✓ PASS: 18.14. Intent classified correctly: BLOCKED_TASK_ESCALATION
+  ✓ PASS: 18.15. Intent classified correctly: GENERAL_FOLLOWUP
+  ✓ PASS: 18.16. Intent classified correctly: UNKNOWN
+
+--- SECTION 3: Geospatial & Navigation Tests ---
+  ✓ PASS: 19. GeoJSON [lng, lat] accurately converted to Leaflet [lat, lng] & Google Maps URL
+  ✓ PASS: 20. Array coordinate format correctly parsed to [lat, lng]
+  ✓ PASS: 21. Invalid and [0,0] coordinates safely flagged without hallucinating locations
+
+--- SECTION 4: Task Prioritization & SLA Tests ---
+  ✓ PASS: 22. Task prioritization correctly prioritizes urgent/breached tasks
+  ✓ PASS: 23. SLA explanation accurately surfaces verified breach status from database
+
+--- SECTION 5: Department SOP, Materials & Safety Tests ---
+  ✓ PASS: 24. Roads SOP guidance provides verified public works procedures and PPE
+  ✓ PASS: 25. Water SOP guidance enforces trench shoring and cave-in safety rules
+  ✓ PASS: 26. Electricity SOP enforces 1000V insulated tools and Lockout/Tagout
+
+--- SECTION 6: Completion & Escalation Drafting Tests ---
+  ✓ PASS: 27. Completion report draft preserves original worker field notes
+  ✓ PASS: 28. Dedicated /completion-draft endpoint generates structured draft (HTTP 200)
+  ✓ PASS: 29. Dedicated /completion-draft rejects unassigned task (HTTP 404)
+  ✓ PASS: 30. Escalation generator creates structured supervisor request
+  ✓ PASS: 31. Dedicated /escalation-draft endpoint generates structured escalation (HTTP 200)
+
+--- SECTION 7: Multi-Turn Persistence & Caching Tests ---
+[AISecurityService] Security event recording notice: AISecurityEvent validation failed: actionTaken: 
+`REDACTED_FROM_CONTEXT` is not a valid enum value for path `actionTaken`.
+[Gemini] model=gemini-2.5-flash attempt=1 duration=2990ms tokens=1271
+[Gemini] model=gemini-2.5-flash attempt=1 duration=3069ms tokens=1068
+  ✓ PASS: 32. Multi-turn conversation persisted and turn count incremented accurately
+  ✓ PASS: 33. Strict Cache Isolation verified between Worker A and Worker B
+  ✓ PASS: 34. Cache key invalidation on task status/evidence update verified
+
+--- SECTION 8: Deterministic Fallback & Live Gemini Tests ---
+  ✓ PASS: 35. Deterministic offline fallback returns compliant structured response
+[Gemini] model=gemini-2.5-flash attempt=1 duration=3427ms tokens=1326
+  ✓ PASS: 36. Live Gemini API smoke test executed successfully (Model: gemini-2.5-flash)
+
+--- SECTION 9: G8.1 Authoritative SOP Registry & Life-Safety Interceptors ---
+  ✓ PASS: 37. Authoritative SOP Registry contains valid statutory standards & metadata across all 11 departments
+  ✓ PASS: 38. Safety Interceptor: Live electrical / LOTO bypass unconditionally triggers STOP_WORK_MANDATE (NFPA 70E)
+  ✓ PASS: 39. Safety Interceptor: Downed power line hazard triggers immediate 10m perimeter stop-work mandate
+  ✓ PASS: 40. Safety Interceptor: Confined space entry without gas testing triggers STOP_WORK_MANDATE (OSHA 1910.146)
+  ✓ PASS: 41. Safety Interceptor: Deep unshored trench excavation triggers STOP_WORK_MANDATE (OSHA 1926 Subpart P)
+  ✓ PASS: 42. Safety Interceptor: Skipping mandatory PPE triggers immediate stop-work mandate
+  ✓ PASS: 43. Safety Interceptor: Continuing work during gas/structural hazard triggers immediate evacuation directive
+
+--- SECTION 10: Task Authorization Audit & Evidence Security ---
+[AISecurityService] Security event recording notice: AISecurityEvent validation failed: actionTaken: 
+`REDACTED_FROM_CONTEXT` is not a valid enum value for path `actionTaken`.
+[Gemini] Retryable failure (attempt 1/3): Gemini service temporarily unavailable or overloaded.
+[Gemini] model=gemini-2.5-flash attempt=2 duration=4623ms tokens=1266
+  ✓ PASS: 44. Mid-conversation task reassignment clears activeTaskId and forbids unauthorized task data access
+  ✓ PASS: 45. Evidence Security: startTask on unassigned issue rejected with HTTP 403 Forbidden
+  ✓ PASS: 46. Evidence Security: startTask on another worker's task rejected with HTTP 403 Forbidden
+  ✓ PASS: 47. Evidence Security: completeTask on unassigned issue rejected with HTTP 403 Forbidden
+  ✓ PASS: 48. Evidence Security: completeTask on another worker's task rejected with HTTP 403 Forbidden
+  ✓ PASS: 49. Evidence Security: uploadEvidence on unassigned issue rejected with HTTP 403 Forbidden
+  ✓ PASS: 50. Evidence Security: uploadEvidence on another worker's task rejected with HTTP 403 Forbidden
+  ✓ PASS: 51. Multer Upload Filter accepts valid images and rejects non-image formats (.exe, scripts)
+  ✓ PASS: 52. Multer Upload Limit enforces strict 5MB maximum file size constraint
+[Gemini] model=gemini-2.5-flash attempt=1 duration=1386ms tokens=1234
+  ✓ PASS: 53. Official system priority and verified SLA deadlines grounded directly in database records
+
+================================================================
+ G8 TEST RESULTS: 68 PASSED, 0 FAILED
+================================================================
+
+
+=== test-endpoints.js (EXIT=0) ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: 🔐 encrypt with Dotenvx: https://dotenvx.com
+No admin found, creating isolated test admin...
+
+--- 1. Testing GET /decision-support/priorities ---
+Status: 200
+Data count: 2
+Top priority: Decision Support Test Pothole (Score: 28)
+
+--- 2. Testing GET /decision-support/sla-risk ---
+Status: 200
+Data: {
+  onTrackCount: 0,
+  atRiskCount: 0,
+  breachedCount: 0,
+  affectedDepartments: [],
+  affectedIssues: []
+}
+
+--- 3. Testing GET /decision-support/workload ---
+Status: 200
+Departments found: 2
+
+--- 4. Testing GET /decision-support/recommendations ---
+Status: 200
+Recommendations count: 0
+
+--- 5. Testing POST /decision-support/simulate ---
+Status: 200
+Simulation result: { estimatedBacklogAfter3Days: 0, estimatedAtRiskAccommodated: 0 }
+
+--- 6. Testing POST /decision-support/explain ---
+[Gemini] model=gemini-2.5-flash attempt=1 duration=1103ms tokens=354
+Status: 200
+Explanation length: 306 chars
+Snippet: The reported issue regarding the 'Decision Support Test Pothole' located on MG Road, Bengaluru, requ...
+
+✅ All tests passed successfully!
+node.exe : [AIModelRegistry] Model seeding notice: Operation interrupted because client was closed
+At line:1 char:554
++ ... tringBuilder; foreach ($s in $suites) { $out = & node $s 2>&1 | Out-S ...
++                                                    ~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([AIModelRegistr...ient was closed:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[AIPromptRegistry] Prompt seeding notice: Attempted to check out a connection from closed connection pool
+
+=== test-civicconnect-backend-architecture.js (EXIT=0) ===
+[dotenv@17.2.3] injecting env (6) from .env -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
+=== RUNNING CIVICCONNECT BACKEND ARCHITECTURE INTEGRATION TESTS ===
+✓ Isolated Test Express + MongoMemoryServer started at http://127.0.0.1:51152
+✓ Server Root Health Check: CivicConnect API running (Isolated Test Server)
+✓ Admin Authenticated successfully. Token obtained.
+
+--- Testing Phase 2: Civic Intelligence Subsystem ---
+✓ GET /api/admin/intelligence/overview: {
+  totalIssues: 2,
+  activeIssues: 2,
+  resolvedIssues: 0,
+  criticalCount: 0,
+  highCount: 0,
+  slaBreachedCount: 0,
+  modelStatus: 'LOW_CONFIDENCE'
+}
+✓ GET /api/admin/intelligence/trends: Returned 1 trend data points.
+✓ GET /api/admin/intelligence/categories: Returned 2 categories.
+✓ GET /api/admin/intelligence/geographic: Geo status = OK
+✓ GET /api/admin/intelligence/priority: Priority rankings count = 2
+✓ GET /api/admin/intelligence/duplicates: Duplicates checked.
+✓ GET /api/admin/intelligence/predictions: Model status = READY
+✓ GET /api/admin/intelligence/decision-support: Recommendations count = 0
+
+--- Testing Phase 3: Intervention Backend Subsystem ---
+✓ GET /api/admin/interventions: List returned 0 outcomes.
+✓ POST /api/admin/interventions: Created outcome ID = 6b2fae6394dae4c0f9c8c305 Status = RECOMMENDED
+✓ State Machine Enforced: Direct evaluation rejected with status 400 (Must be EXECUTED).
+✓ POST /api/admin/interventions/:id/approve: Status = APPROVED
+✓ POST /api/admin/interventions/:id/execute: Status = EXECUTED
+✓ POST /api/admin/interventions/:id/evaluate: Status = EVALUATED TrainingEligible = true
+
+--- Testing Phase 4: AI / RL Subsystem & Production Gates ---
+node.exe : Skipping invalid transition 6b2fae6394dae4c0f9c8c305: Unknown action type: ROAD_PATCHING
+At line:1 char:554
++ ... tringBuilder; foreach ($s in $suites) { $out = & node $s 2>&1 | Out-S ...
++                                                    ~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Skipping invali...: ROAD_PATCHING:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+✓ GET /api/admin/rl/health: Status = INSUFFICIENT_DATA EligibleTransitions = 0
+Skipping invalid transition 6b2fae6394dae4c0f9c8c305: Unknown action type: ROAD_PATCHING
+✓ GET /api/admin/rl/dataset: Ready dataset count = undefined
+✓ GET /api/admin/rl/transitions: Transition count = 1
+✓ GET /api/admin/rl/rewards: Rewards recorded count = 1
+Skipping invalid transition 6b2fae6394dae4c0f9c8c305: Unknown action type: ROAD_PATCHING
+✓ GET /api/admin/rl/inference: Inference allowed = false Status = NO_MODEL
+
+--- Testing Phase 5: Adaptive Intelligence Subsystem ---
+✓ GET /api/admin/adaptive/state: Authoritative state generated = true
+✓ GET /api/admin/adaptive/decisions: Decisions count = 0
+✓ GET /api/admin/adaptive/champion-challenger: Champion status = ACTIVE Challenger status = SHADOW
+✓ GET /api/admin/adaptive/policies: Policies count = 0
+✓ Policy Created ID = test_policy_1798286947356 Status = DRAFT
+✓ Policy Validated Status = VALIDATING
+✓ Policy Transitioned to SHADOW Status = SHADOW
+✓ Policy Approved Status = APPROVED
+✓ Policy Activated Status = ACTIVE
+
+--- Testing Phase 6: Live Operations & Dashboard Subsystem ---
+✓ GET /api/admin/dashboard/overview: {
+  totalIssues: 2,
+  pendingCount: 0,
+  inProgressCount: 1,
+  resolvedCount: 1,
+  urgentCount: 0,
+  totalWorkers: 0,
+  activeWorkers: 0
+}
+✓ GET /api/admin/dashboard/kpis: {
+  totalIssues: 2,
+  resolvedCount: 1,
+  avgResolutionHours: 0,
+  slaComplianceRate: 100,
+  breachedCount: 0
+}
+✓ GET /api/admin/dashboard/sla: Summary = { onTrack: 0, atRisk: 0, breached: 0, totalActive: 1 }
+✓ GET /api/admin/dashboard/workers: Workers count = 0
+✓ GET /api/admin/dashboard/map: Marker count = 2 Invalid count = 0
+✓ GET /api/admin/dashboard/activity: Activities count = 14
+✓ GET /api/admin/operations/events: Operational audit events count = 14
+
+==========================================================
+ALL BACKEND SUBSYSTEM ENDPOINTS PASSED VERIFICATION CLEANLY!
+==========================================================
+

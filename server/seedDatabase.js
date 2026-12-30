@@ -48,10 +48,10 @@ async function seedDatabase() {
             });
         }
 
-        // Create AR1@gmail.com testing account
+        // Create or update AR1@gmail.com testing account
+        const ar1Pass = await bcrypt.hash('password123', 10);
         let ar1User = await User.findOne({ email: 'ar1@gmail.com' });
         if (!ar1User) {
-            const ar1Pass = await bcrypt.hash('password123', 10);
             await User.create({
                 name: 'AR1 User',
                 email: 'ar1@gmail.com',
@@ -59,6 +59,9 @@ async function seedDatabase() {
                 role: 'citizen',
                 dutyStatus: 'off_duty'
             });
+        } else {
+            ar1User.password = ar1Pass;
+            await ar1User.save();
         }
 
 
@@ -194,6 +197,8 @@ async function seedDatabase() {
                     department: cl.cat,
                     priority: 'high',
                     status: d < 15 ? 'in_progress' : 'resolved',
+                    isDemo: true,
+                    provenance: 'SEEDED_DEMO',
                     assignedTo: workers[0]._id,
                     createdBy: admin._id,
                     createdAt: createdAt,
@@ -211,9 +216,17 @@ async function seedDatabase() {
         }
 
         let insertedIssues;
-        await Issue.deleteMany({});
-        insertedIssues = await Issue.insertMany(issueDocs);
-        console.log(`Seeded ${insertedIssues.length} civic issues with hotspot clusters.`);
+        const existingIssueCount = await Issue.countDocuments();
+        if (existingIssueCount === 0 || process.env.FORCE_RESEED_DEMO === 'true') {
+            if (process.env.FORCE_RESEED_DEMO === 'true') {
+                await Issue.deleteMany({});
+            }
+            insertedIssues = await Issue.insertMany(issueDocs);
+            console.log(`Seeded ${insertedIssues.length} civic issues with hotspot clusters.`);
+        } else {
+            insertedIssues = await Issue.find().lean();
+            console.log(`Preserved ${insertedIssues.length} existing issue records across restart.`);
+        }
 
         // 4. Create PublicHistoricalIncidents for RL / ML training dataset
         if (await PublicHistoricalIncident.countDocuments() === 0) {

@@ -437,6 +437,12 @@ async function explainHotspotIntelligence({
       prompt: userPrompt,
       systemInstruction: HOTSPOT_INTELLIGENCE_SYSTEM_INSTRUCTION,
       maxOutputTokens: 2500,
+      governanceContext: {
+        moduleId: 'G4_HOTSPOT_INTELLIGENCE',
+        promptId: 'pmt_g4_hotspot_explainer',
+        promptVersion: 'v1.0.0',
+        serviceName: 'hotspotIntelligence'
+      },
       schemaValidator: (data) => {
         if (!data || typeof data !== 'object') {
           return { isValid: false, error: 'Expected root JSON object' };

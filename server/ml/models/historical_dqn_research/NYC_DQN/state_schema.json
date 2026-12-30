@@ -1,0 +1,166 @@
+{
+  "version": "state-hist-v2",
+  "dimension": 16,
+  "features": [
+    {
+      "index": 0,
+      "name": "norm_open_backlog",
+      "provenance": "SIMULATED_BACKLOG",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Simulated open backlog at start of week t normalized by p95 backlog scale"
+    },
+    {
+      "index": 1,
+      "name": "norm_new_complaints_prev_week",
+      "provenance": "REAL_HISTORICAL_OBSERVATION",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Lag-1w real complaints in week t-1 normalized by Train weekly p95"
+    },
+    {
+      "index": 2,
+      "name": "norm_hist_frequency",
+      "provenance": "REAL_HISTORICAL_OBSERVATION",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Train-split mean weekly arrival rate for this ward/grid-category pair"
+    },
+    {
+      "index": 3,
+      "name": "norm_roll_4w_demand",
+      "provenance": "REAL_HISTORICAL_OBSERVATION",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Rolling 4-week complaint average prior to week t"
+    },
+    {
+      "index": 4,
+      "name": "norm_roll_12w_demand",
+      "provenance": "REAL_HISTORICAL_OBSERVATION",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Rolling 12-week complaint average prior to week t"
+    },
+    {
+      "index": 5,
+      "name": "norm_category_share",
+      "provenance": "REAL_HISTORICAL_OBSERVATION",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Category proportion of historical Train unit complaints"
+    },
+    {
+      "index": 6,
+      "name": "norm_recurrence_freq",
+      "provenance": "REAL_HISTORICAL_OBSERVATION",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Recent 4-week peak recurrence intensity prior to week t"
+    },
+    {
+      "index": 7,
+      "name": "norm_unresolved_age_weeks",
+      "provenance": "SIMULATED_BACKLOG",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Simulated average age (in weeks) of carried unresolved backlog / 6"
+    },
+    {
+      "index": 8,
+      "name": "pred_surge_prob",
+      "provenance": "REAL_HISTORICAL_OBSERVATION",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "In-domain v2 calibrated surge probability computed strictly from lag <= t-1 features"
+    },
+    {
+      "index": 9,
+      "name": "validated_risk_score",
+      "provenance": "REAL_HISTORICAL_OBSERVATION",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Composite domain risk (BBMP surge+ward density; NYC grid risk + Train SLA delay prior)"
+    },
+    {
+      "index": 10,
+      "name": "norm_worker_capacity",
+      "provenance": "SIMULATED_INTERVENTION_EFFECT",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Simulated remaining crew capacity ratio available for week t"
+    },
+    {
+      "index": 11,
+      "name": "norm_remaining_budget",
+      "provenance": "SIMULATED_INTERVENTION_EFFECT",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Simulated remaining episode budget ratio for horizon planning"
+    },
+    {
+      "index": 12,
+      "name": "norm_dept_workload",
+      "provenance": "SIMULATED_BACKLOG",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Load-to-base-capacity ratio (backlog + lag_1w) / (2.5 * base_cap)"
+    },
+    {
+      "index": 13,
+      "name": "week_sin",
+      "provenance": "REAL_HISTORICAL_OBSERVATION",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Cyclical sine of decision ISO week_of_year"
+    },
+    {
+      "index": 14,
+      "name": "week_cos",
+      "provenance": "REAL_HISTORICAL_OBSERVATION",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Cyclical cosine of decision ISO week_of_year"
+    },
+    {
+      "index": 15,
+      "name": "episode_progress",
+      "provenance": "SIMULATED_ACTION",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "Current decision week index / episode horizon length"
+    }
+  ]
+}

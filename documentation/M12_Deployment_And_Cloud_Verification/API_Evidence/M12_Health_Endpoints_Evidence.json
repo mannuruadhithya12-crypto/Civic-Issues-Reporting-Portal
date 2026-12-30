@@ -1,0 +1,80 @@
+{
+    "mlDirectHealth":  {
+                           "status":  "OK",
+                           "bindHost":  "127.0.0.1",
+                           "port":  5055,
+                           "uptimeSec":  2594.9,
+                           "memoryRssMb":  147.3,
+                           "pythonVersion":  "3.14.6",
+                           "loadedModels":  {
+                                                "bbmp-ward-surge-v2":  {
+                                                                           "version":  "2.0.0",
+                                                                           "sha256Verified":  true
+                                                                       },
+                                                "nyc-grid-risk-v2":  {
+                                                                         "version":  "2.0.0",
+                                                                         "sha256Verified":  true
+                                                                     },
+                                                "nyc-sla-72h-v2":  {
+                                                                       "version":  "2.0.0",
+                                                                       "sha256Verified":  true
+                                                                   },
+                                                "nyc-structured-routing-v2":  {
+                                                                                  "version":  "2.0.0",
+                                                                                  "sha256Verified":  true
+                                                                              }
+                                            },
+                           "rejectedOrUnavailableModels":  {
+
+                                                           }
+                       },
+    "live":  {
+                 "status":  "UP",
+                 "timestamp":  "2026-12-27T07:28:03.300Z",
+                 "uptimeSeconds":  17,
+                 "environment":  "development",
+                 "version":  "1.0.0"
+             },
+    "ready":  {
+                  "status":  "UP",
+                  "timestamp":  "2026-12-27T07:28:03.468Z",
+                  "uptimeSeconds":  17,
+                  "environment":  "development",
+                  "database":  {
+                                   "status":  "connected",
+                                   "readyState":  1
+                               },
+                  "dependencies":  {
+                                       "database":  {
+                                                        "required":  true,
+                                                        "ready":  true
+                                                    },
+                                       "pythonInference":  {
+                                                               "required":  false,
+                                                               "available":  true,
+                                                               "status":  "OK",
+                                                               "circuitState":  "CLOSED"
+                                                           },
+                                       "modelRegistry":  {
+                                                             "required":  false,
+                                                             "available":  true,
+                                                             "schemaVersion":  "2.0.0",
+                                                             "totalModels":  10,
+                                                             "checksumVerifiedCount":  9,
+                                                             "productionEligibleCount":  0
+                                                         },
+                                       "gemini":  {
+                                                      "required":  false,
+                                                      "status":  "READY",
+                                                      "available":  true,
+                                                      "configured":  true,
+                                                      "model":  "gemini-2.5-flash"
+                                                  },
+                                       "shadowMode":  {
+                                                          "mode":  "SHADOW_MODE_READ_ONLY",
+                                                          "autonomousExecutionEnabled":  false
+                                                      }
+                                   },
+                  "version":  "1.0.0"
+              }
+}

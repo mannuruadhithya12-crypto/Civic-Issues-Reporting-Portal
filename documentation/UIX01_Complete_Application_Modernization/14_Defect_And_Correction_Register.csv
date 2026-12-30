@@ -1,0 +1,9 @@
+Defect ID,Severity,Affected Module,Root Cause,Fix Implemented,Retest Evidence
+UIX01-DEF-01,HIGH,Public Root (/),Unauthenticated root fell through directly into Citizen Home shell,Created PublicLandingPage.js + RootRoute switcher in App.js,UIX-PUB-01 PASS (0px overflow)
+UIX01-DEF-02,HIGH,Auth Routes (App.js),"/login, /register, /forgot-password wrapped inside CitizenLayout padding container",Unwrapped Auth routes in App.js so AuthShell renders full-bleed,01_After_Login.png + 02_After_Register.png
+UIX01-DEF-03,HIGH,Login/Register Privilege UI,Public role selector tabs & unverified 25K+ stat text,Removed role selection tabs; citizen-only signup with AuthShell,UIX-AUTH-01/02 PASS
+UIX01-DEF-04,MEDIUM,Reset/ForgotPassword Styling,Broken utility classes and decorative emojis,Refactored inside AuthShell.js + Lucide SVGs,UIX-AUTH-03 PASS + CI=true PASS
+UIX01-DEF-05,HIGH,WorkerDashboard / Notifications / Reports KPI Grid,Used .cc-metrics-grid with no CSS Grid layout rule in components.css,Added .cc-metrics-grid to components.css & responsive.css,01_After_Worker_Dashboard.png
+UIX01-DEF-06,MEDIUM,RLModelCenter MetricCard,Long string INSUFFICIENT_DATA clipped/wrapped cleanly with orphan letter at 28px,Added length-aware clamp font sizing in MetricCard & card overflow guard,07_After_Admin_RL.png
+UIX01-DEF-07,MEDIUM,IntelligenceCenter Category Doughnut,Categories rendered indistinguishable monochrome gray slices,Applied distinct multi-hue Chart.js palette with 2px white borders,04_After_Admin_Intelligence.png
+UIX01-DEF-08,MEDIUM,Helmet CSP & Fonts,Google Fonts stylesheets for Inter + Manrope not listed in styleSrc,Added https://fonts.googleapis.com in server/config/securityHeaders.js,test-security-hardening.js 9/9 PASS

@@ -1,156 +1,314 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import api from '../../services/api';
+import { PageHeader, MetricCard, StatusBadge, Toast } from '../../components/ui';
+import { UserIcon, ClipboardIcon, CheckCircleIcon, ClockIcon, ShieldIcon } from '../../components/ui/Icons';
+
+const getInitials = (name) => {
+    const clean = (name || '').trim();
+    if (!clean) return 'FW';
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    return clean.slice(0, 2).toUpperCase();
+};
 
 const WorkerProfile = () => {
-    const { user } = useContext(AuthContext);
-    const [tasksCompleted, setTasksCompleted] = useState(0);
+    const { user, updateUser } = useContext(AuthContext);
+
+    const [profileForm, setProfileForm] = useState({
+        name: '',
+        phone: '',
+        city: ''
+    });
+    const [initialProfile, setInitialProfile] = useState({ name: '', phone: '', city: '' });
+    const [savingProfile, setSavingProfile] = useState(false);
+
+    const [pwdForm, setPwdForm] = useState({
+        currentPassword: '',
+        newPassword: '',
+        confirmNewPassword: ''
+    });
+    const [savingPwd, setSavingPwd] = useState(false);
+
+    const [workStats, setWorkStats] = useState({ total: 0, completed: 0, active: 0 });
+    const [toast, setToast] = useState(null);
 
     useEffect(() => {
-        const fetchStats = async () => {
-            try {
-                const res = await api.get('/worker/assigned');
-                const completed = res.data.filter(i => i.status === 'resolved' || i.status === 'closed').length;
-                setTasksCompleted(completed);
-            } catch (err) {
-                console.error("Failed to fetch worker stats", err);
-            }
-        };
-        fetchStats();
+        if (user) {
+            const next = {
+                name: user.name || '',
+                phone: user.phone || '',
+                city: user.city || ''
+            };
+            setProfileForm(next);
+            setInitialProfile(next);
+        }
+    }, [user]);
+
+    useEffect(() => {
+        let active = true;
+        api.get('/worker/assigned')
+            .then((res) => {
+                if (!active) return;
+                const list = Array.isArray(res?.data) ? res.data : [];
+                const completed = list.filter((i) => i.status === 'resolved' || i.status === 'closed').length;
+                setWorkStats({
+                    total: list.length,
+                    completed,
+                    active: list.length - completed
+                });
+            })
+            .catch(() => {
+                // Keep zeroed counts if unavailable
+            });
+        return () => { active = false; };
     }, []);
 
+    const handleSaveProfile = async (e) => {
+        e.preventDefault();
+        if (!profileForm.name.trim()) {
+            setToast({ type: 'error', message: 'Full name is required.' });
+            return;
+        }
+        setSavingProfile(true);
+        try {
+            const res = await api.patch('/users/me', {
+                name: profileForm.name.trim(),
+                phone: profileForm.phone.trim(),
+                city: profileForm.city.trim()
+            });
+            const updatedUser = res?.data?.user;
+            if (updatedUser) {
+                updateUser(updatedUser);
+                const synced = {
+                    name: updatedUser.name || '',
+                    phone: updatedUser.phone || '',
+                    city: updatedUser.city || ''
+                };
+                setProfileForm(synced);
+                setInitialProfile(synced);
+            }
+            setToast({ type: 'success', message: res?.data?.message || 'Profile updated successfully.' });
+        } catch (err) {
+            setToast({ type: 'error', message: err?.response?.data?.message || 'Failed to update profile.' });
+        } finally {
+            setSavingProfile(false);
+        }
+    };
+
+    const handleCancelProfile = () => {
+        setProfileForm(initialProfile);
+    };
+
+    const handleChangePassword = async (e) => {
+        e.preventDefault();
+        if (!pwdForm.currentPassword || !pwdForm.newPassword) {
+            setToast({ type: 'error', message: 'Enter your current and new password.' });
+            return;
+        }
+        if (pwdForm.newPassword.length < 6) {
+            setToast({ type: 'error', message: 'New password must be at least 6 characters.' });
+            return;
+        }
+        if (pwdForm.newPassword !== pwdForm.confirmNewPassword) {
+            setToast({ type: 'error', message: 'New passwords do not match.' });
+            return;
+        }
+
+        setSavingPwd(true);
+        try {
+            const res = await api.post('/users/me/change-password', pwdForm);
+            setPwdForm({ currentPassword: '', newPassword: '', confirmNewPassword: '' });
+            setToast({ type: 'success', message: res?.data?.message || 'Password updated successfully.' });
+        } catch (err) {
+            setToast({ type: 'error', message: err?.response?.data?.message || 'Unable to change password.' });
+        } finally {
+            setSavingPwd(false);
+        }
+    };
+
+    const initials = getInitials(profileForm.name || user?.name || user?.username);
+    const joinedDate = user?.createdAt
+        ? new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+        : 'Unavailable';
+    const isDirty = profileForm.name !== initialProfile.name || profileForm.phone !== initialProfile.phone || profileForm.city !== initialProfile.city;
+
     return (
-        <div className="w-page-wrapper" style={{ backgroundColor: '#f9fafb', padding: '1.5rem', minHeight: '100vh' }}>
-            <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-                <div style={{ marginBottom: '2rem' }}>
-                    <h1 style={{ fontSize: '1.875rem', fontWeight: 700, margin: '0 0 0.5rem 0', color: 'var(--w-neutral-900)' }}>My Profile</h1>
-                    <p style={{ color: 'var(--w-neutral-500)', margin: 0 }}>Manage your account settings and preferences.</p>
-                </div>
+        <div className="cc-page">
+            <Toast toast={toast} onDismiss={() => setToast(null)} />
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '2rem' }}>
-                    
-                    {/* Left Column: Avatar & Quick Stats */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                        <div className="w-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-                            <div style={{ position: 'relative', marginBottom: '1.5rem' }}>
-                                <div style={{ width: '120px', height: '120px', borderRadius: '50%', backgroundColor: 'var(--w-primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '3rem', fontWeight: 700, boxShadow: '0 4px 6px -1px rgba(37, 99, 235, 0.2)' }}>
-                                    {user?.name ? user.name.substring(0, 2).toUpperCase() : 'WK'}
-                                </div>
-                                <div style={{ position: 'absolute', bottom: '0', right: '0', width: '24px', height: '24px', backgroundColor: 'var(--w-success)', border: '4px solid white', borderRadius: '50%' }}></div>
-                            </div>
-                            <h2 style={{ margin: '0 0 0.25rem 0', fontSize: '1.5rem', fontWeight: 700, color: 'var(--w-neutral-900)' }}>
-                                {user?.name || user?.username || 'Field Worker'}
+            <PageHeader
+                title="My Worker Profile"
+                subtitle="Verified municipal identity, field workload statistics, and security controls"
+                icon={<UserIcon size={20} />}
+            />
+
+            <section className="cc-metrics-grid">
+                <MetricCard label="Total Assigned" value={workStats.total} subtitle="All recorded assignments" icon={<ClipboardIcon size={18} />} tone="primary" />
+                <MetricCard label="Active Tasks" value={workStats.active} subtitle="Assigned or in progress" icon={<ClockIcon size={18} />} tone="warning" />
+                <MetricCard label="Completed Tasks" value={workStats.completed} subtitle="Verified resolutions" icon={<CheckCircleIcon size={18} />} tone="success" />
+            </section>
+
+            <div className="cc-grid-main">
+                {/* Identity Summary Card */}
+                <section className="cc-card" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                        <div
+                            style={{
+                                width: 68,
+                                height: 68,
+                                borderRadius: '50%',
+                                background: 'var(--cc-primary)',
+                                color: '#FFFFFF',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontSize: 22,
+                                fontWeight: 700,
+                                flexShrink: 0
+                            }}
+                        >
+                            {initials}
+                        </div>
+                        <div style={{ minWidth: 0 }}>
+                            <h2 style={{ margin: '0 0 4px', fontSize: 18, fontWeight: 700, color: 'var(--cc-text-heading)' }}>
+                                {user?.name || 'Field Worker'}
                             </h2>
-                            <div style={{ color: 'var(--w-neutral-500)', fontSize: '0.875rem', marginBottom: '1rem', fontWeight: 500 }}>
-                                Field Operations Team
+                            <div style={{ fontSize: 13, color: 'var(--cc-text-secondary)', marginBottom: 6 }}>
+                                {user?.department || 'Department not recorded'}
                             </div>
-                            <div style={{ backgroundColor: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0', padding: '0.25rem 0.75rem', borderRadius: '9999px', fontSize: '0.75rem', fontWeight: 600 }}>
-                                Active - On Duty
-                            </div>
-                        </div>
-
-                        <div className="w-card" style={{ padding: '0' }}>
-                            <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--w-neutral-100)' }}>
-                                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--w-neutral-900)' }}>Employee Info</h3>
-                            </div>
-                            <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={{ color: 'var(--w-neutral-500)', fontSize: '0.875rem' }}>Employee ID</span>
-                                    <span style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--w-neutral-900)' }}>#WK-{user?._id?.substring(user._id.length - 4).toUpperCase() || '1024'}</span>
-                                </div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={{ color: 'var(--w-neutral-500)', fontSize: '0.875rem' }}>Joined</span>
-                                    <span style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--w-neutral-900)' }}>{user?.createdAt ? new Date(user.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : 'Unknown'}</span>
-                                </div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={{ color: 'var(--w-neutral-500)', fontSize: '0.875rem' }}>Total Tasks</span>
-                                    <span style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--w-neutral-900)' }}>{tasksCompleted}</span>
-                                </div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={{ color: 'var(--w-neutral-500)', fontSize: '0.875rem' }}>Rating</span>
-                                    <span style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--w-warning)' }}>4.8 ★</span>
-                                </div>
-                            </div>
+                            <StatusBadge status={user?.dutyStatus || 'on_duty'} />
                         </div>
                     </div>
 
-                    {/* Right Column: Settings */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                        <div className="w-card" style={{ padding: '0' }}>
-                            <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--w-neutral-100)' }}>
-                                <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--w-neutral-900)' }}>Personal Information</h3>
-                            </div>
-                            <div style={{ padding: '2rem' }}>
-                                <form onSubmit={(e) => e.preventDefault()}>
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
-                                        <div>
-                                            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--w-neutral-700)', marginBottom: '0.5rem' }}>Full Name</label>
-                                            <input 
-                                                type="text" 
-                                                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--w-neutral-300)', borderRadius: '8px', fontSize: '0.875rem' }} 
-                                                defaultValue={user?.name || user?.username} 
-                                            />
-                                        </div>
-                                        <div>
-                                            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--w-neutral-700)', marginBottom: '0.5rem' }}>Username</label>
-                                            <input 
-                                                type="text" 
-                                                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--w-neutral-200)', borderRadius: '8px', fontSize: '0.875rem', backgroundColor: 'var(--w-neutral-50)', color: 'var(--w-neutral-500)' }} 
-                                                defaultValue={user?.username} 
-                                                disabled 
-                                            />
-                                        </div>
-                                    </div>
-                                    
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '2.5rem' }}>
-                                        <div>
-                                            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--w-neutral-700)', marginBottom: '0.5rem' }}>Email Address</label>
-                                            <input 
-                                                type="email" 
-                                                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--w-neutral-300)', borderRadius: '8px', fontSize: '0.875rem' }} 
-                                                defaultValue={user?.email} 
-                                            />
-                                        </div>
-                                        <div>
-                                            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--w-neutral-700)', marginBottom: '0.5rem' }}>Phone Number</label>
-                                            <input 
-                                                type="tel" 
-                                                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--w-neutral-300)', borderRadius: '8px', fontSize: '0.875rem' }} 
-                                                placeholder="+1 (555) 000-0000" 
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <h4 style={{ margin: '0 0 1.5rem 0', fontSize: '1.125rem', fontWeight: 600, color: 'var(--w-neutral-900)' }}>Change Password</h4>
-                                    
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '2rem' }}>
-                                        <div>
-                                            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--w-neutral-700)', marginBottom: '0.5rem' }}>Current Password</label>
-                                            <input 
-                                                type="password" 
-                                                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--w-neutral-300)', borderRadius: '8px', fontSize: '0.875rem' }} 
-                                                placeholder="••••••••" 
-                                            />
-                                        </div>
-                                        <div>
-                                            <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--w-neutral-700)', marginBottom: '0.5rem' }}>New Password</label>
-                                            <input 
-                                                type="password" 
-                                                style={{ width: '100%', padding: '0.75rem', border: '1px solid var(--w-neutral-300)', borderRadius: '8px', fontSize: '0.875rem' }} 
-                                                placeholder="••••••••" 
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid var(--w-neutral-200)', paddingTop: '1.5rem' }}>
-                                        <button type="button" className="w-btn w-btn-primary" style={{ padding: '0.75rem 2rem' }}>
-                                            Save Changes
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
+                    <div style={{ borderTop: '1px solid var(--cc-border)', paddingTop: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, fontSize: 13 }}>
+                        <div>
+                            <div style={{ color: 'var(--cc-text-muted)', fontSize: 12 }}>Account ID</div>
+                            <div style={{ fontWeight: 600 }}>{user?._id ? `#${String(user._id).slice(-6).toUpperCase()}` : 'Unavailable'}</div>
+                        </div>
+                        <div>
+                            <div style={{ color: 'var(--cc-text-muted)', fontSize: 12 }}>Joined</div>
+                            <div style={{ fontWeight: 600 }}>{joinedDate}</div>
+                        </div>
+                        <div>
+                            <div style={{ color: 'var(--cc-text-muted)', fontSize: 12 }}>Role</div>
+                            <div style={{ fontWeight: 600, textTransform: 'capitalize' }}>{user?.role || 'worker'}</div>
+                        </div>
+                        <div>
+                            <div style={{ color: 'var(--cc-text-muted)', fontSize: 12 }}>Email</div>
+                            <div style={{ fontWeight: 600, wordBreak: 'break-all' }}>{user?.email || 'Unavailable'}</div>
                         </div>
                     </div>
+                </section>
+
+                {/* Forms Column */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                    <form className="cc-card" onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                        <h3 className="cc-card-title">Personal Details</h3>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+                            <div>
+                                <label htmlFor="wp-name" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Full Name</label>
+                                <input
+                                    id="wp-name"
+                                    type="text"
+                                    className="cc-input"
+                                    value={profileForm.name}
+                                    onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="wp-email" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Email Address (Read-only)</label>
+                                <input
+                                    id="wp-email"
+                                    type="email"
+                                    className="cc-input"
+                                    value={user?.email || ''}
+                                    disabled
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="wp-phone" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Phone Number</label>
+                                <input
+                                    id="wp-phone"
+                                    type="tel"
+                                    className="cc-input"
+                                    placeholder="Enter contact number"
+                                    value={profileForm.phone}
+                                    onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="wp-city" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Service City / Zone</label>
+                                <input
+                                    id="wp-city"
+                                    type="text"
+                                    className="cc-input"
+                                    placeholder="e.g., Bengaluru"
+                                    value={profileForm.city}
+                                    onChange={(e) => setProfileForm((p) => ({ ...p, city: e.target.value }))}
+                                />
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 6 }}>
+                            <button type="button" className="cc-btn cc-btn-secondary" onClick={handleCancelProfile} disabled={!isDirty || savingProfile}>
+                                Cancel
+                            </button>
+                            <button type="submit" className="cc-btn cc-btn-primary" disabled={!isDirty || savingProfile}>
+                                {savingProfile ? 'Saving...' : 'Save Changes'}
+                            </button>
+                        </div>
+                    </form>
+
+                    <form className="cc-card" onSubmit={handleChangePassword} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <ShieldIcon size={18} />
+                            <h3 className="cc-card-title" style={{ margin: 0 }}>Account Security & Password</h3>
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
+                            <div>
+                                <label htmlFor="wp-cur-pwd" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Current Password</label>
+                                <input
+                                    id="wp-cur-pwd"
+                                    type="password"
+                                    className="cc-input"
+                                    value={pwdForm.currentPassword}
+                                    onChange={(e) => setPwdForm((p) => ({ ...p, currentPassword: e.target.value }))}
+                                    autoComplete="current-password"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="wp-new-pwd" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>New Password</label>
+                                <input
+                                    id="wp-new-pwd"
+                                    type="password"
+                                    className="cc-input"
+                                    value={pwdForm.newPassword}
+                                    onChange={(e) => setPwdForm((p) => ({ ...p, newPassword: e.target.value }))}
+                                    autoComplete="new-password"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="wp-conf-pwd" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Confirm New Password</label>
+                                <input
+                                    id="wp-conf-pwd"
+                                    type="password"
+                                    className="cc-input"
+                                    value={pwdForm.confirmNewPassword}
+                                    onChange={(e) => setPwdForm((p) => ({ ...p, confirmNewPassword: e.target.value }))}
+                                    autoComplete="new-password"
+                                />
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 6 }}>
+                            <button type="submit" className="cc-btn cc-btn-primary" disabled={savingPwd}>
+                                {savingPwd ? 'Updating...' : 'Update Password'}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>

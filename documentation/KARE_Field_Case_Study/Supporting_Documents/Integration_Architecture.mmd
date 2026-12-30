@@ -1,0 +1,53 @@
+flowchart TB
+    subgraph ClientTier ["Client Presentation Tier (React 19 + Leaflet + Chart.js)"]
+        CP["Citizen Portal (/dashboard, /submit, /issues, /map, /ai-assistant)"]
+        WP["Worker Portal (/worker, /worker/tasks, /worker/map, /worker/assistant)"]
+        AP["Admin Portal (/admin, /admin/civic, /admin/live-map, /admin/intelligence, /admin/interventions, /admin/rl, /admin/adaptive, /admin/ai-analyst)"]
+    end
+
+    FE["React SPA + Axios API Client + JWT Interceptor + DataMode Context"]
+    API["Express 5 REST API Server (/api/*, Port 5000)"]
+    AUTH["JWT Authentication & Role-Based Access Control (admin / worker / citizen)"]
+
+    subgraph ServiceTier ["Backend Domain, Analytics, ML, RL & AI Services"]
+        ISSUE["Issue Lifecycle, SLA & Notification Services"]
+        GEO["Geospatial Hotspot Service (DBSCAN) & Duplicate Engine"]
+        ML["Random Forest Risk Engine (ml-random-forest) & Optimizer"]
+        RL["DQN / Adaptive Intelligence & Safety Constraint Engine (TensorFlow.js)"]
+        AI["Centralized Gemini Client, Prompt Sanitizer & Response Validator"]
+        AUD["AI Governance Telemetry & Administrative Audit Service"]
+    end
+
+    subgraph ExternalAndData ["Data Persistence & External APIs"]
+        MDB[("MongoDB / Mongoose (27 Collections, 2dsphere Geospatial Index)")]
+        GEM["Google Gemini API (@google/genai · gemini-2.5-flash)"]
+        OSM["OpenStreetMap Tiles & Nominatim Geocoding (1 req/sec throttle)"]
+        OM["Open-Meteo Weather Service (Optional External Weather)"]
+    end
+
+    CP --> FE
+    WP --> FE
+    AP --> FE
+    FE --> API
+    API --> AUTH
+    AUTH --> ISSUE
+    AUTH --> GEO
+    AUTH --> ML
+    AUTH --> RL
+    AUTH --> AI
+    AUTH --> AUD
+
+    ISSUE --> MDB
+    GEO --> MDB
+    GEO --> OSM
+    ML --> MDB
+    RL --> MDB
+    AI --> GEM
+    AI --> AUD
+    AUD --> MDB
+    ISSUE --> OM
+
+    ML --> VAL["Schema Validation & Safety Gate Check (Min 50 RL Transitions)"]
+    RL --> VAL
+    AI --> VAL
+    VAL --> HUM["Human Decision & Operational Workflow (Advisory Only — No Auto-Execution)"]

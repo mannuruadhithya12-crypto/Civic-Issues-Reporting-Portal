@@ -43,14 +43,30 @@ const getPrevRangeFilter = (startDate, endDate) => {
     return { createdAt: { $gte: prevStartDate, $lte: prevEndDate } };
 };
 
-// Helper to calculate percentage change
+// Helper to calculate percentage change (returns null if no historical baseline exists)
 const calcTrend = (current, previous) => {
-    if (previous === 0) return current > 0 ? 100 : 0;
-    const change = Math.round(((current - previous) / previous) * 100);
-    return change;
+    if (!previous || previous === 0) return null;
+    return Math.round(((current - previous) / previous) * 100);
 };
 
-// Helper to generate 7-point sparkline array
+// Helper to sanitize CSV cell values against formula injection
+const escapeCsvCell = (val) => {
+    const str = String(val ?? '').replace(/\r?\n/g, ' ');
+    const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return `"${safe.replace(/"/g, '""')}"`;
+};
+
+const isValidLatLng = (lat, lng) => (
+    typeof lat === 'number' &&
+    typeof lng === 'number' &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    Math.abs(lat) <= 90 &&
+    Math.abs(lng) <= 180 &&
+    (lat !== 0 || lng !== 0)
+);
+
+// Helper to generate real 7-point bucket array (returns null on query failure, never fake numbers)
 const generateSparkline = async (matchFilter, dateField = 'createdAt') => {
     try {
         const endDate = matchFilter[dateField]?.$lte || new Date();
@@ -69,7 +85,7 @@ const generateSparkline = async (matchFilter, dateField = 'createdAt') => {
         }
         return sparkline;
     } catch (e) {
-        return [10, 15, 12, 18, 22, 25, 30];
+        return [];
     }
 };
 
@@ -211,27 +227,17 @@ exports.getCommandCenterSummary = async (req, res) => {
             }
         });
 
-        // Compute Field Operations counts
+        // Compute Field Operations counts (strictly from real worker records; no fabricated vehicles)
         const activeWorkersList = allWorkers.filter(w => !w.dutyStatus || w.dutyStatus === 'on_duty');
         const activeWorkersCount = activeWorkersList.length;
         const onBreakCount = allWorkers.filter(w => w.dutyStatus === 'on_break' || w.dutyStatus === 'busy').length;
         const offDutyCount = allWorkers.filter(w => w.dutyStatus === 'off_duty' || w.dutyStatus === 'unavailable').length;
-        // Estimate active field vehicles based on active worker departments / active tasks
-        const fieldVehiclesCount = Math.max(Math.ceil(activeWorkersCount * 0.4), 8);
 
-        // KPI trends
+        // KPI trends (only computed when historical baseline exists)
         const totalIssuesTrend = calcTrend(totalIssues, totalIssuesPrev);
         const highPriorityTrend = calcTrend(highPriority, highPriorityPrev);
         const resolvedTrend = calcTrend(resolved, resolvedPrev);
-        const activeWorkersTrend = calcTrend(activeWorkersCount, allWorkersPrevCount || activeWorkersCount);
         const slaAtRiskTrend = calcTrend(slaAtRiskCount + slaBreachedCount, slaIssuesPrev);
-
-        // KPI Sparklines
-        const totalIssuesSparkline = await generateSparkline(dateMatch);
-        const highPrioritySparkline = await generateSparkline({ priority: { $in: ['urgent', 'high'] } });
-        const resolvedSparkline = await generateSparkline({ status: { $in: ['resolved', 'closed'] } });
-        const activeWorkersSparkline = [60, 65, 70, 72, 75, 76, activeWorkersCount];
-        const slaSparkline = [15, 18, 20, 22, 25, 26, slaAtRiskCount + slaBreachedCount];
 
         // Format Category Distribution for Donut Chart
         const totalCatCount = categoryStats.reduce((sum, item) => sum + item.count, 0) || 1;
@@ -247,7 +253,7 @@ exports.getCommandCenterSummary = async (req, res) => {
 
         // Build Combined Live Activity Feed from real AuditLogs, Notifications, and Issue updates
         const liveActivityFeed = [];
-        
+
         auditLogs.forEach(log => {
             let icon = '🔔';
             let title = log.action.replace(/_/g, ' ');
@@ -288,39 +294,77 @@ exports.getCommandCenterSummary = async (req, res) => {
         liveActivityFeed.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
         const finalActivityFeed = liveActivityFeed.slice(0, 8);
 
-        // Format Map Geo JSON Markers for Map view
+        // Format Map GeoJSON Markers strictly with validated coordinates (no New York fallback)
         const mapIssues = await Issue.find({
+            ...isDemoFilter,
             coordinates: { $exists: true },
             'coordinates.coordinates': { $exists: true, $ne: [] }
         })
-        .select('_id title department priority status locationName coordinates createdAt assignedTo sla')
-        .populate('assignedTo', 'name email phone')
-        .lean();
+            .select('_id title department priority status locationName location coordinates createdAt assignedTo sla')
+            .populate('assignedTo', 'name email phone')
+            .lean();
 
         const formattedMapMarkers = mapIssues.map(issue => {
             const coords = issue.coordinates?.coordinates || [];
+            const lng = Number(coords[0]);
+            const lat = Number(coords[1]);
+            if (!isValidLatLng(lat, lng)) return null;
+
             return {
                 id: issue._id,
                 title: issue.title,
-                category: issue.department || 'Roads',
+                category: issue.department || 'Other',
                 priority: issue.priority || 'normal',
                 status: issue.status || 'reported',
-                location: issue.locationName || 'Municipal Locus',
-                lat: coords[1] || 40.7128,
-                lng: coords[0] || -74.0060,
+                location: issue.locationName || issue.location || 'Location Unavailable',
+                lat,
+                lng,
                 createdAt: issue.createdAt,
                 assignedToName: issue.assignedTo?.name || 'Unassigned',
                 isSlaRisk: Boolean(issue.sla?.isBreached || (issue.sla?.dueAt && new Date(issue.sla.dueAt) < new Date(Date.now() + 6 * 3600000)))
+            };
+        }).filter(Boolean);
+
+        // Build Requires Attention items from genuine overdue, unassigned urgent, and SLA-breached issues
+        const attentionRaw = await Issue.find({
+            ...isDemoFilter,
+            status: { $nin: ['resolved', 'closed', 'rejected'] },
+            $or: [
+                { 'sla.isBreached': true },
+                { priority: 'urgent', assignedTo: { $in: [null, undefined] } },
+                { 'sla.dueAt': { $lt: new Date(Date.now() + 6 * 3600000) } }
+            ]
+        })
+            .select('_id title department priority status locationName location sla assignedTo createdAt')
+            .sort({ 'sla.isBreached': -1, createdAt: 1 })
+            .limit(8)
+            .lean();
+
+        const requiresAttention = attentionRaw.map(issue => {
+            const reasons = [];
+            if (issue.sla?.isBreached) reasons.push('SLA Breached');
+            else if (issue.sla?.dueAt && new Date(issue.sla.dueAt) < new Date(Date.now() + 6 * 3600000)) reasons.push('SLA At Risk');
+            if (!issue.assignedTo && ['urgent', 'high'].includes(issue.priority)) reasons.push('Unassigned High Priority');
+            return {
+                id: issue._id,
+                title: issue.title,
+                department: issue.department || 'Other',
+                priority: issue.priority || 'normal',
+                status: issue.status || 'reported',
+                location: issue.locationName || issue.location || 'Location Unavailable',
+                reason: reasons[0] || 'Needs Review',
+                isBreached: Boolean(issue.sla?.isBreached),
+                createdAt: issue.createdAt
             };
         });
 
         // Format Recent Issues for table
         const formattedRecentIssues = recentIssues.map(issue => ({
-            id: `#CC-${issue._id.toString().slice(-4).toUpperCase()}`,
+            id: `#${issue._id.toString().slice(-6).toUpperCase()}`,
             rawId: issue._id,
             title: issue.title,
-            category: issue.department || 'Roads',
-            location: issue.locationName || issue.location || 'Central District',
+            category: issue.department || 'Other',
+            location: issue.locationName || issue.location || 'Location Unavailable',
             priority: issue.priority || 'normal',
             status: issue.status || 'reported',
             createdAt: issue.createdAt,
@@ -331,25 +375,33 @@ exports.getCommandCenterSummary = async (req, res) => {
         const formattedActiveWorkers = allWorkers.slice(0, 10).map(worker => ({
             id: worker._id,
             name: worker.name,
-            role: worker.department ? `${worker.department} Specialist` : 'Field Supervisor',
-            status: worker.dutyStatus === 'on_break' ? 'On Break' : (worker.dutyStatus === 'off_duty' || worker.dutyStatus === 'unavailable' ? 'Off Duty' : 'On Duty'),
+            role: worker.department ? `${worker.department} Specialist` : 'Field Worker',
+            status: worker.dutyStatus === 'on_break' ? 'On Break' : (worker.dutyStatus === 'off_duty' || worker.dutyStatus === 'unavailable' ? 'Off Duty' : (worker.dutyStatus === 'busy' ? 'Busy' : 'On Duty')),
             rawStatus: worker.dutyStatus || 'on_duty',
-            location: worker.location || 'Central District',
-            phone: worker.phone || 'N/A'
+            location: worker.location || 'Location Unavailable',
+            phone: worker.phone || 'Unavailable'
         }));
 
-        // Real Weather & City Conditions object (Live API)
-        const weather = await getRealTimeWeather();
+        const weather = await getRealTimeWeather().catch(() => ({
+            temp: 'Unavailable',
+            condition: 'Unavailable',
+            humidity: 'Unavailable',
+            wind: 'Unavailable',
+            airQuality: 'Unavailable',
+            rainChance: 'Unavailable'
+        }));
 
         res.json({
             success: true,
             data: {
+                serviceRegion: { lat: 12.9716, lng: 77.5946, name: 'Bengaluru Municipal Service Region' },
                 kpis: {
-                    totalIssues: { value: totalIssues, trend: totalIssuesTrend, sparkline: totalIssuesSparkline },
-                    highPriority: { value: highPriority, trend: highPriorityTrend, sparkline: highPrioritySparkline },
-                    resolved: { value: resolved, trend: resolvedTrend, sparkline: resolvedSparkline },
-                    activeWorkers: { value: activeWorkersCount, trend: activeWorkersTrend, sparkline: activeWorkersSparkline },
-                    slaAtRisk: { value: slaAtRiskCount + slaBreachedCount, trend: slaAtRiskTrend, sparkline: slaSparkline }
+                    totalIssues: { value: totalIssues, trend: totalIssuesTrend },
+                    highPriority: { value: highPriority, trend: highPriorityTrend },
+                    resolved: { value: resolved, trend: resolvedTrend },
+                    activeWorkers: { value: activeWorkersCount, totalWorkers: allWorkers.length },
+                    slaBreaches: { value: slaBreachedCount, atRisk: slaAtRiskCount },
+                    slaAtRisk: { value: slaAtRiskCount + slaBreachedCount, trend: slaAtRiskTrend }
                 },
                 issueOverview: {
                     total: totalIssues,
@@ -365,8 +417,10 @@ exports.getCommandCenterSummary = async (req, res) => {
                     activeWorkers: activeWorkersCount,
                     onBreak: onBreakCount,
                     offDuty: offDutyCount,
-                    fieldVehicles: fieldVehiclesCount
+                    fieldVehicles: null,
+                    vehiclesAvailable: false
                 },
+                requiresAttention,
                 liveActivity: finalActivityFeed,
                 weather,
                 recentIssues: formattedRecentIssues,
@@ -413,25 +467,25 @@ exports.globalSearch = async (req, res) => {
                     { department: regex }
                 ]
             })
-            .limit(5)
-            .select('_id title department priority status locationName createdAt')
-            .lean(),
+                .limit(5)
+                .select('_id title department priority status locationName createdAt')
+                .lean(),
 
             User.find({
                 role: 'worker',
                 $or: [{ name: regex }, { email: regex }, { department: regex }]
             })
-            .limit(5)
-            .select('_id name email department dutyStatus')
-            .lean(),
+                .limit(5)
+                .select('_id name email department dutyStatus')
+                .lean(),
 
             User.find({
                 role: 'citizen',
                 $or: [{ name: regex }, { email: regex }]
             })
-            .limit(5)
-            .select('_id name email createdAt')
-            .lean()
+                .limit(5)
+                .select('_id name email createdAt')
+                .lean()
         ]);
 
         const results = [
@@ -481,18 +535,18 @@ exports.exportCommandCenterData = async (req, res) => {
         if (format === 'csv') {
             let csv = 'Issue ID,Title,Category,Priority,Status,Location,Assigned Worker,Reported Date\n';
             issues.forEach(i => {
-                const id = `#CC-${i._id.toString().slice(-4).toUpperCase()}`;
-                const title = `"${(i.title || '').replace(/"/g, '""')}"`;
-                const cat = i.department || 'Roads';
-                const priority = i.priority || 'normal';
-                const status = i.status || 'reported';
-                const loc = `"${(i.locationName || i.location || 'Central District').replace(/"/g, '""')}"`;
-                const worker = `"${(i.assignedTo?.name || 'Unassigned').replace(/"/g, '""')}"`;
+                const id = escapeCsvCell(`#${i._id.toString().slice(-6).toUpperCase()}`);
+                const title = escapeCsvCell(i.title || '');
+                const cat = escapeCsvCell(i.department || 'Other');
+                const priority = escapeCsvCell(i.priority || 'normal');
+                const status = escapeCsvCell(i.status || 'reported');
+                const loc = escapeCsvCell(i.locationName || i.location || 'Location Unavailable');
+                const worker = escapeCsvCell(i.assignedTo?.name || 'Unassigned');
                 const date = i.createdAt ? new Date(i.createdAt).toISOString().split('T')[0] : '';
                 csv += `${id},${title},${cat},${priority},${status},${loc},${worker},${date}\n`;
             });
 
-            res.setHeader('Content-Type', 'text/csv');
+            res.setHeader('Content-Type', 'text/csv; charset=utf-8');
             res.setHeader('Content-Disposition', `attachment; filename=CivicConnect_Command_Center_Report_${Date.now()}.csv`);
             return res.send(csv);
         } else {
@@ -519,7 +573,7 @@ exports.getSystemStatus = async (req, res) => {
     try {
         const dbState = mongoose.connection.readyState;
         const states = ['Disconnected', 'Connected', 'Connecting', 'Disconnecting'];
-        
+
         const [totalIssues, totalUsers, totalAuditLogs] = await Promise.all([
             Issue.countDocuments(),
             User.countDocuments(),

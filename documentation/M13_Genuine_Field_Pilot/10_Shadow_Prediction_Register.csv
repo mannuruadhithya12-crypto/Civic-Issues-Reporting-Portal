@@ -1,0 +1,2 @@
+predictionId,modelId,modelVersion,geographicScope,predictionTimestamp,forecastHorizonDays,featureObservationCutoff,prediction,actualOutcome,outcomeObservedAt,evaluationStatus,productionEligible
+6b30b44ad46fce3f981c48de,bbmp-ward-surge-v2,2.0.0,BENGALURU,2026-12-27T06:46:34.172Z,7,2026-12-27T06:46:34.172Z,,,,PENDING_OUTCOME,False

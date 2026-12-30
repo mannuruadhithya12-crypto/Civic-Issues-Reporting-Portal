@@ -1,0 +1,12 @@
+﻿id,finding,correction,status,evidence_or_next_gate
+M15-01,Atlas paused/old DNS blocker,Free resume submitted,PARTIALLY_VERIFIED,No authenticated connection
+M15-02,Docker unavailable,Native Node proposed,BLOCKED,Docker build/run not executed
+M15-03,Old GitHub HEAD,Allowlist source branch pushed,VERIFIED,"Remote SHA readback, main unchanged"
+M15-04,Root JSON masks SPA,Snapshot root route fix,VERIFIED_LOCAL,HTML HTTP 200
+M15-05,Unsafe uploads / ephemeral disk,"Field-only bounded multipart, media disabled",VERIFIED_LOCAL,Zero regular media files
+M15-06,Unconfigured reset logs token,Disable reset endpoints,VERIFIED_LOCAL,403 both endpoints
+M15-07,Staging issues might be operational,Force SEEDED_DEMO; suppress request body/query,VERIFIED_LOCAL,Two isolated fixtures
+M15-08,ML free memory insufficient,"ML unavailable, fail closed",BLOCKED,No cloud Python
+M15-09,Unverified Gemini quota,Disabled,NOT_EXECUTED,No provider calls
+M15-10,Unverified/legacy/confidential source,"Clean staging, zero approved migration",BLOCKED,Fresh full backup/approval incomplete
+M15-11,Browser runtime missing assets,Supported retries failed,BLOCKED,"Owner-reported account user, no readback or service"

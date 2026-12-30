@@ -1,0 +1,168 @@
+{
+  "scope": "isolated local production-config rehearsal; not Atlas or cloud",
+  "checks": [
+    {
+      "name": "Root serves CRA bundle",
+      "statusCode": 200,
+      "latencyMs": 30,
+      "passed": true
+    },
+    {
+      "name": "Direct SPA route works",
+      "statusCode": 200,
+      "latencyMs": 12,
+      "passed": true
+    },
+    {
+      "name": "Liveness production",
+      "statusCode": 200,
+      "latencyMs": 8,
+      "passed": true
+    },
+    {
+      "name": "Readiness DB + cloud-like missing model artifacts + disabled Gemini",
+      "statusCode": 200,
+      "latencyMs": 34,
+      "passed": true
+    },
+    {
+      "name": "Unauthorized admin API rejected",
+      "statusCode": 401,
+      "latencyMs": 5,
+      "passed": true
+    },
+    {
+      "name": "Unapproved cross-origin denied",
+      "statusCode": 500,
+      "latencyMs": 5,
+      "passed": true
+    },
+    {
+      "name": "Public upload/media route disabled",
+      "statusCode": 404,
+      "latencyMs": 4,
+      "passed": true
+    },
+    {
+      "name": "Dataset import route denied",
+      "statusCode": 403,
+      "latencyMs": 3,
+      "passed": true
+    },
+    {
+      "name": "Password reset request disabled",
+      "statusCode": 403,
+      "latencyMs": 31,
+      "passed": true
+    },
+    {
+      "name": "Password reset completion disabled",
+      "statusCode": 403,
+      "latencyMs": 5,
+      "passed": true
+    },
+    {
+      "name": "Fixture registration cannot escalate citizen role",
+      "statusCode": 201,
+      "latencyMs": 134,
+      "passed": true
+    },
+    {
+      "name": "Authenticated text-only multipart complaint preserved",
+      "statusCode": 201,
+      "latencyMs": 34,
+      "passed": true
+    },
+    {
+      "name": "Issue image rejected before route/disk",
+      "statusCode": 415,
+      "latencyMs": 6,
+      "passed": true
+    },
+    {
+      "name": "Support attachment rejected before route/disk",
+      "statusCode": 415,
+      "latencyMs": 4,
+      "passed": true
+    },
+    {
+      "name": "Profile photo rejected before route/disk",
+      "statusCode": 415,
+      "latencyMs": 9,
+      "passed": true
+    },
+    {
+      "name": "Worker proof rejected before route/disk",
+      "statusCode": 415,
+      "latencyMs": 11,
+      "passed": true
+    },
+    {
+      "name": "Dataset upload rejected before route/disk",
+      "statusCode": 415,
+      "latencyMs": 9,
+      "passed": true
+    },
+    {
+      "name": "Isolated authorized admin login",
+      "statusCode": 200,
+      "latencyMs": 152,
+      "passed": true
+    },
+    {
+      "name": "Admin operation forced non-operational provenance",
+      "statusCode": 200,
+      "latencyMs": 29,
+      "passed": true
+    },
+    {
+      "name": "Exactly two isolated demo fixtures and no media on disk",
+      "statusCode": null,
+      "passed": true
+    }
+  ],
+  "health": {
+    "database": {
+      "status": "connected",
+      "readyState": 1
+    },
+    "dependencies": {
+      "database": {
+        "required": true,
+        "ready": true
+      },
+      "pythonInference": {
+        "required": false,
+        "available": false,
+        "status": "UNAVAILABLE",
+        "circuitState": "CLOSED"
+      },
+      "modelRegistry": {
+        "required": false,
+        "available": true,
+        "schemaVersion": "2.0.0",
+        "totalModels": 10,
+        "checksumVerifiedCount": 0,
+        "productionEligibleCount": 0
+      },
+      "gemini": {
+        "required": false,
+        "status": "NOT_CONFIGURED",
+        "available": false,
+        "configured": false,
+        "model": "gemini-1.5-flash"
+      },
+      "shadowMode": {
+        "mode": "SHADOW_MODE_READ_ONLY",
+        "autonomousExecutionEnabled": false
+      }
+    }
+  },
+  "fixtureData": {
+    "isolatedIssueCount": 2,
+    "mediaFilesWritten": 0,
+    "sourceRecordsTouched": 0
+  },
+  "allPassed": true,
+  "evidence_note": "Final restricted snapshot isolated rehearsal; disposable registry copy points to intentionally absent artifact paths to reproduce cloud missing artifacts without touching model registry or training artifacts. No cloud endpoint, Atlas, Gemini, or external geocoding tested. All fixture records discarded when ephemeral MongoDB stopped."
+}

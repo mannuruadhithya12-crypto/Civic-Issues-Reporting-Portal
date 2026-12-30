@@ -1,10 +1,25 @@
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
 const mongoose = require('mongoose');
+const { MongoMemoryServer } = require('mongodb-memory-server');
 require('dotenv').config();
 
+const localCachedBinary = path.join(__dirname, 'node_modules', '.cache', 'mongodb-memory-server', 'mongod-x64-win32-8.2.6.exe');
+if (fs.existsSync(localCachedBinary) && !process.env.MONGOMS_SYSTEM_BINARY) {
+  process.env.MONGOMS_SYSTEM_BINARY = localCachedBinary;
+}
+
 async function testManualWorkflow() {
+  let memServer = null;
   try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log('Connected to DB');
+    if (process.env.USE_ATLAS_URI === 'true' && process.env.MONGO_URI) {
+      await mongoose.connect(process.env.MONGO_URI);
+    } else {
+      memServer = await MongoMemoryServer.create();
+      await mongoose.connect(memServer.getUri());
+    }
+    console.log('Connected to Isolated Test DB');
     
     const Issue = require('./models/Issue');
     const InterventionOutcome = require('./models/InterventionOutcome');
@@ -13,7 +28,7 @@ async function testManualWorkflow() {
     // Get dummy admin
     let admin = await User.findOne({ role: 'admin' });
     if (!admin) {
-        admin = new User({ username: 'testadmin', email: 'admin@test.com', password: 'password', role: 'admin' });
+        admin = new User({ name: 'Manual Test Admin', username: 'testadmin', email: 'admin@test.com', password: 'password', role: 'admin' });
         await admin.save();
     }
 
@@ -43,6 +58,7 @@ async function testManualWorkflow() {
 
     // 3. Approve candidate
     const approveReq = {
+        params: {},
         user: { id: admin._id },
         body: {
             issueId: issue._id,
@@ -113,16 +129,23 @@ async function testManualWorkflow() {
     console.log('10. Verified Observed Reward:', outcome.reward.value);
     console.log('11. Verified LIVE_DATA evaluationSource:', outcome.evaluationSource);
     console.log('12. Verified trainingEligible:', outcome.trainingEligible);
+    assert.strictEqual(outcome.evaluationSource, 'LIVE_DATA', 'Isolated organic workflow must set LIVE_DATA');
+    assert.strictEqual(outcome.trainingEligible, true, 'Isolated organic workflow must set trainingEligible=true');
 
     // 13. Open RL Data Health
     const { evaluateDataHealth } = require('./services/rlDataQualityService');
     const health = await evaluateDataHealth();
     console.log('13. Verified RL Data Health Eligible Transitions:', health.summary.eligibleTransitions);
+    assert(health.summary.eligibleTransitions >= 1, 'Isolated MemoryDB should reflect the 1 eligible transition');
     
     console.log('\n--- SUCCESS: Manual workflow tested successfully! ---');
+    await mongoose.disconnect();
+    if (memServer) await memServer.stop();
     process.exit(0);
   } catch (err) {
     console.error('Test failed:', err);
+    await mongoose.disconnect().catch(() => {});
+    if (memServer) await memServer.stop().catch(() => {});
     process.exit(1);
   }
 }

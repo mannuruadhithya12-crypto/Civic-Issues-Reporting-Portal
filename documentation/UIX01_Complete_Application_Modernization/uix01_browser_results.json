@@ -1,0 +1,1433 @@
+{
+  "generatedAt": "2026-12-27T11:57:23.732Z",
+  "clientUrl": "http://localhost:3000",
+  "functionalTotal": 40,
+  "functionalPassed": 40,
+  "functionalFailed": 0,
+  "responsiveTotal": 84,
+  "responsivePassed": 84,
+  "responsiveFailed": 0,
+  "telemetrySummary": [
+    {
+      "role": "public_auth",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "server5xxResponses": [],
+      "unexpected4xxResponses": []
+    },
+    {
+      "role": "citizen",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://b.tile.openstreetmap.org/12/2929/1899.png",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://a.tile.openstreetmap.org/12/2931/1899.png",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "https://c.tile.openstreetmap.org/12/2930/1899.png",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "server5xxResponses": [],
+      "unexpected4xxResponses": []
+    },
+    {
+      "role": "admin",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:5000/api/admin/command-center?period=30d",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        },
+        {
+          "url": "http://localhost:3000/api/admin/operations/stream?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhYzdjZjhhMWI0NDhkYTRiN2Q1NGFiZCIsImVtYWlsIjoiYWRtaW5AY2l2aWMuZ292Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4MzcyNTk0LCJleHAiOjE3OTg5NzczOTR9.UZMyg-gjJueVs2DaMl7szZFXbNrPwe1QcC5sglpKKhI",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "server5xxResponses": [],
+      "unexpected4xxResponses": []
+    },
+    {
+      "role": "worker",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "server5xxResponses": [],
+      "unexpected4xxResponses": []
+    }
+  ],
+  "functional": [
+    {
+      "id": "UIX-PUB-01",
+      "category": "Public Landing",
+      "desc": "Landing headline \"Building Smarter Cities, Together.\" and primary CTA render",
+      "status": "PASS",
+      "details": "2195ms"
+    },
+    {
+      "id": "UIX-PUB-02",
+      "category": "Public Landing",
+      "desc": "FAQ accordion expands and updates aria-expanded state",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "UIX-AUTH-01",
+      "category": "Authentication",
+      "desc": "Login page removes public Admin/Worker privilege tabs and shows clean split layout",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "UIX-AUTH-02",
+      "category": "Authentication",
+      "desc": "Register page enforces Citizen-only registration with password strength meter",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "UIX-AUTH-03",
+      "category": "Authentication",
+      "desc": "Forgot Password page renders inside unified AuthShell",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "UIX-CIT-01",
+      "category": "Citizen Portal",
+      "desc": "Citizen login loads Citizen Home dashboard with real stats and actions",
+      "status": "PASS",
+      "details": "1529ms"
+    },
+    {
+      "id": "UIX-CIT-CITIZENMYISSUES",
+      "category": "Citizen Portal",
+      "desc": "Route /issues (Citizen My Issues) renders cleanly",
+      "status": "PASS",
+      "details": "1248ms"
+    },
+    {
+      "id": "UIX-CIT-CITIZENREPORTISSUE",
+      "category": "Citizen Portal",
+      "desc": "Route /submit (Citizen Report Issue) renders cleanly",
+      "status": "PASS",
+      "details": "1226ms"
+    },
+    {
+      "id": "UIX-CIT-CITIZENLIVEMAP",
+      "category": "Citizen Portal",
+      "desc": "Route /map (Citizen Live Map) renders cleanly",
+      "status": "PASS",
+      "details": "1428ms"
+    },
+    {
+      "id": "UIX-CIT-CITIZENAIASSISTANT",
+      "category": "Citizen Portal",
+      "desc": "Route /assistant (Citizen AI Assistant) renders cleanly",
+      "status": "PASS",
+      "details": "1265ms"
+    },
+    {
+      "id": "UIX-CIT-CITIZENNOTIFICATIONS",
+      "category": "Citizen Portal",
+      "desc": "Route /notifications (Citizen Notifications) renders cleanly",
+      "status": "PASS",
+      "details": "1260ms"
+    },
+    {
+      "id": "UIX-CIT-CITIZENPROFILE",
+      "category": "Citizen Portal",
+      "desc": "Route /profile (Citizen Profile) renders cleanly",
+      "status": "PASS",
+      "details": "1279ms"
+    },
+    {
+      "id": "UIX-CIT-CITIZENSETTINGS",
+      "category": "Citizen Portal",
+      "desc": "Route /settings (Citizen Settings) renders cleanly",
+      "status": "PASS",
+      "details": "1224ms"
+    },
+    {
+      "id": "UIX-CIT-CITIZENHELP",
+      "category": "Citizen Portal",
+      "desc": "Route /help (Citizen Help) renders cleanly",
+      "status": "PASS",
+      "details": "1294ms"
+    },
+    {
+      "id": "UIX-RBAC-01",
+      "category": "Security & RBAC",
+      "desc": "Citizen is blocked from /admin and /worker protected routes",
+      "status": "PASS",
+      "details": "adminBlocked=true, workerBlocked=true"
+    },
+    {
+      "id": "UIX-ADM-01",
+      "category": "Admin Portal",
+      "desc": "Administrator Command Center loads with sidebar and live KPI cards",
+      "status": "PASS",
+      "details": "3024ms"
+    },
+    {
+      "id": "UIX-ADM-ADMINISSUESREGISTRY",
+      "category": "Admin Portal",
+      "desc": "Route /admin/issues (Admin Issues Registry) loads cleanly",
+      "status": "PASS",
+      "details": "1323ms"
+    },
+    {
+      "id": "UIX-ADM-ADMINLIVEMAP",
+      "category": "Admin Portal",
+      "desc": "Route /admin/map (Admin Live Map) loads cleanly",
+      "status": "PASS",
+      "details": "1322ms"
+    },
+    {
+      "id": "UIX-ADM-ADMININTELLIGENCECENTER",
+      "category": "Admin Portal",
+      "desc": "Route /admin/intelligence (Admin Intelligence Center) loads cleanly",
+      "status": "PASS",
+      "details": "1620ms"
+    },
+    {
+      "id": "UIX-GOV-01",
+      "category": "AI Governance",
+      "desc": "Intelligence Center preserves LOW_CONFIDENCE / Unavailable honesty without fake predictions",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "UIX-ADM-ADMINAIANALYST",
+      "category": "Admin Portal",
+      "desc": "Route /admin/ai-analyst (Admin AI Analyst) loads cleanly",
+      "status": "PASS",
+      "details": "1435ms"
+    },
+    {
+      "id": "UIX-ADM-ADMININTERVENTIONCENTER",
+      "category": "Admin Portal",
+      "desc": "Route /admin/interventions (Admin Intervention Center) loads cleanly",
+      "status": "PASS",
+      "details": "1598ms"
+    },
+    {
+      "id": "UIX-ADM-ADMINRLMODELCENTER",
+      "category": "Admin Portal",
+      "desc": "Route /admin/rl (Admin RL Model Center) loads cleanly",
+      "status": "PASS",
+      "details": "1546ms"
+    },
+    {
+      "id": "UIX-GOV-02",
+      "category": "AI Governance",
+      "desc": "RL Model Center preserves INSUFFICIENT_DATA / 0/50 safety gate",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "UIX-ADM-ADMINLIVEOPERATIONS",
+      "category": "Admin Portal",
+      "desc": "Route /admin/operations (Admin Live Operations) loads cleanly",
+      "status": "PASS",
+      "details": "1324ms"
+    },
+    {
+      "id": "UIX-ADM-ADMINCITIZENSDIRECTORY",
+      "category": "Admin Portal",
+      "desc": "Route /admin/citizens (Admin Citizens Directory) loads cleanly",
+      "status": "PASS",
+      "details": "1429ms"
+    },
+    {
+      "id": "UIX-ADM-ADMINWORKERSDIRECTORY",
+      "category": "Admin Portal",
+      "desc": "Route /admin/workers (Admin Workers Directory) loads cleanly",
+      "status": "PASS",
+      "details": "1367ms"
+    },
+    {
+      "id": "UIX-ADM-ADMINADAPTIVEINTELLIGENCE",
+      "category": "Admin Portal",
+      "desc": "Route /admin/adaptive-ai (Admin Adaptive Intelligence) loads cleanly",
+      "status": "PASS",
+      "details": "1325ms"
+    },
+    {
+      "id": "UIX-ADM-ADMINNOTIFICATIONS",
+      "category": "Admin Portal",
+      "desc": "Route /admin/notifications (Admin Notifications) loads cleanly",
+      "status": "PASS",
+      "details": "1397ms"
+    },
+    {
+      "id": "UIX-ADM-ADMINREPORTSANALYTICS",
+      "category": "Admin Portal",
+      "desc": "Route /admin/reports (Admin Reports & Analytics) loads cleanly",
+      "status": "PASS",
+      "details": "1479ms"
+    },
+    {
+      "id": "UIX-ADM-ADMINSETTINGS",
+      "category": "Admin Portal",
+      "desc": "Route /admin/settings (Admin Settings) loads cleanly",
+      "status": "PASS",
+      "details": "1443ms"
+    },
+    {
+      "id": "UIX-ADM-ADMINHELPCENTER",
+      "category": "Admin Portal",
+      "desc": "Route /admin/help (Admin Help Center) loads cleanly",
+      "status": "PASS",
+      "details": "1418ms"
+    },
+    {
+      "id": "UIX-WRK-01",
+      "category": "Worker Portal",
+      "desc": "Worker Dashboard renders assigned tasks and queue metrics cleanly",
+      "status": "PASS",
+      "details": "1446ms"
+    },
+    {
+      "id": "UIX-WRK-WORKERMYTASKS",
+      "category": "Worker Portal",
+      "desc": "Route /worker/tasks (Worker My Tasks) loads cleanly",
+      "status": "PASS",
+      "details": "1227ms"
+    },
+    {
+      "id": "UIX-WRK-WORKERFIELDMAP",
+      "category": "Worker Portal",
+      "desc": "Route /worker/map (Worker Field Map) loads cleanly",
+      "status": "PASS",
+      "details": "1369ms"
+    },
+    {
+      "id": "UIX-WRK-WORKERAIASSISTANT",
+      "category": "Worker Portal",
+      "desc": "Route /worker/assistant (Worker AI Assistant) loads cleanly",
+      "status": "PASS",
+      "details": "1269ms"
+    },
+    {
+      "id": "UIX-WRK-WORKERNOTIFICATIONS",
+      "category": "Worker Portal",
+      "desc": "Route /worker/notifications (Worker Notifications) loads cleanly",
+      "status": "PASS",
+      "details": "1236ms"
+    },
+    {
+      "id": "UIX-WRK-WORKERPROFILE",
+      "category": "Worker Portal",
+      "desc": "Route /worker/profile (Worker Profile) loads cleanly",
+      "status": "PASS",
+      "details": "1244ms"
+    },
+    {
+      "id": "UIX-WRK-WORKERHELP",
+      "category": "Worker Portal",
+      "desc": "Route /worker/help (Worker Help) loads cleanly",
+      "status": "PASS",
+      "details": "1232ms"
+    },
+    {
+      "id": "UIX-TEL-01",
+      "category": "Runtime Stability",
+      "desc": "Zero HTTP 5xx server responses and zero uncaught page errors across all roles",
+      "status": "PASS",
+      "details": "5xx=0, pageErrors=0, consoleErrors=0"
+    }
+  ],
+  "responsive": [
+    {
+      "route": "/",
+      "routeLabel": "Public Landing Page",
+      "viewport": "Desktop 1920",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/",
+      "routeLabel": "Public Landing Page",
+      "viewport": "Laptop 1440",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/",
+      "routeLabel": "Public Landing Page",
+      "viewport": "Compact Laptop 1280",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/",
+      "routeLabel": "Public Landing Page",
+      "viewport": "Small Laptop 1024",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/",
+      "routeLabel": "Public Landing Page",
+      "viewport": "Tablet 768",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/",
+      "routeLabel": "Public Landing Page",
+      "viewport": "Mobile 390",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/",
+      "routeLabel": "Public Landing Page",
+      "viewport": "Small Mobile 360",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/login",
+      "routeLabel": "Login Page",
+      "viewport": "Desktop 1920",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/login",
+      "routeLabel": "Login Page",
+      "viewport": "Laptop 1440",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/login",
+      "routeLabel": "Login Page",
+      "viewport": "Compact Laptop 1280",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/login",
+      "routeLabel": "Login Page",
+      "viewport": "Small Laptop 1024",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/login",
+      "routeLabel": "Login Page",
+      "viewport": "Tablet 768",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/login",
+      "routeLabel": "Login Page",
+      "viewport": "Mobile 390",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/login",
+      "routeLabel": "Login Page",
+      "viewport": "Small Mobile 360",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/register",
+      "routeLabel": "Register Page",
+      "viewport": "Desktop 1920",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/register",
+      "routeLabel": "Register Page",
+      "viewport": "Laptop 1440",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/register",
+      "routeLabel": "Register Page",
+      "viewport": "Compact Laptop 1280",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/register",
+      "routeLabel": "Register Page",
+      "viewport": "Small Laptop 1024",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/register",
+      "routeLabel": "Register Page",
+      "viewport": "Tablet 768",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/register",
+      "routeLabel": "Register Page",
+      "viewport": "Mobile 390",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/register",
+      "routeLabel": "Register Page",
+      "viewport": "Small Mobile 360",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/",
+      "routeLabel": "Citizen Home",
+      "viewport": "Desktop 1920",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/",
+      "routeLabel": "Citizen Home",
+      "viewport": "Laptop 1440",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/",
+      "routeLabel": "Citizen Home",
+      "viewport": "Compact Laptop 1280",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/",
+      "routeLabel": "Citizen Home",
+      "viewport": "Small Laptop 1024",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/",
+      "routeLabel": "Citizen Home",
+      "viewport": "Tablet 768",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/",
+      "routeLabel": "Citizen Home",
+      "viewport": "Mobile 390",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/",
+      "routeLabel": "Citizen Home",
+      "viewport": "Small Mobile 360",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/issues",
+      "routeLabel": "Citizen My Issues",
+      "viewport": "Desktop 1920",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/issues",
+      "routeLabel": "Citizen My Issues",
+      "viewport": "Laptop 1440",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/issues",
+      "routeLabel": "Citizen My Issues",
+      "viewport": "Compact Laptop 1280",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/issues",
+      "routeLabel": "Citizen My Issues",
+      "viewport": "Small Laptop 1024",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/issues",
+      "routeLabel": "Citizen My Issues",
+      "viewport": "Tablet 768",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/issues",
+      "routeLabel": "Citizen My Issues",
+      "viewport": "Mobile 390",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/issues",
+      "routeLabel": "Citizen My Issues",
+      "viewport": "Small Mobile 360",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/notifications",
+      "routeLabel": "Citizen Notifications",
+      "viewport": "Desktop 1920",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/notifications",
+      "routeLabel": "Citizen Notifications",
+      "viewport": "Laptop 1440",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/notifications",
+      "routeLabel": "Citizen Notifications",
+      "viewport": "Compact Laptop 1280",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/notifications",
+      "routeLabel": "Citizen Notifications",
+      "viewport": "Small Laptop 1024",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/notifications",
+      "routeLabel": "Citizen Notifications",
+      "viewport": "Tablet 768",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/notifications",
+      "routeLabel": "Citizen Notifications",
+      "viewport": "Mobile 390",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/notifications",
+      "routeLabel": "Citizen Notifications",
+      "viewport": "Small Mobile 360",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin",
+      "routeLabel": "Admin Command Center",
+      "viewport": "Desktop 1920",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin",
+      "routeLabel": "Admin Command Center",
+      "viewport": "Laptop 1440",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin",
+      "routeLabel": "Admin Command Center",
+      "viewport": "Compact Laptop 1280",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin",
+      "routeLabel": "Admin Command Center",
+      "viewport": "Small Laptop 1024",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin",
+      "routeLabel": "Admin Command Center",
+      "viewport": "Tablet 768",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin",
+      "routeLabel": "Admin Command Center",
+      "viewport": "Mobile 390",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin",
+      "routeLabel": "Admin Command Center",
+      "viewport": "Small Mobile 360",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/intelligence",
+      "routeLabel": "Admin Intelligence Center",
+      "viewport": "Desktop 1920",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/intelligence",
+      "routeLabel": "Admin Intelligence Center",
+      "viewport": "Laptop 1440",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/intelligence",
+      "routeLabel": "Admin Intelligence Center",
+      "viewport": "Compact Laptop 1280",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/intelligence",
+      "routeLabel": "Admin Intelligence Center",
+      "viewport": "Small Laptop 1024",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/intelligence",
+      "routeLabel": "Admin Intelligence Center",
+      "viewport": "Tablet 768",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/intelligence",
+      "routeLabel": "Admin Intelligence Center",
+      "viewport": "Mobile 390",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/intelligence",
+      "routeLabel": "Admin Intelligence Center",
+      "viewport": "Small Mobile 360",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/ai-analyst",
+      "routeLabel": "Admin AI Analyst",
+      "viewport": "Desktop 1920",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/ai-analyst",
+      "routeLabel": "Admin AI Analyst",
+      "viewport": "Laptop 1440",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/ai-analyst",
+      "routeLabel": "Admin AI Analyst",
+      "viewport": "Compact Laptop 1280",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/ai-analyst",
+      "routeLabel": "Admin AI Analyst",
+      "viewport": "Small Laptop 1024",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/ai-analyst",
+      "routeLabel": "Admin AI Analyst",
+      "viewport": "Tablet 768",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/ai-analyst",
+      "routeLabel": "Admin AI Analyst",
+      "viewport": "Mobile 390",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/admin/ai-analyst",
+      "routeLabel": "Admin AI Analyst",
+      "viewport": "Small Mobile 360",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker",
+      "routeLabel": "Worker Dashboard",
+      "viewport": "Desktop 1920",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker",
+      "routeLabel": "Worker Dashboard",
+      "viewport": "Laptop 1440",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker",
+      "routeLabel": "Worker Dashboard",
+      "viewport": "Compact Laptop 1280",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker",
+      "routeLabel": "Worker Dashboard",
+      "viewport": "Small Laptop 1024",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker",
+      "routeLabel": "Worker Dashboard",
+      "viewport": "Tablet 768",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker",
+      "routeLabel": "Worker Dashboard",
+      "viewport": "Mobile 390",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker",
+      "routeLabel": "Worker Dashboard",
+      "viewport": "Small Mobile 360",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/tasks",
+      "routeLabel": "Worker My Tasks",
+      "viewport": "Desktop 1920",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/tasks",
+      "routeLabel": "Worker My Tasks",
+      "viewport": "Laptop 1440",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/tasks",
+      "routeLabel": "Worker My Tasks",
+      "viewport": "Compact Laptop 1280",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/tasks",
+      "routeLabel": "Worker My Tasks",
+      "viewport": "Small Laptop 1024",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/tasks",
+      "routeLabel": "Worker My Tasks",
+      "viewport": "Tablet 768",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/tasks",
+      "routeLabel": "Worker My Tasks",
+      "viewport": "Mobile 390",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/tasks",
+      "routeLabel": "Worker My Tasks",
+      "viewport": "Small Mobile 360",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/assistant",
+      "routeLabel": "Worker AI Assistant",
+      "viewport": "Desktop 1920",
+      "width": 1920,
+      "height": 1080,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/assistant",
+      "routeLabel": "Worker AI Assistant",
+      "viewport": "Laptop 1440",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/assistant",
+      "routeLabel": "Worker AI Assistant",
+      "viewport": "Compact Laptop 1280",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/assistant",
+      "routeLabel": "Worker AI Assistant",
+      "viewport": "Small Laptop 1024",
+      "width": 1024,
+      "height": 768,
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/assistant",
+      "routeLabel": "Worker AI Assistant",
+      "viewport": "Tablet 768",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/assistant",
+      "routeLabel": "Worker AI Assistant",
+      "viewport": "Mobile 390",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    },
+    {
+      "route": "/worker/assistant",
+      "routeLabel": "Worker AI Assistant",
+      "viewport": "Small Mobile 360",
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "innerWidth": 360,
+      "overflowPx": 0,
+      "status": "PASS",
+      "offenders": []
+    }
+  ]
+}

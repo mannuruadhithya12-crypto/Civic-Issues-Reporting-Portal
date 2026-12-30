@@ -263,6 +263,8 @@ exports.createIssue = async (req, res) => {
       slaDeadline,
       status: 'reported',
       isDemo: Boolean(req.isDemo || req.body.isDemo),
+      provenance: Boolean(req.isDemo || req.body.isDemo) ? 'SEEDED_DEMO' : 'GENUINE_OPERATIONAL',
+      ...(req.body.observationId ? { observationId: String(req.body.observationId).trim() } : {}),
       timeline: [{
         who: userName,
         text: 'Issue reported',
@@ -380,6 +382,9 @@ exports.verifyIssue = async (req, res) => {
         issue.status = 'verified';
         issue.verifiedAt = new Date();
         issue.verifiedBy = req.user.id;
+        if (req.body && req.body.verificationEvidence) {
+            issue.verificationEvidence = String(req.body.verificationEvidence).trim();
+        }
 
         // Create SLA based on priority when verified
         issue.sla = slaService.calculateSLA(issue.priority);
@@ -410,17 +415,18 @@ exports.verifyIssue = async (req, res) => {
 };
 
 exports.assignWorker = async (req, res) => {
-  const { assignedTo } = req.body;
+  const assignedTo = req.body.assignedTo || req.body.workerId;
   try {
+    if (!assignedTo) {
+      return res.status(400).json({ message: "Valid field worker ID (assignedTo) is required" });
+    }
     const issue = await Issue.findById(req.params.id);
     if (!issue) return res.status(404).json({ message: "Issue not found" });
 
     // Validate worker exists and is authorized
-    if (assignedTo) {
-      const worker = await User.findById(assignedTo);
-      if (!worker || worker.role !== 'worker') {
-        return res.status(400).json({ message: "Assigned user must be a valid field worker" });
-      }
+    const worker = await User.findById(assignedTo);
+    if (!worker || worker.role !== 'worker') {
+      return res.status(400).json({ message: "Assigned user must be a valid field worker" });
     }
 
     if (!issueStatusService.canTransition(issue.status, 'assigned')) {

@@ -19,6 +19,8 @@ router.post('/tasks/:id/start', auth, workerController.startTask);
 router.patch('/tasks/:id/complete', auth, upload.single('proof'), workerController.completeTask);
 router.post('/tasks/:id/complete', auth, upload.single('proof'), workerController.completeTask);
 router.post('/tasks/:id/evidence', auth, upload.single('proof'), workerController.uploadEvidence);
+router.post('/tasks/:id/progress', auth, upload.single('proof'), workerController.recordProgress);
+router.post('/tasks/:id/blocker', auth, workerController.reportBlocker);
 
 module.exports = router;
 

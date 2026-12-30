@@ -1,0 +1,597 @@
+{
+  "auditedAt": "2026-12-27T07:42:15.472Z",
+  "milestoneTarget": 30,
+  "genuineSubmittedCount": 1,
+  "verifiedDistinctCount": 0,
+  "pendingVerificationCount": 1,
+  "excludedCount": 75,
+  "milestoneProgressPct": 0,
+  "acceptedWithPhotographsCount": 0,
+  "nonDemoRegisteredUsersCount": 14,
+  "publicHistoricalSeparateCount": 50,
+  "exclusionReasonsSummary": {
+    "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY": 75
+  },
+  "categoryDistribution": {},
+  "statusDistribution": {},
+  "kareCampusVerifiedCount": 0,
+  "featureAvailability": {
+    "status": "INSUFFICIENT_HISTORICAL_COVERAGE",
+    "monitoredWeeksCount": 0,
+    "eligibleLocationCategoryPairs": 0,
+    "earliestObservationAt": null,
+    "latestObservationAt": null,
+    "observationSpanDays": 0,
+    "lagHistorySufficient": false,
+    "note": "0 genuine verified observations exist. Missing reporting coverage cannot be filled with fabricated 0-count lags."
+  },
+  "shadowAudit": {
+    "totalShadowRecords": 1,
+    "awaitingHorizonCount": 1,
+    "completedEvaluationsCount": 0,
+    "abstainedOrInsufficientCount": 0,
+    "pendingHorizonItems": [
+      {
+        "predictionId": "6b30b44ad46fce3f981c48de",
+        "modelId": "bbmp-ward-surge-v2",
+        "city": "BENGALURU",
+        "createdAt": "2026-12-27T06:46:34.172Z",
+        "horizonEndsAt": "2027-01-03T06:46:34.172Z",
+        "evaluationStatus": "PENDING_OUTCOME"
+      }
+    ],
+    "metrics": {
+      "support": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "balancedAccuracy": null,
+      "mae": null,
+      "status": "UNDEFINED_ZERO_SUPPORT"
+    }
+  },
+  "interventionAndDqn": {
+    "totalInterventionOutcomesRecorded": 3,
+    "eligibleGenuineTransitions": 0,
+    "requiredMinimumTransitions": 50,
+    "dqnReadiness": "INSUFFICIENT_DATA"
+  },
+  "acceptedCorpus": [],
+  "pendingVerification": [
+    {
+      "issueId": "6b2f9d223e79009839e7e85b",
+      "title": "Illegal parking near Whitefield Main Road, Ward 84",
+      "category": "Illegal parking",
+      "status": "assigned",
+      "reason": "AWAITING_AUTHORIZED_VERIFICATION",
+      "createdAt": "2026-11-07T10:55:30.907Z"
+    }
+  ],
+  "excludedRecords": [
+    {
+      "issueId": "6b2f9d223e79009839e7e82b",
+      "title": "Potholes near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "reported",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e82d",
+      "title": "Garbage overflow near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "verified",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e830",
+      "title": "Streetlight failures near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "assigned",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e834",
+      "title": "Water leakage near Whitefield Main Road, Ward 84",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "in_progress",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e838",
+      "title": "Illegal parking near Jayanagar 4th T Block, Ward 153",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e83d",
+      "title": "Drainage issues near Malleshwaram 8th Cross, Ward 45",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "closed",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e842",
+      "title": "Broken footpaths near BTM Layout 2nd Stage, Ward 176",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "reported",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e844",
+      "title": "Noise pollution near HSR Layout Sector 2, Ward 174",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "verified",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e847",
+      "title": "Public safety issues near Rajajinagar 1st Block, Ward 10",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "assigned",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e84b",
+      "title": "Potholes near Electronic City Phase 1, Ward 192",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "in_progress",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e84f",
+      "title": "Garbage overflow near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e854",
+      "title": "Streetlight failures near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "closed",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e859",
+      "title": "Water leakage near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "reported",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e85e",
+      "title": "Drainage issues near Jayanagar 4th T Block, Ward 153",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "assigned",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e862",
+      "title": "Broken footpaths near Malleshwaram 8th Cross, Ward 45",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "in_progress",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e866",
+      "title": "Noise pollution near BTM Layout 2nd Stage, Ward 176",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e86b",
+      "title": "Public safety issues near HSR Layout Sector 2, Ward 174",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "closed",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d223e79009839e7e870",
+      "title": "Potholes near Rajajinagar 1st Block, Ward 10",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "reported",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e872",
+      "title": "Garbage overflow near Electronic City Phase 1, Ward 192",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "verified",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e875",
+      "title": "Streetlight failures near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "assigned",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e879",
+      "title": "Water leakage near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "in_progress",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e87d",
+      "title": "Illegal parking near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e882",
+      "title": "Drainage issues near Whitefield Main Road, Ward 84",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "closed",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e887",
+      "title": "Broken footpaths near Jayanagar 4th T Block, Ward 153",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "reported",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e889",
+      "title": "Noise pollution near Malleshwaram 8th Cross, Ward 45",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "verified",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e88c",
+      "title": "Public safety issues near BTM Layout 2nd Stage, Ward 176",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "assigned",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e890",
+      "title": "Potholes near HSR Layout Sector 2, Ward 174",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "in_progress",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e894",
+      "title": "Garbage overflow near Rajajinagar 1st Block, Ward 10",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e899",
+      "title": "Streetlight failures near Electronic City Phase 1, Ward 192",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "closed",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e89e",
+      "title": "Water leakage near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "reported",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8a0",
+      "title": "Illegal parking near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "verified",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8a3",
+      "title": "Drainage issues near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "assigned",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8a7",
+      "title": "Broken footpaths near Whitefield Main Road, Ward 84",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "in_progress",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8ab",
+      "title": "Noise pollution near Jayanagar 4th T Block, Ward 153",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8b0",
+      "title": "Public safety issues near Malleshwaram 8th Cross, Ward 45",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "closed",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8b5",
+      "title": "Potholes near BTM Layout 2nd Stage, Ward 176",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "reported",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8b7",
+      "title": "Garbage overflow near HSR Layout Sector 2, Ward 174",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "verified",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8ba",
+      "title": "Streetlight failures near Rajajinagar 1st Block, Ward 10",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "assigned",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8be",
+      "title": "Water leakage near Electronic City Phase 1, Ward 192",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "in_progress",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8c2",
+      "title": "Illegal parking near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8c7",
+      "title": "Drainage issues near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "closed",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8cc",
+      "title": "Broken footpaths near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "reported",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8ce",
+      "title": "Noise pollution near Whitefield Main Road, Ward 84",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "verified",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8d1",
+      "title": "Public safety issues near Jayanagar 4th T Block, Ward 153",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "assigned",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8d5",
+      "title": "Critical Potholes near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8d7",
+      "title": "Critical Potholes near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8d9",
+      "title": "Critical Potholes near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8db",
+      "title": "Critical Potholes near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8dd",
+      "title": "Critical Potholes near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8df",
+      "title": "Critical Potholes near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8e1",
+      "title": "Critical Potholes near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8e3",
+      "title": "Critical Potholes near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8e5",
+      "title": "Critical Potholes near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8e7",
+      "title": "Critical Potholes near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "in_progress",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8e9",
+      "title": "Critical Potholes near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "in_progress",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8eb",
+      "title": "Critical Potholes near MG Road Junction, Ward 112",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "in_progress",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8ed",
+      "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8ef",
+      "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8f1",
+      "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8f3",
+      "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8f5",
+      "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8f7",
+      "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8f9",
+      "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8fb",
+      "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8fd",
+      "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e8ff",
+      "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e901",
+      "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e903",
+      "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e905",
+      "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e907",
+      "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e909",
+      "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e90b",
+      "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e90d",
+      "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "resolved",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e90f",
+      "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "in_progress",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    },
+    {
+      "issueId": "6b2f9d233e79009839e7e911",
+      "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+      "provenance": "UNVERIFIED_LEGACY",
+      "status": "in_progress",
+      "exclusionReason": "NON_GENUINE_PROVENANCE:UNVERIFIED_LEGACY"
+    }
+  ]
+}

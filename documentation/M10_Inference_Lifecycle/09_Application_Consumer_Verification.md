@@ -1,0 +1,5 @@
+# 09. Application Consumer Verification (M10.9 & M10.14)
+
+- **API Consumers Fixed:** Corrected `IntelligenceCenter.js` (`predAreas` array handling, `trainingSamples` fallback, `location[0..1]` fallback), `predictionService.js` (removed hardcoded `82`/`21` demo risk scores in favor of genuine RF tree votes), `predictionController.getOverview` (removed static `4/12/3` placeholders), and `adminAnalyst.js` (surfaced M5 shadow metadata honestly).
+- **Live Running Server API Verification (`127.0.0.1:5000` & `127.0.0.1:5055`):** All 16 live authenticated checks across Admin (`admin@civic.gov`), Worker (`worker@civic.gov`), and Citizen (`ar1@gmail.com`) succeeded cleanly (`403` Citizen RBAC enforced on `/api/predictions/registry`; `200 OK` calibrated `0.7809` on `/api/predictions/validated-predict`; `Worker Assistant` & `RL Data Health` verified).
+- **Browser UI Capture Status:** **`BLOCKED`** — Chrome DevTools remote debugging (`C:\Users\mannu\AppData\Local\Google\Chrome\User Data\DevToolsActivePort`) was unavailable in this execution environment; screenshots were not fabricated.

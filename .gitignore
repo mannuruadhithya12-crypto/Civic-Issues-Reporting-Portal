@@ -5,6 +5,7 @@ server/node_modules/
 
 # Local DB & Data
 server/data/temp_mongo_db/
+server/data/backups/
 server/uploads/*
 !server/uploads/.gitkeep
 
@@ -28,3 +29,5 @@ yarn-error.log*
 .DS_Store
 .cache/
 server/node_modules/.cache/
+__pycache__/
+server/ml/rl_research/_cache/

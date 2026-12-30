@@ -1,0 +1,41 @@
+Test ID,Category,Description,Status,Details
+UIX-PUB-01,Public Landing,"Landing headline ""Building Smarter Cities, Together."" and primary CTA render",PASS,2195ms
+UIX-PUB-02,Public Landing,FAQ accordion expands and updates aria-expanded state,PASS,
+UIX-AUTH-01,Authentication,Login page removes public Admin/Worker privilege tabs and shows clean split layout,PASS,
+UIX-AUTH-02,Authentication,Register page enforces Citizen-only registration with password strength meter,PASS,
+UIX-AUTH-03,Authentication,Forgot Password page renders inside unified AuthShell,PASS,
+UIX-CIT-01,Citizen Portal,Citizen login loads Citizen Home dashboard with real stats and actions,PASS,1529ms
+UIX-CIT-CITIZENMYISSUES,Citizen Portal,Route /issues (Citizen My Issues) renders cleanly,PASS,1248ms
+UIX-CIT-CITIZENREPORTISSUE,Citizen Portal,Route /submit (Citizen Report Issue) renders cleanly,PASS,1226ms
+UIX-CIT-CITIZENLIVEMAP,Citizen Portal,Route /map (Citizen Live Map) renders cleanly,PASS,1428ms
+UIX-CIT-CITIZENAIASSISTANT,Citizen Portal,Route /assistant (Citizen AI Assistant) renders cleanly,PASS,1265ms
+UIX-CIT-CITIZENNOTIFICATIONS,Citizen Portal,Route /notifications (Citizen Notifications) renders cleanly,PASS,1260ms
+UIX-CIT-CITIZENPROFILE,Citizen Portal,Route /profile (Citizen Profile) renders cleanly,PASS,1279ms
+UIX-CIT-CITIZENSETTINGS,Citizen Portal,Route /settings (Citizen Settings) renders cleanly,PASS,1224ms
+UIX-CIT-CITIZENHELP,Citizen Portal,Route /help (Citizen Help) renders cleanly,PASS,1294ms
+UIX-RBAC-01,Security & RBAC,Citizen is blocked from /admin and /worker protected routes,PASS,"adminBlocked=true, workerBlocked=true"
+UIX-ADM-01,Admin Portal,Administrator Command Center loads with sidebar and live KPI cards,PASS,3024ms
+UIX-ADM-ADMINISSUESREGISTRY,Admin Portal,Route /admin/issues (Admin Issues Registry) loads cleanly,PASS,1323ms
+UIX-ADM-ADMINLIVEMAP,Admin Portal,Route /admin/map (Admin Live Map) loads cleanly,PASS,1322ms
+UIX-ADM-ADMININTELLIGENCECENTER,Admin Portal,Route /admin/intelligence (Admin Intelligence Center) loads cleanly,PASS,1620ms
+UIX-GOV-01,AI Governance,Intelligence Center preserves LOW_CONFIDENCE / Unavailable honesty without fake predictions,PASS,
+UIX-ADM-ADMINAIANALYST,Admin Portal,Route /admin/ai-analyst (Admin AI Analyst) loads cleanly,PASS,1435ms
+UIX-ADM-ADMININTERVENTIONCENTER,Admin Portal,Route /admin/interventions (Admin Intervention Center) loads cleanly,PASS,1598ms
+UIX-ADM-ADMINRLMODELCENTER,Admin Portal,Route /admin/rl (Admin RL Model Center) loads cleanly,PASS,1546ms
+UIX-GOV-02,AI Governance,RL Model Center preserves INSUFFICIENT_DATA / 0/50 safety gate,PASS,
+UIX-ADM-ADMINLIVEOPERATIONS,Admin Portal,Route /admin/operations (Admin Live Operations) loads cleanly,PASS,1324ms
+UIX-ADM-ADMINCITIZENSDIRECTORY,Admin Portal,Route /admin/citizens (Admin Citizens Directory) loads cleanly,PASS,1429ms
+UIX-ADM-ADMINWORKERSDIRECTORY,Admin Portal,Route /admin/workers (Admin Workers Directory) loads cleanly,PASS,1367ms
+UIX-ADM-ADMINADAPTIVEINTELLIGENCE,Admin Portal,Route /admin/adaptive-ai (Admin Adaptive Intelligence) loads cleanly,PASS,1325ms
+UIX-ADM-ADMINNOTIFICATIONS,Admin Portal,Route /admin/notifications (Admin Notifications) loads cleanly,PASS,1397ms
+UIX-ADM-ADMINREPORTSANALYTICS,Admin Portal,Route /admin/reports (Admin Reports & Analytics) loads cleanly,PASS,1479ms
+UIX-ADM-ADMINSETTINGS,Admin Portal,Route /admin/settings (Admin Settings) loads cleanly,PASS,1443ms
+UIX-ADM-ADMINHELPCENTER,Admin Portal,Route /admin/help (Admin Help Center) loads cleanly,PASS,1418ms
+UIX-WRK-01,Worker Portal,Worker Dashboard renders assigned tasks and queue metrics cleanly,PASS,1446ms
+UIX-WRK-WORKERMYTASKS,Worker Portal,Route /worker/tasks (Worker My Tasks) loads cleanly,PASS,1227ms
+UIX-WRK-WORKERFIELDMAP,Worker Portal,Route /worker/map (Worker Field Map) loads cleanly,PASS,1369ms
+UIX-WRK-WORKERAIASSISTANT,Worker Portal,Route /worker/assistant (Worker AI Assistant) loads cleanly,PASS,1269ms
+UIX-WRK-WORKERNOTIFICATIONS,Worker Portal,Route /worker/notifications (Worker Notifications) loads cleanly,PASS,1236ms
+UIX-WRK-WORKERPROFILE,Worker Portal,Route /worker/profile (Worker Profile) loads cleanly,PASS,1244ms
+UIX-WRK-WORKERHELP,Worker Portal,Route /worker/help (Worker Help) loads cleanly,PASS,1232ms
+UIX-TEL-01,Runtime Stability,Zero HTTP 5xx server responses and zero uncaught page errors across all roles,PASS,"5xx=0, pageErrors=0, consoleErrors=0"

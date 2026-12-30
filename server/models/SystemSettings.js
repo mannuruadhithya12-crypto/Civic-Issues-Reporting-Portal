@@ -16,8 +16,16 @@ const systemSettingsSchema = new mongoose.Schema({
   },
   safetyThresholds: {
     maxBudgetPerIntervention: { type: Number, default: 50000 },
-    minRequiredRLTransitions: { type: Number, default: 25 },
+    minRequiredRLTransitions: { type: Number, default: 50 },
     minEvaluationDelayHours: { type: Number, default: 24 }
+  },
+  supportContact: {
+    email: { type: String, default: '' },
+    phone: { type: String, default: '' },
+    phoneHours: { type: String, default: '' },
+    address: { type: String, default: '' },
+    addressHours: { type: String, default: '' },
+    responseTimeText: { type: String, default: 'We typically respond within 24 hours.' }
   },
   updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   updatedAt: { type: Date, default: Date.now }

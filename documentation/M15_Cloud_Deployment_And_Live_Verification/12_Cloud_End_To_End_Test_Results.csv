@@ -1,0 +1,23 @@
+﻿id,portal,scenario,cloud_status,exit_code,notes
+CLOUD-01,Citizen,Registration/login,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-02,Citizen,Text-only issue submission,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-03,Citizen,Photo upload (disabled),NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-04,Citizen,Location and tracking,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-05,Citizen,Notifications/profile/settings,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-06,Citizen,AI assistant,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-07,Administrator,Command Center and issue management,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-08,Administrator,Verification and assignment,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-09,Administrator,Citizen/worker management,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-10,Administrator,Intelligence and AI Analyst,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-11,Administrator,Live Map and Operations,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-12,Administrator,"Reports, settings, notifications",NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-13,Worker,Dashboard and assignments,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-14,Worker,Progress and details,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-15,Worker,Completion proof (disabled),NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-16,Worker,AI Field Assistant,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-17,Worker,Notifications/profile/support,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-18,Cross-role,Controlled lifecycle and cleanup,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-19,Security,Role isolation/protected routes/refresh,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-20,Security,Unauthorized API and network,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-21,Data,Authenticated cloud read/write/restart,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.
+CLOUD-22,Infrastructure,Cloud service recovery,NOT_EXECUTED,,No public cloud service URL; local isolated rehearsal documented separately.

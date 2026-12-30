@@ -5,6 +5,14 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const User = require('../models/User');
 const { auth } = require('../middleware/auth');
+const { getJwtSecret } = require('../config/validateEnv');
+const { loginLimiter, registerLimiter, recoveryLimiter } = require('../middleware/rateLimiters');
+
+router.use('/register', registerLimiter);
+router.use('/login', loginLimiter);
+router.use('/verify-user', recoveryLimiter);
+router.use('/forgot-password', recoveryLimiter);
+router.use('/reset-password', recoveryLimiter);
 
 // Register
 router.post('/register', async (req, res) => {
@@ -17,7 +25,8 @@ router.post('/register', async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    // Public self-registration only allows 'citizen' role to prevent privilege escalation
+    // Strict security control: public registration only creates Citizen accounts.
+    // Worker and Administrator accounts must be provisioned by an authenticated Admin.
     const assignedRole = 'citizen';
 
     user = new User({
@@ -30,7 +39,7 @@ router.post('/register', async (req, res) => {
     
     await user.save();
 
-    const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET || 'secret', {
+    const token = jwt.sign({ id: user._id, role: user.role }, getJwtSecret(), {
       expiresIn: process.env.JWT_EXPIRES_IN || '7d',
     });
 
@@ -77,7 +86,7 @@ router.post('/login', async (req, res) => {
     user.lastLogin = new Date();
     await user.save();
 
-    const token = jwt.sign({ id: user._id, email: user.email, role: user.role }, process.env.JWT_SECRET || 'secret', {
+    const token = jwt.sign({ id: user._id, email: user.email, role: user.role }, getJwtSecret(), {
       expiresIn: process.env.JWT_EXPIRES_IN || '7d',
     });
 

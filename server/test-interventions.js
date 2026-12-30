@@ -5,9 +5,64 @@ const { getCurrentInterventionMetrics } = require('./services/interventionEvalua
 const InterventionOutcome = require('./models/InterventionOutcome');
 const Issue = require('./models/Issue');
 
+const fs = require('fs');
+const path = require('path');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+
+const localCachedBinary = path.join(__dirname, 'node_modules', '.cache', 'mongodb-memory-server', 'mongod-x64-win32-8.2.6.exe');
+if (fs.existsSync(localCachedBinary) && !process.env.MONGOMS_SYSTEM_BINARY) {
+    process.env.MONGOMS_SYSTEM_BINARY = localCachedBinary;
+}
+
 async function runTests() {
-    console.log("Connecting to Database...");
-    await mongoose.connect(process.env.MONGO_URI);
+    let memServer = null;
+    if (process.env.USE_ATLAS_URI === 'true' && process.env.MONGO_URI) {
+        console.log("Connecting to Configured Database...");
+        await mongoose.connect(process.env.MONGO_URI);
+    } else {
+        memServer = await MongoMemoryServer.create();
+        await mongoose.connect(memServer.getUri());
+        console.log("Connected to Isolated MongoMemoryServer for Testing.");
+    }
+
+    const User = require('./models/User');
+    const existingCount = await Issue.countDocuments();
+    if (existingCount === 0) {
+        const testUser = await User.create({
+            name: 'Intervention Test Admin',
+            email: `int-test-${Date.now()}@example.com`,
+            password: 'hashedpassword123',
+            role: 'admin'
+        });
+        await Issue.create([
+            {
+                title: 'Isolated Test Pothole',
+                description: 'Critical road hazard fixture for intervention test',
+                location: '100 Test Junction, Bengaluru',
+                locationName: 'Test Junction',
+                department: 'Roads',
+                category: 'Potholes',
+                priority: 'urgent',
+                priorityScore: 88,
+                status: 'reported',
+                coordinates: { type: 'Point', coordinates: [77.5946, 12.9716] },
+                createdBy: testUser._id
+            },
+            {
+                title: 'Isolated Test Drain Blockage',
+                description: 'Storm drain fixture for optimization test',
+                location: '200 Test Cross, Bengaluru',
+                locationName: 'Test Cross',
+                department: 'Drainage issues',
+                category: 'Drainage issues',
+                priority: 'high',
+                priorityScore: 76,
+                status: 'verified',
+                coordinates: { type: 'Point', coordinates: [77.6001, 12.9752] },
+                createdBy: testUser._id
+            }
+        ]);
+    }
     
     console.log("\n=============================================");
     console.log("TESTING SPRINT 7: INTERVENTION OPTIMIZATION & EVALUATION");
@@ -88,17 +143,20 @@ async function runTests() {
                 console.log(`   Observed risk change: ${riskReduction < 0 ? 'INCREASE' : 'REDUCTION'} of ${Math.abs(riskReduction)} points.`);
                 console.log(`   Training Eligible: ${outcome.trainingEligible}`);
             } catch(e) {
-                console.log("   [SKIPPED] Could not evaluate due to active issue status logic in test.", e.message);
+                throw new Error("Intervention evaluation failed inside isolated fixture: " + e.message);
             }
+        } else {
+            throw new Error("No intervention candidates generated or selected in isolated test.");
         }
 
         console.log("\nAll Tests Executed Successfully!");
 
     } catch (err) {
         console.error("Test failed:", err);
+        process.exitCode = 1;
     } finally {
-        // Clean up test data if necessary, or just close connection
-        mongoose.connection.close();
+        await mongoose.connection.close();
+        if (memServer) await memServer.stop();
     }
 }
 

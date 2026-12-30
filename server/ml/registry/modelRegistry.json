@@ -1,0 +1,409 @@
+{
+  "schemaVersion": "2.0.0",
+  "updatedAt": "2026-12-27T06:22:10.426846+00:00",
+  "auditTrail": [
+    {
+      "timestamp": "2026-12-27T06:22:10.426846+00:00",
+      "action": "M4_M5_INITIAL_REGISTRY_BOOTSTRAP",
+      "actor": "ML_Validation_Auditor",
+      "reason": "Registered frozen v1 baselines (remediation flagged), leak-free calibrated v2 bundles (SHADOW_MODE_ELIGIBLE / RESEARCH_VALIDATED), and preserved local RF LOW_CONFIDENCE + DQN 0/50 safety gates."
+    }
+  ],
+  "models": [
+    {
+      "modelId": "bbmp-ward-surge-v2",
+      "modelVersion": "2.0.0",
+      "task": "Ward-level weekly complaint surge (>=2) & demand forecasting",
+      "algorithm": "RandomForestClassifier (Calibrated Isotonic) + XGBRegressor",
+      "dataSource": "PUBLIC_HISTORICAL_BBMP",
+      "geographicScope": "Bengaluru BBMP (1,880 pre-cutoff ward-category pairs)",
+      "artifactPath": "D:\\CSP-V2\\CivicConnect_Datasets\\08_Trained_Models\\v2\\bbmp_ward_v2_bundle.joblib",
+      "artifactChecksum": "f98a1ad32d7f921aed00f179c70697731f591796f86cde9ec97e6dafd74a3486",
+      "datasetFingerprint": "ad04556d27936b9f8c5dc96ebc60b7753f615672e0615630059f967071c344bc",
+      "featureSchemaVersion": "bbmp_ward_v2",
+      "predictionHorizon": "7 days (next ISO week)",
+      "trainingTimestamp": "2026-12-27T06:18:12.975184+00:00",
+      "validationTimestamp": "2026-12-27T06:18:12.975184+00:00",
+      "rollbackTargetModelId": "bbmp-ward-surge-v1",
+      "runtime": {
+        "engine": "python_joblib",
+        "enabled": true
+      },
+      "metrics": {
+        "rf_roc_auc": 0.9253,
+        "rf_pr_auc": 0.8809,
+        "rf_f1_tuned": 0.7925,
+        "rf_balanced_accuracy": 0.8469,
+        "rf_ece_calibrated": 0.02064,
+        "xgb_reg_mae": 1.6973,
+        "roll4_baseline_mae": 1.7182
+      },
+      "limitations": [
+        "Ward-level granularity only; cannot predict arbitrary GPS points or unmapped sub-ward locations.",
+        "Restricted to 1,880 ward-category pairs with >=10 pre-2024-07-01 complaints.",
+        "XGB regressor improves MAE over rolling-4w baseline modestly (1.6973 vs 1.7182); monitor seasonal shifts (Aug-Oct 2026).",
+        "Trained on historical BBMP records; ineligible for autonomous production execution without real CivicConnect field observation."
+      ],
+      "approvalStatus": "SHADOW_MODE_ELIGIBLE",
+      "productionEligible": false
+    },
+    {
+      "modelId": "nyc-grid-risk-v2",
+      "modelVersion": "2.0.0",
+      "task": "250m spatial grid complaint surge risk (>=2 in 7d)",
+      "algorithm": "XGBClassifier (Calibrated Isotonic)",
+      "dataSource": "PUBLIC_HISTORICAL_NYC311",
+      "geographicScope": "New York City 250m Grids Only (Out-of-domain for Bengaluru)",
+      "artifactPath": "D:\\CSP-V2\\CivicConnect_Datasets\\08_Trained_Models\\v2\\nyc_grid_v2_bundle.joblib",
+      "artifactChecksum": "48a0b3b8f689d4973ea7fc3872c5b18aeacf0804164061b85e8a1d93be155522",
+      "datasetFingerprint": "cbfe2ec3184767157dd5976644ed4021b5aab56215bfb03ec7c6844df621a538",
+      "featureSchemaVersion": "nyc_grid_v2",
+      "predictionHorizon": "7 days",
+      "trainingTimestamp": "2026-12-27T06:18:12.975184+00:00",
+      "validationTimestamp": "2026-12-27T06:18:12.975184+00:00",
+      "rollbackTargetModelId": "nyc-grid-risk-v1",
+      "runtime": {
+        "engine": "python_joblib",
+        "enabled": true
+      },
+      "metrics": {
+        "xgb_roc_auc": 0.8535,
+        "xgb_pr_auc": 0.6443,
+        "xgb_f1_tuned": 0.6004,
+        "xgb_ece_calibrated": 0.0017
+      },
+      "limitations": [
+        "Strictly valid within NYC bounding box [40.48..40.92, -74.26..-73.70]; NEVER valid for Bengaluru.",
+        "Restricted to 4,548 pre-2024 grid-category pairs; regional accuracy drops in Staten Island (F1 0.2973 on v1 benchmark).",
+        "Cross-city research & shadow spatial reference only."
+      ],
+      "approvalStatus": "RESEARCH_VALIDATED",
+      "productionEligible": false
+    },
+    {
+      "modelId": "nyc-sla-72h-v2",
+      "modelVersion": "2.0.0",
+      "task": "72-hour municipal closure-delay risk classification (Censoring-Aware)",
+      "algorithm": "XGBClassifier (Calibrated Isotonic)",
+      "dataSource": "PUBLIC_HISTORICAL_NYC311",
+      "geographicScope": "New York City Agencies Only (NOT Bengaluru statutory SLAs)",
+      "artifactPath": "D:\\CSP-V2\\CivicConnect_Datasets\\08_Trained_Models\\v2\\nyc_sla_v2_bundle.joblib",
+      "artifactChecksum": "90818b2370f14a767dc61afcdacc4fe2ae42f26d0e536c5387204694e70e4c99",
+      "datasetFingerprint": "11f369e4922d235d865dedebd6d850fb5276670ebb9bdf3172d8c65b6162e793",
+      "featureSchemaVersion": "nyc_sla_v2",
+      "predictionHorizon": "72 hours from intake",
+      "trainingTimestamp": "2026-12-27T06:18:12.975184+00:00",
+      "validationTimestamp": "2026-12-27T06:18:12.975184+00:00",
+      "rollbackTargetModelId": "nyc-sla-72h-v1",
+      "runtime": {
+        "engine": "python_joblib",
+        "enabled": true
+      },
+      "metrics": {
+        "xgb_roc_auc": 0.95,
+        "xgb_pr_auc": 0.8014,
+        "xgb_f1_tuned": 0.7378,
+        "xgb_ece_calibrated": 0.0054
+      },
+      "limitations": [
+        "72h is a uniform empirical benchmark threshold, not every municipal statutory SLA.",
+        "Ticket closure represents administrative closure, not verified field repair quality.",
+        "Exact duration hour regressor permanently rejected (RMSE 782.23h heavy tail).",
+        "Trained on NYC 311 data; out-of-domain for Bengaluru municipal SLA enforcement."
+      ],
+      "approvalStatus": "RESEARCH_VALIDATED",
+      "productionEligible": false
+    },
+    {
+      "modelId": "nyc-structured-routing-v2",
+      "modelVersion": "2.0.0",
+      "task": "Structured 311 intake descriptor-to-agency routing (with OOV/margin abstention)",
+      "algorithm": "LinearSVC + Validation Margin Confidence Calibrator",
+      "dataSource": "PUBLIC_HISTORICAL_NYC311",
+      "geographicScope": "NYC 311 Structured Taxonomy Only",
+      "artifactPath": "D:\\CSP-V2\\CivicConnect_Datasets\\08_Trained_Models\\v2\\nyc_routing_v2_structured.joblib",
+      "artifactChecksum": "f03cbf50b7037140f4b00eb5b7611df69ff3bbca35096bb852843d789acb52be",
+      "datasetFingerprint": "b815f566bfd824dbe6fa543567f4ee88a1a16517441371598ac36af0dfd9ef8d",
+      "featureSchemaVersion": "nyc_routing_v2",
+      "predictionHorizon": "Instant intake triage",
+      "trainingTimestamp": "2026-12-27T06:18:12.975184+00:00",
+      "validationTimestamp": "2026-12-27T06:18:12.975184+00:00",
+      "rollbackTargetModelId": "nyc-routing-svc-v1",
+      "runtime": {
+        "engine": "python_joblib",
+        "enabled": true
+      },
+      "metrics": {
+        "structured_test_accuracy": 0.9992,
+        "structured_test_macro_f1": 0.9977
+      },
+      "limitations": [
+        "Classified strictly as STRUCTURED_INTAKE_ROUTING (98.58% 1-to-1 descriptor taxonomy purity in M4 ablation).",
+        "DO NOT claim 99.92% accuracy for arbitrary unstructured citizen complaints; unseen descriptors drop Macro-F1 to 0.8423.",
+        "Enforces OOV token gate & decision margin abstention (<0.15)."
+      ],
+      "approvalStatus": "RESEARCH_VALIDATED",
+      "productionEligible": false
+    },
+    {
+      "modelId": "bbmp-ward-surge-v1",
+      "modelVersion": "1.0.0-frozen",
+      "task": "BBMP v1 Frozen Baseline (Superseded by v2)",
+      "algorithm": "RandomForestClassifier / XGBRegressor",
+      "dataSource": "PUBLIC_HISTORICAL_BBMP",
+      "geographicScope": "Bengaluru BBMP (3,208 future-thresholded pairs)",
+      "artifactPath": "D:\\CSP-V2\\CivicConnect_Datasets\\08_Trained_Models\\bbmp_ward_demand_and_surge_bundle.joblib",
+      "artifactChecksum": "34dff9199ebbc205b60509683079274622b90e42ed8ef5121a4cb5e96c028d66",
+      "datasetFingerprint": "ad04556d27936b9f8c5dc96ebc60b7753f615672e0615630059f967071c344bc",
+      "featureSchemaVersion": "bbmp_ward_v1",
+      "predictionHorizon": "7 days",
+      "trainingTimestamp": "2026-12-26T00:00:00Z",
+      "validationTimestamp": "2026-12-27T06:22:10.426846+00:00",
+      "runtime": {
+        "engine": "python_joblib",
+        "enabled": false
+      },
+      "metrics": {
+        "roc_auc": 0.9241,
+        "f1": 0.7622,
+        "raw_ece": 0.13445
+      },
+      "limitations": [
+        "41.4% of pairs selected using future test-era threshold >=20; raw probabilities uncalibrated (ECE 0.13445). Superseded by bbmp-ward-surge-v2."
+      ],
+      "approvalStatus": "REQUIRES_RETRAINING",
+      "productionEligible": false
+    },
+    {
+      "modelId": "nyc-grid-risk-v1",
+      "modelVersion": "1.0.0-frozen",
+      "task": "NYC 250m Grid v1 Frozen Baseline (Superseded by v2)",
+      "algorithm": "XGBClassifier",
+      "dataSource": "PUBLIC_HISTORICAL_NYC311",
+      "geographicScope": "NYC 250m Grids",
+      "artifactPath": "D:\\CSP-V2\\CivicConnect_Datasets\\08_Trained_Models\\nyc_250m_grid_risk_bundle.joblib",
+      "artifactChecksum": "ca41a8ba577bc9d3f77715574b02693ed12646b19144c0bad2827086476554a7",
+      "datasetFingerprint": "cbfe2ec3184767157dd5976644ed4021b5aab56215bfb03ec7c6844df621a538",
+      "featureSchemaVersion": "nyc_grid_v1",
+      "predictionHorizon": "7 days",
+      "trainingTimestamp": "2026-12-26T00:00:00Z",
+      "validationTimestamp": "2026-12-27T06:22:10.426846+00:00",
+      "runtime": {
+        "engine": "python_joblib",
+        "enabled": false
+      },
+      "metrics": {
+        "roc_auc": 0.855,
+        "pr_auc": 0.6401,
+        "raw_ece": 0.20275
+      },
+      "limitations": [
+        "9.04% future survivorship pairs; uncalibrated raw probabilities (ECE 0.20275). Superseded by nyc-grid-risk-v2."
+      ],
+      "approvalStatus": "REQUIRES_RETRAINING",
+      "productionEligible": false
+    },
+    {
+      "modelId": "nyc-sla-72h-v1",
+      "modelVersion": "1.0.0-frozen",
+      "task": "NYC SLA & Exact Duration v1 Frozen Baseline",
+      "algorithm": "XGBClassifier + XGBRegressor",
+      "dataSource": "PUBLIC_HISTORICAL_NYC311",
+      "geographicScope": "NYC Agencies",
+      "artifactPath": "D:\\CSP-V2\\CivicConnect_Datasets\\08_Trained_Models\\nyc_sla_and_duration_bundle.joblib",
+      "artifactChecksum": "3f864598de187665cba4473c5508ed23ffb98fe2d01be31f9fc875e877ad02c3",
+      "datasetFingerprint": "11f369e4922d235d865dedebd6d850fb5276670ebb9bdf3172d8c65b6162e793",
+      "featureSchemaVersion": "nyc_sla_v1",
+      "predictionHorizon": "72h / exact hours",
+      "trainingTimestamp": "2026-12-26T00:00:00Z",
+      "validationTimestamp": "2026-12-27T06:22:10.426846+00:00",
+      "runtime": {
+        "engine": "python_joblib",
+        "enabled": false
+      },
+      "metrics": {
+        "xgb_roc_auc": 0.9496,
+        "dur_mae_hours": 170.75,
+        "dur_rmse_hours": 782.23
+      },
+      "limitations": [
+        "Exact duration regressor rejected (RMSE 782.23h); Train agency prior & right-censoring remediated in nyc-sla-72h-v2."
+      ],
+      "approvalStatus": "REQUIRES_RETRAINING",
+      "productionEligible": false
+    },
+    {
+      "modelId": "nyc-routing-svc-v1",
+      "modelVersion": "1.0.0-frozen",
+      "task": "NYC LinearSVC Intake Routing v1 Frozen Baseline",
+      "algorithm": "LinearSVC",
+      "dataSource": "PUBLIC_HISTORICAL_NYC311",
+      "geographicScope": "NYC Structured Taxonomy",
+      "artifactPath": "D:\\CSP-V2\\CivicConnect_Datasets\\08_Trained_Models\\nyc_intake_routing_svc.joblib",
+      "artifactChecksum": "de7f6c5224ef5a56b2980fc102ace9954be47a5cc906bd8ae214449653db74f2",
+      "datasetFingerprint": "b815f566bfd824dbe6fa543567f4ee88a1a16517441371598ac36af0dfd9ef8d",
+      "featureSchemaVersion": "nyc_routing_v1",
+      "predictionHorizon": "Instant",
+      "trainingTimestamp": "2026-12-26T00:00:00Z",
+      "validationTimestamp": "2026-12-27T06:22:10.426846+00:00",
+      "runtime": {
+        "engine": "python_joblib",
+        "enabled": false
+      },
+      "metrics": {
+        "accuracy": 0.9992,
+        "macro_f1": 0.9976,
+        "taxonomy_1to1_purity_pct": 98.58
+      },
+      "limitations": [
+        "Replicates deterministic taxonomy mapping; lacks OOV/margin abstention added in nyc-structured-routing-v2."
+      ],
+      "approvalStatus": "LOW_CONFIDENCE",
+      "productionEligible": false
+    },
+    {
+      "modelId": "civicconnect-rf-local-v1",
+      "modelVersion": "1.0.0",
+      "task": "Local 250m grid risk prediction on CivicConnect local operational issues",
+      "algorithm": "ml-random-forest (Node.js)",
+      "dataSource": "CIVICCONNECT_LOCAL_PILOT",
+      "geographicScope": "Local CivicConnect Pilot Database",
+      "artifactPath": "D:\\CSP-V2\\Civic-Issues-Reporting-Portal\\server\\ml\\artifacts\\model_v1.json",
+      "artifactChecksum": "7b7902f4fb4e4783a0607f8d967cf42f2e010994e910efeb692b166263e377ed",
+      "datasetFingerprint": "local_mongodb_154_windows",
+      "featureSchemaVersion": "local_rf_v1",
+      "predictionHorizon": "7 days",
+      "trainingTimestamp": "2026-12-27T04:12:01.340Z",
+      "validationTimestamp": "2026-12-27T04:12:01.340Z",
+      "runtime": {
+        "engine": "node_ml_random_forest",
+        "enabled": true
+      },
+      "metrics": {
+        "accuracy": 0.9677,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "specificity": 1,
+        "balancedAccuracy": 0.5,
+        "positiveSupport": 1,
+        "negativeSupport": 30,
+        "confusionMatrix": {
+          "tp": 0,
+          "tn": 30,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "limitations": [
+        "Severe positive-class scarcity (5 positive windows total; 0 positive windows in chronological test split; F1=0.00).",
+        "Preserved strictly as LOW_CONFIDENCE per M4/Task4 rules."
+      ],
+      "approvalStatus": "LOW_CONFIDENCE",
+      "productionEligible": false
+    },
+    {
+      "modelId": "civicconnect-dqn-v1",
+      "modelVersion": "dqn-v1",
+      "task": "Adaptive intervention action selection (Reinforcement Learning)",
+      "algorithm": "TensorFlow.js Deep Q-Network",
+      "dataSource": "LIVE_DATA_INTERVENTION_OUTCOMES",
+      "geographicScope": "CivicConnect Approved Municipal Interventions",
+      "artifactPath": null,
+      "artifactChecksum": null,
+      "datasetFingerprint": "eligible_transitions_0_of_50",
+      "featureSchemaVersion": "state-v2",
+      "predictionHorizon": "Post-intervention observation window",
+      "trainingTimestamp": null,
+      "validationTimestamp": "2026-12-27T06:22:10.426846+00:00",
+      "runtime": {
+        "engine": "tfjs_dqn",
+        "enabled": false
+      },
+      "metrics": {
+        "eligibleTransitions": 0,
+        "requiredMinimum": 50
+      },
+      "limitations": [
+        "Production RL readiness gate requires >=50 genuine non-seeded, human-approved LIVE_DATA transitions.",
+        "Currently 0/50 eligible transitions (INSUFFICIENT_DATA / NOT_TRAINED)."
+      ],
+      "approvalStatus": "NOT_APPLICABLE",
+      "productionEligible": false
+    },
+    {
+      "modelId": "hist-bbmp-double-dqn-v1",
+      "modelVersion": "1.0.0",
+      "modelType": "DOUBLE_DQN",
+      "task": "Bengaluru ward weekly resource allocation & preventive scheduling (Research Shadow Only)",
+      "algorithm": "Double Deep Q-Network (PyTorch 16->128->128->7, Action Masked)",
+      "trainingSource": "HISTORICAL_DATA_DRIVEN_SIMULATION",
+      "dataSource": "PUBLIC_HISTORICAL_BBMP",
+      "geographicScope": "Bengaluru BBMP Wards Only (1,880 pre-cutoff pairs)",
+      "artifactPath": "D:\\CSP-V2\\Civic-Issues-Reporting-Portal\\server\\ml\\models\\historical_dqn_research\\BBMP_DoubleDQN\\weights.pt",
+      "artifactChecksum": "e7268f9b1cfcebd5b326e646894916f2e2284478271cdb49899d3549a3f966f0",
+      "datasetFingerprint": "bbmp_ward_category_weekly_v2_pre20240701",
+      "featureSchemaVersion": "state-hist-v2",
+      "actionSchemaVersion": "action-hist-v2",
+      "predictionHorizon": "12-week rolling horizon",
+      "trainingTimestamp": "2026-12-27T15:42:06Z",
+      "validationTimestamp": "2026-12-27T15:42:06Z",
+      "runtime": {
+        "engine": "python_pytorch",
+        "enabled": true
+      },
+      "metrics": {
+        "cross_seed_holdout_mean_reward": 8.3916,
+        "cross_seed_holdout_std_reward": 0.4726,
+        "rule_based_holdout_reward": 4.7078,
+        "backlog_reduction_pct": 94.75,
+        "sla_compliance_pct": 64.74,
+        "constraint_violation_rate": 0.0
+      },
+      "limitations": [
+        "Trained exclusively in historical-arrival simulation with parameterized intervention assumptions (productionEligible=false).",
+        "Read-only research/shadow evaluation ONLY; never bypasses the 0/50 genuine municipal transition gate."
+      ],
+      "approvalStatus": "RESEARCH_VALIDATED",
+      "productionEligible": false,
+      "executionAllowed": false
+    },
+    {
+      "modelId": "hist-nyc-double-dqn-v1",
+      "modelVersion": "1.0.0",
+      "modelType": "DOUBLE_DQN",
+      "task": "NYC 250m grid weekly resource allocation & SLA triage (Research Shadow Only)",
+      "algorithm": "Double Deep Q-Network (PyTorch 16->128->128->7, Action Masked)",
+      "trainingSource": "HISTORICAL_DATA_DRIVEN_SIMULATION",
+      "dataSource": "PUBLIC_HISTORICAL_NYC311",
+      "geographicScope": "New York City 250m Grids Only (Out-of-domain for Bengaluru)",
+      "artifactPath": "D:\\CSP-V2\\Civic-Issues-Reporting-Portal\\server\\ml\\models\\historical_dqn_research\\NYC_DoubleDQN\\weights.pt",
+      "artifactChecksum": "8211179e07fd5dca7101088f9a54d28fcfa7af4e94ad21b46b12cdda299db1fb",
+      "datasetFingerprint": "nyc_grid_category_weekly_v2_pre2024",
+      "featureSchemaVersion": "state-hist-v2",
+      "actionSchemaVersion": "action-hist-v2",
+      "predictionHorizon": "12-week rolling horizon",
+      "trainingTimestamp": "2026-12-27T15:42:06Z",
+      "validationTimestamp": "2026-12-27T15:42:06Z",
+      "runtime": {
+        "engine": "python_pytorch",
+        "enabled": true
+      },
+      "metrics": {
+        "cross_seed_holdout_mean_reward": 14.7784,
+        "cross_seed_holdout_std_reward": 0.0704,
+        "rule_based_holdout_reward": 13.7469,
+        "backlog_reduction_pct": 98.99,
+        "sla_compliance_pct": 84.21,
+        "constraint_violation_rate": 0.0
+      },
+      "limitations": [
+        "Trained exclusively in NYC historical-arrival simulation with censoring-aware SLA parameters (productionEligible=false).",
+        "Strict NYC geographic scope; read-only research/shadow evaluation ONLY."
+      ],
+      "approvalStatus": "RESEARCH_VALIDATED",
+      "productionEligible": false,
+      "executionAllowed": false
+    }
+  ]
+}

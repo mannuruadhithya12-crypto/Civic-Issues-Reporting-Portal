@@ -1,0 +1,18 @@
+# Exclude heavy, sensitive, or non-runtime assets from container build contexts
+.git/
+node_modules/
+**/node_modules/
+.env
+**/.env
+.env.*
+!**/.env.example
+*.log
+documentation/
+**/Screenshots/
+**/Execution_Logs/
+server/data/
+server/uploads/*
+!server/uploads/.gitkeep
+server/test-*.js
+client/build/
+CivicConnect_Datasets/

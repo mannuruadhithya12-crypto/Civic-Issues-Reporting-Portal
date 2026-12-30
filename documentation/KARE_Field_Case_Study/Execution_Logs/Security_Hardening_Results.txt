@@ -1,0 +1,32 @@
+[dotenv@17.2.3] injecting env (6) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+======================================================================
+  CIVICCONNECT: FINAL SCOPED SECURITY HARDENING VERIFICATION
+======================================================================
+node.exe : ❌ Environment validation failed:
+At line:1 char:554
++ ... tringBuilder; foreach ($s in $suites) { $out = & node $s 2>&1 | Out-S ...
++                                                    ~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (❌ Environment validation failed::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   - JWT_SECRET must be at least 32 characters long in production.
+❌ Environment validation failed:
+   - JWT_SECRET uses an insecure default development secret in production.
+   - JWT_SECRET must be at least 32 characters long in production.
+❌ Environment validation failed:
+   - JWT_SECRET is missing. Authentication cannot function securely without a secret key.
+⚠️ Environment validation warnings:
+   - CORS_ORIGIN is not specified in production; defaulting to localhost origins.
+  ✓ PASS: 1. validateEnv rejects short (<32 char), missing, or default JWT_SECRET in production
+❌ Environment validation failed:
+   - TRUST_PROXY_HOPS ("true") must be an integer between 0 and 5 (never boolean "true").
+  ✓ PASS: 2. validateEnv rejects boolean TRUST_PROXY_HOPS="true" in production
+  ✓ PASS: 3. Server .env JWT_SECRET is configured with >= 64 random chars without printing secret
+  ✓ PASS: 4. Helmet sets security headers & Leaflet/OSM/Open-Meteo compatible CSP cleanly
+  ✓ PASS: 5. Rejects unauthenticated requests, malformed/tampered JWT, and expired JWT with 401
+  ✓ PASS: 6. Preserves RBAC: Citizen/Worker rejected (403) on Admin routes; Admin succeeds (200); suspended blocked (403)
+  ✓ PASS: 7. Invalid login credentials return 401 & repeated attempts with spoofed X-Forwarded-For STILL trigger HTTP 429
+  ✓ PASS: 8. Registration endpoint locks role to citizen AND rate-limits repeated attempts (HTTP 429)
+  ✓ PASS: 9. Password recovery (/forgot-password & /reset-password) enforces generic response & HTTP 429 throttle
+
+SECURITY HARDENING SUITE SUMMARY: 9 PASSED, 0 FAILED

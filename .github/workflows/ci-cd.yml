@@ -1,0 +1,87 @@
+name: CivicConnect CI/CD & Release Pipeline (M12.12)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  frontend-verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: CI=true npx react-scripts test --watchAll=false
+      - run: CI=true npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: civicconnect-client-build
+          path: client/build
+          retention-days: 14
+
+  backend-ml-security-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: server/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Backend & Python ML Dependencies
+        run: |
+          cd server && npm ci
+          pip install -r ml/requirements.txt
+      - name: Verify Python Inference Syntax & Registry Schema
+        run: |
+          python -m py_compile server/ml/inference_service.py
+          node -e "const r=require('./server/services/modelRegistryService').loadRegistry(); console.log('Registry schema:', r.schemaVersion, 'models:', r.models.length)"
+      - name: Run Security, Fail-Fast, Lifecycle & Governance Tests (Isolated MemoryServer)
+        env:
+          JWT_SECRET: ci_ephemeral_high_entropy_key_do_not_use_in_production_64chars_ok
+          GEMINI_ENABLED: 'false'
+        run: |
+          cd server
+          node test-security-hardening.js
+          node test-security-and-duplicates.js
+          node test-m10-inference-lifecycle.js
+          node test-dqn.js
+
+  secret-and-container-config-audit:
+    runs-on: ubuntu-latest
+    needs: [frontend-verify, backend-ml-security-verify]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify No Tracked Secrets
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$'; then echo "Tracked .env detected!"; exit 1; fi
+          ! grep -rnE "AIza[0-9A-Za-z\-_]{20,}|mongodb\+srv://[^\"'<]+" client/src server/ --exclude-dir=node_modules --exclude=.env
+      - name: Validate Docker Compose & Dockerfiles
+        run: |
+          docker compose config -q
+
+  release-approval-gate:
+    runs-on: ubuntu-latest
+    needs: [secret-and-container-config-audit]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    environment: production-approval
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record Release Metadata (Manual Gate Approved)
+        run: |
+          echo "Release Commit: ${{ github.sha }}"
+          echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "Manual production release gate approved. External Atlas URI & artifacts must remain validated."

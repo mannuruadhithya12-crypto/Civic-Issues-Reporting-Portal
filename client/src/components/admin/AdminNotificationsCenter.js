@@ -1,721 +1,388 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
+import {
+    PageHeader,
+    MetricCard,
+    FilterBar,
+    SearchInput,
+    Pagination,
+    DetailDrawer,
+    StatusBadge,
+    PriorityBadge,
+    EmptyState,
+    ErrorState,
+    LoadingSkeleton,
+    Toast
+} from '../ui';
+import { BellIcon, CheckCircleIcon, RefreshIcon, AlertTriangleIcon, UsersIcon, ClipboardIcon } from '../ui/Icons';
 
-// SVG Sparkline Component
-const Sparkline = ({ data = [10, 15, 12, 18, 22, 25, 30], color = '#2563eb' }) => {
-    const min = Math.min(...data);
-    const max = Math.max(...data) || 1;
-    const points = data.map((val, idx) => {
-        const x = (idx / (data.length - 1)) * 80;
-        const y = 30 - ((val - min) / (max - min || 1)) * 24;
-        return `${x},${y}`;
-    }).join(' ');
+const READABLE_TYPES = {
+    issue_created: 'New Civic Issue Reported',
+    issue_verified: 'Issue Verified',
+    issue_assigned: 'Worker Assigned',
+    issue_in_progress: 'Work Started',
+    issue_resolved: 'Issue Resolved',
+    issue_rejected: 'Issue Rejected',
+    sla_breach: 'SLA Deadline Breached',
+    sla_warning: 'SLA Deadline Approaching',
+    worker_blocker: 'Field Blocker Escalated',
+    status_update: 'Status Updated'
+};
 
-    return (
-        <svg width="85" height="32" viewBox="0 0 80 30" style={{ overflow: 'visible' }}>
-            <polyline
-                fill="none"
-                stroke={color}
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={points}
-            />
-        </svg>
-    );
+const formatReadableEvent = (n) => {
+    if (n.title && !n.title.includes('.') && !n.title.includes('_')) return n.title;
+    const raw = (n.eventType || n.type || n.title || '').toLowerCase().replace(/\./g, '_');
+    return READABLE_TYPES[raw] || n.title || 'System Notification';
+};
+
+const groupByDate = (items) => {
+    const groups = new Map();
+    const todayStr = new Date().toDateString();
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayStr = yesterday.toDateString();
+
+    items.forEach((item) => {
+        const dt = item.createdAt ? new Date(item.createdAt) : new Date();
+        const keyStr = dt.toDateString();
+        const label = keyStr === todayStr ? 'Today' : keyStr === yesterdayStr ? 'Yesterday' : dt.toLocaleDateString();
+        if (!groups.has(label)) groups.set(label, []);
+        groups.get(label).push(item);
+    });
+    return Array.from(groups.entries());
 };
 
 const AdminNotificationsCenter = () => {
     const navigate = useNavigate();
 
-    // Data state
-    const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [refreshing, setRefreshing] = useState(false);
-    const [workersList, setWorkersList] = useState([]);
-    const [selectedNotification, setSelectedNotification] = useState(null);
-    const [lastRefreshed, setLastRefreshed] = useState(new Date());
+    const [error, setError] = useState(null);
+    const [kpis, setKpis] = useState({ total: { count: 0 }, unread: { count: 0 }, highPriority: { count: 0 }, workers: { count: 0 } });
+    const [notifications, setNotifications] = useState([]);
+    const [pagination, setPagination] = useState({ totalItems: 0, totalPages: 1, currentPage: 1, pageSize: 12 });
 
-    // Filters & Pagination State
-    const [activeTab, setActiveTab] = useState('all'); // all, civic, operations, workers, system, announcements
-    const [searchQuery, setSearchQuery] = useState('');
+    const [category, setCategory] = useState('All');
+    const [statusFilter, setStatusFilter] = useState('all');
     const [priorityFilter, setPriorityFilter] = useState('all');
-    const [sortOption, setSortOption] = useState('newest');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [showFilterDropdown, setShowFilterDropdown] = useState(false);
+    const [search, setSearch] = useState('');
+    const [sortBy, setSortBy] = useState('newest');
+    const [page, setPage] = useState(1);
 
-    // Action Modals State
-    const [modalState, setModalState] = useState({ type: null, data: null }); // 'assign', 'comment', 'settings'
+    const [selected, setSelected] = useState(null);
     const [commentText, setCommentText] = useState('');
-    const [selectedWorkerId, setSelectedWorkerId] = useState('');
+    const [toast, setToast] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
 
-    // Fetch Backend Data
-    const fetchCenterData = useCallback(async (isManual = false) => {
-        if (isManual) setRefreshing(true);
-        else setLoading(true);
+    const searchRef = useRef(search);
+    searchRef.current = search;
 
+    const fetchNotifications = useCallback(async (targetPage = page) => {
+        setLoading(true);
+        setError(null);
         try {
-            const queryParams = new URLSearchParams({
-                category: activeTab,
-                search: searchQuery.trim(),
-                priority: priorityFilter,
-                sort: sortOption,
-                page: currentPage,
-                limit: 10
-            }).toString();
-
-            const [centerRes, workersRes] = await Promise.all([
-                api.get(`/admin/notifications/center?${queryParams}`),
-                api.get('/admin/workers')
-            ]);
-
-            if (centerRes.data && centerRes.data.data) {
-                const resData = centerRes.data.data;
-                setData(resData);
-                if (resData.notifications && resData.notifications.length > 0) {
-                    if (!selectedNotification) {
-                        setSelectedNotification(resData.notifications[0]);
-                    } else {
-                        // Refresh selected notification reference
-                        const updated = resData.notifications.find(n => n._id === selectedNotification._id);
-                        if (updated) setSelectedNotification(updated);
-                    }
+            const res = await api.get('/admin/notifications/center', {
+                params: {
+                    category: category === 'All' ? undefined : category,
+                    status: statusFilter === 'all' ? undefined : statusFilter,
+                    priority: priorityFilter === 'all' ? undefined : priorityFilter,
+                    search: searchRef.current.trim() || undefined,
+                    page: targetPage,
+                    limit: 12
                 }
-            }
-            if (workersRes.data) {
-                setWorkersList(workersRes.data);
-            }
-            setLastRefreshed(new Date());
+            });
+            const data = res?.data?.data || {};
+            setKpis(data.kpis || { total: { count: 0 }, unread: { count: 0 }, highPriority: { count: 0 }, workers: { count: 0 } });
+            setNotifications(Array.isArray(data.notifications) ? data.notifications : []);
+            setPagination(data.pagination || { totalItems: 0, totalPages: 1, currentPage: targetPage, pageSize: 12 });
         } catch (err) {
-            console.error('Error fetching Admin Notifications Center:', err);
+            setError(err?.response?.data?.message || 'Unable to load notifications center.');
         } finally {
             setLoading(false);
-            setRefreshing(false);
         }
-    }, [activeTab, searchQuery, priorityFilter, sortOption, currentPage]);
+    }, [category, statusFilter, priorityFilter, page]);
 
     useEffect(() => {
-        fetchCenterData();
-    }, [fetchCenterData]);
+        fetchNotifications(page);
+    }, [fetchNotifications, page]);
 
-    // Action Handlers
-    const handleMarkAsRead = async (id, e) => {
-        if (e) e.stopPropagation();
+    const sortedItems = useMemo(() => {
+        const list = [...notifications];
+        if (sortBy === 'oldest') {
+            return list.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+        }
+        return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }, [notifications, sortBy]);
+
+    const grouped = useMemo(() => groupByDate(sortedItems), [sortedItems]);
+
+    const handleMarkRead = async (id) => {
         try {
             await api.patch(`/notifications/${id}/read`);
-            fetchCenterData(true);
+            setNotifications((prev) => prev.map((n) => (n._id === id ? { ...n, read: true } : n)));
+            setKpis((prev) => ({
+                ...prev,
+                unread: { count: Math.max(0, (prev.unread?.count || 0) - 1) }
+            }));
+            if (selected?._id === id) setSelected((prev) => ({ ...prev, read: true }));
+            window.dispatchEvent(new CustomEvent('notificationsUpdated'));
         } catch (err) {
-            console.error('Error marking as read:', err);
+            setToast({ type: 'error', message: err?.response?.data?.message || 'Failed to mark as read.' });
         }
     };
 
-    const handleMarkAllAsRead = async () => {
+    const handleMarkAllRead = async () => {
         try {
             await api.patch('/notifications/read-all');
-            fetchCenterData(true);
+            setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+            setKpis((prev) => ({ ...prev, unread: { count: 0 } }));
+            setToast({ type: 'success', message: 'All notifications marked as read.' });
+            window.dispatchEvent(new CustomEvent('notificationsUpdated'));
         } catch (err) {
-            console.error('Error marking all as read:', err);
+            setToast({ type: 'error', message: err?.response?.data?.message || 'Failed to update notifications.' });
         }
     };
 
-    const handleNotificationSelect = (n) => {
-        setSelectedNotification(n);
-        if (!n.read) {
-            handleMarkAsRead(n._id);
-        }
-    };
-
-    const handleAddCommentSubmit = async (e) => {
+    const handleAddAdminComment = async (e) => {
         e.preventDefault();
-        if (!selectedNotification?.issue?._id || !commentText.trim()) return;
-
+        if (!selected?.issue?._id && !selected?.issueId) return;
+        if (!commentText.trim()) return;
+        setSubmitting(true);
         try {
             await api.post('/admin/notifications/comment', {
-                issueId: selectedNotification.issue._id,
+                issueId: selected.issue?._id || selected.issueId,
                 comment: commentText.trim()
             });
             setCommentText('');
-            setModalState({ type: null, data: null });
-            fetchCenterData(true);
+            setToast({ type: 'success', message: 'Admin note added to linked issue.' });
         } catch (err) {
-            alert(err.response?.data?.message || 'Failed to add comment');
+            setToast({ type: 'error', message: err?.response?.data?.message || 'Unable to post comment.' });
+        } finally {
+            setSubmitting(false);
         }
     };
 
-    const handleAssignWorkerSubmit = async (e) => {
-        e.preventDefault();
-        if (!selectedNotification?.issue?._id || !selectedWorkerId) return;
-
-        try {
-            await api.post('/admin/notifications/assign-worker', {
-                issueId: selectedNotification.issue._id,
-                workerId: selectedWorkerId
-            });
-            setSelectedWorkerId('');
-            setModalState({ type: null, data: null });
-            fetchCenterData(true);
-        } catch (err) {
-            alert(err.response?.data?.message || 'Failed to assign worker');
-        }
-    };
-
-    if (loading && !data) {
-        return (
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px' }}>
-                <div style={{ width: '40px', height: '40px', border: '4px solid #cbd5e1', borderTopColor: '#2563eb', borderRadius: '50%', animation: 'spin 1s linear infinite' }}></div>
-            </div>
-        );
-    }
-
-    const {
-        kpis = {},
-        categoryCounts = {},
-        notifications = [],
-        pagination = { totalItems: 0, totalPages: 1, currentPage: 1, showingStart: 0, showingEnd: 0 }
-    } = data || {};
-
-    const getIconForNotification = (category, type) => {
-        switch ((category || '').toLowerCase()) {
-            case 'civic issues':
-            case 'civic':
-                return { icon: '⚠️', bg: '#fee2e2', color: '#dc2626' };
-            case 'workers':
-                return { icon: '👷', bg: '#fef3c7', color: '#d97706' };
-            case 'operations':
-                return { icon: '🚚', bg: '#e0f2fe', color: '#0284c7' };
-            case 'announcements':
-                return { icon: '📢', bg: '#fef3c7', color: '#d97706' };
-            case 'system':
-            default:
-                return { icon: '⚙️', bg: '#f1f5f9', color: '#475569' };
-        }
-    };
+    const hasFilters = category !== 'All' || statusFilter !== 'all' || priorityFilter !== 'all' || search.trim() !== '';
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', fontFamily: 'Inter, system-ui, sans-serif', color: '#0f172a', paddingBottom: '40px' }}>
-            
-            {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#ffffff', padding: '16px 24px', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    <div style={{ width: '44px', height: '44px', borderRadius: '10px', backgroundColor: '#eff6ff', border: '1px solid #bfdbfe', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', color: '#2563eb' }}>
-                        🔔
-                    </div>
-                    <div>
-                        <h1 style={{ fontSize: '22px', fontWeight: '800', color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>Notifications</h1>
-                        <p style={{ color: '#64748b', margin: '2px 0 0 0', fontSize: '13px' }}>Monitor and manage important civic, operational, worker, and system notifications.</p>
-                    </div>
-                </div>
+        <div className="cc-page">
+            <Toast toast={toast} onDismiss={() => setToast(null)} />
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{ padding: '8px 14px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', fontSize: '12px', color: '#475569', fontWeight: '600' }}>
-                        📅 {lastRefreshed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} {lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </div>
-                    <button
-                        onClick={() => fetchCenterData(true)}
-                        disabled={refreshing}
-                        style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', fontWeight: '600', color: '#334155', cursor: 'pointer' }}
-                    >
-                        🔄 {refreshing ? 'Refreshing...' : 'Refresh'}
-                    </button>
-                    <button
-                        onClick={handleMarkAllAsRead}
-                        style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', fontWeight: '600', color: '#2563eb', cursor: 'pointer' }}
-                    >
-                        ✓ Mark All as Read
-                    </button>
-                    <button
-                        onClick={() => navigate('/admin/settings')}
-                        style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '13px', fontWeight: '600', color: '#475569', cursor: 'pointer' }}
-                    >
-                        ⚙ Notification Settings
-                    </button>
-                </div>
-            </div>
-
-            {/* KPI Cards Row (5 Cards) */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '16px' }}>
-                
-                {/* 1. Unread */}
-                <div onClick={() => { setActiveTab('all'); setPriorityFilter('all'); }} style={{ cursor: 'pointer', backgroundColor: '#ffffff', borderRadius: '12px', padding: '16px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#eff6ff', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>🔔</div>
-                        <Sparkline data={kpis.unread?.sparkline} color="#2563eb" />
-                    </div>
-                    <div style={{ marginTop: '12px' }}>
-                        <div style={{ fontSize: '28px', fontWeight: '800', color: '#0f172a' }}>{kpis.unread?.count || 0}</div>
-                        <div style={{ fontSize: '12px', fontWeight: '600', color: '#475569' }}>Unread</div>
-                        <div style={{ fontSize: '11px', color: '#2563eb', fontWeight: '600', marginTop: '2px' }}>{kpis.unread?.trend}</div>
-                    </div>
-                </div>
-
-                {/* 2. Total Notifications */}
-                <div onClick={() => setActiveTab('all')} style={{ cursor: 'pointer', backgroundColor: '#ffffff', borderRadius: '12px', padding: '16px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#e0f2fe', color: '#0284c7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>📄</div>
-                        <Sparkline data={kpis.total?.sparkline} color="#0284c7" />
-                    </div>
-                    <div style={{ marginTop: '12px' }}>
-                        <div style={{ fontSize: '28px', fontWeight: '800', color: '#0f172a' }}>{kpis.total?.count || 0}</div>
-                        <div style={{ fontSize: '12px', fontWeight: '600', color: '#475569' }}>Total Notifications</div>
-                        <div style={{ fontSize: '11px', color: '#0284c7', fontWeight: '600', marginTop: '2px' }}>{kpis.total?.trend}</div>
-                    </div>
-                </div>
-
-                {/* 3. High Priority */}
-                <div onClick={() => setPriorityFilter('high')} style={{ cursor: 'pointer', backgroundColor: '#ffffff', borderRadius: '12px', padding: '16px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#fee2e2', color: '#dc2626', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>⚠️</div>
-                        <Sparkline data={kpis.highPriority?.sparkline} color="#dc2626" />
-                    </div>
-                    <div style={{ marginTop: '12px' }}>
-                        <div style={{ fontSize: '28px', fontWeight: '800', color: '#0f172a' }}>{kpis.highPriority?.count || 0}</div>
-                        <div style={{ fontSize: '12px', fontWeight: '600', color: '#475569' }}>High Priority</div>
-                        <div style={{ fontSize: '11px', color: '#dc2626', fontWeight: '600', marginTop: '2px' }}>{kpis.highPriority?.trend}</div>
-                    </div>
-                </div>
-
-                {/* 4. Worker Related */}
-                <div onClick={() => setActiveTab('workers')} style={{ cursor: 'pointer', backgroundColor: '#ffffff', borderRadius: '12px', padding: '16px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#fef3c7', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>👥</div>
-                        <Sparkline data={kpis.workerRelated?.sparkline} color="#d97706" />
-                    </div>
-                    <div style={{ marginTop: '12px' }}>
-                        <div style={{ fontSize: '28px', fontWeight: '800', color: '#0f172a' }}>{kpis.workerRelated?.count || 0}</div>
-                        <div style={{ fontSize: '12px', fontWeight: '600', color: '#475569' }}>Worker Related</div>
-                        <div style={{ fontSize: '11px', color: '#d97706', fontWeight: '600', marginTop: '2px' }}>{kpis.workerRelated?.trend}</div>
-                    </div>
-                </div>
-
-                {/* 5. Announcements */}
-                <div onClick={() => setActiveTab('announcements')} style={{ cursor: 'pointer', backgroundColor: '#ffffff', borderRadius: '12px', padding: '16px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#fef3c7', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>📣</div>
-                        <Sparkline data={kpis.announcements?.sparkline} color="#d97706" />
-                    </div>
-                    <div style={{ marginTop: '12px' }}>
-                        <div style={{ fontSize: '28px', fontWeight: '800', color: '#0f172a' }}>{kpis.announcements?.count || 0}</div>
-                        <div style={{ fontSize: '12px', fontWeight: '600', color: '#475569' }}>Announcements</div>
-                        <div style={{ fontSize: '11px', color: '#d97706', fontWeight: '600', marginTop: '2px' }}>{kpis.announcements?.trend}</div>
-                    </div>
-                </div>
-
-            </div>
-
-            {/* Category Pills & Filter Bar */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#ffffff', padding: '12px 20px', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-                
-                {/* Category Pills */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    {[
-                        { id: 'all', label: 'All', count: categoryCounts.all },
-                        { id: 'civic', label: 'Civic Issues', count: categoryCounts.civic },
-                        { id: 'operations', label: 'Operations', count: categoryCounts.operations },
-                        { id: 'workers', label: 'Workers', count: categoryCounts.workers },
-                        { id: 'system', label: 'System', count: categoryCounts.system },
-                        { id: 'announcements', label: 'Announcements', count: categoryCounts.announcements }
-                    ].map(tab => (
-                        <button
-                            key={tab.id}
-                            onClick={() => { setActiveTab(tab.id); setCurrentPage(1); }}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                padding: '6px 14px',
-                                borderRadius: '20px',
-                                fontSize: '12px',
-                                fontWeight: '600',
-                                border: activeTab === tab.id ? 'none' : '1px solid #e2e8f0',
-                                backgroundColor: activeTab === tab.id ? '#2563eb' : '#ffffff',
-                                color: activeTab === tab.id ? '#ffffff' : '#475569',
-                                cursor: 'pointer',
-                                transition: 'all 0.15s ease'
-                            }}
-                        >
-                            <span>{tab.label}</span>
-                            <span style={{
-                                padding: '2px 6px',
-                                borderRadius: '10px',
-                                fontSize: '10px',
-                                backgroundColor: activeTab === tab.id ? 'rgba(255,255,255,0.25)' : '#f1f5f9',
-                                color: activeTab === tab.id ? '#ffffff' : '#64748b'
-                            }}>
-                                {tab.count || 0}
-                            </span>
+            <PageHeader
+                title="Notifications Center"
+                subtitle="Operational alerts, SLA warnings, and field escalation notifications"
+                icon={<BellIcon size={20} />}
+                actions={
+                    <>
+                        <button type="button" className="cc-btn cc-btn-secondary" onClick={handleMarkAllRead}>
+                            <CheckCircleIcon size={15} /> Mark All Read
                         </button>
-                    ))}
-                </div>
+                        <button type="button" className="cc-btn cc-btn-secondary" onClick={() => fetchNotifications(page)}>
+                            <RefreshIcon size={15} /> Refresh
+                        </button>
+                    </>
+                }
+            />
 
-                {/* Search & Filter Dropdown */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', position: 'relative' }}>
-                    <div style={{ position: 'relative', width: '240px' }}>
-                        <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', fontSize: '13px', color: '#94a3b8' }}>🔍</span>
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                            placeholder="Search notifications..."
-                            style={{ width: '100%', padding: '6px 12px 6px 30px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '12px', backgroundColor: '#f8fafc', color: '#0f172a' }}
-                        />
-                    </div>
+            <section className="cc-metrics-grid">
+                <MetricCard label="Total Alerts" value={kpis.total?.count ?? 0} subtitle="Recorded administrative notices" icon={<BellIcon size={18} />} tone="primary" />
+                <MetricCard label="Unread" value={kpis.unread?.count ?? 0} subtitle="Requiring review" icon={<AlertTriangleIcon size={18} />} tone="warning" onClick={() => { setStatusFilter('unread'); setPage(1); }} />
+                <MetricCard label="High Priority" value={kpis.highPriority?.count ?? 0} subtitle="Urgent & SLA notices" icon={<AlertTriangleIcon size={18} />} tone="danger" onClick={() => { setPriorityFilter('High Priority'); setPage(1); }} />
+                <MetricCard label="Workforce Updates" value={kpis.workers?.count ?? 0} subtitle="Field assignments & blockers" icon={<UsersIcon size={18} />} tone="ai" onClick={() => { setCategory('Workers'); setPage(1); }} />
+            </section>
 
+            <div className="cc-tabs" role="tablist">
+                {['All', 'Civic Issues', 'Workers', 'Operations', 'System'].map((tab) => (
                     <button
-                        onClick={() => setShowFilterDropdown(!showFilterDropdown)}
-                        style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '12px', fontWeight: '600', color: '#334155', cursor: 'pointer' }}
+                        key={tab}
+                        type="button"
+                        role="tab"
+                        aria-selected={category === tab}
+                        className={`cc-tab ${category === tab ? 'active' : ''}`}
+                        onClick={() => { setCategory(tab); setPage(1); }}
                     >
-                        ⚙️ Filter
+                        {tab}
                     </button>
-
-                    {showFilterDropdown && (
-                        <div style={{ position: 'absolute', right: 0, top: '40px', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)', padding: '12px', zIndex: 100, width: '200px' }}>
-                            <div style={{ fontSize: '11px', fontWeight: '700', color: '#475569', marginBottom: '6px' }}>Filter by Priority</div>
-                            <select
-                                value={priorityFilter}
-                                onChange={(e) => { setPriorityFilter(e.target.value); setCurrentPage(1); }}
-                                style={{ width: '100%', padding: '6px', fontSize: '12px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-                            >
-                                <option value="all">All Priorities</option>
-                                <option value="high">High Priority</option>
-                                <option value="medium">Medium Priority</option>
-                                <option value="normal">Normal</option>
-                            </select>
-                        </div>
-                    )}
-                </div>
-
+                ))}
             </div>
 
-            {/* Main Section: Notifications List (Left) & Notification Details (Right) */}
-            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px' }}>
-                
-                {/* Left Panel: Notifications List */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span style={{ color: '#2563eb', fontSize: '18px' }}>🔔</span>
-                            <div>
-                                <h3 style={{ fontSize: '15px', fontWeight: '700', margin: 0, color: '#0f172a' }}>Notifications List</h3>
-                                <p style={{ fontSize: '11px', color: '#64748b', margin: 0 }}>Latest notifications across all municipal operations.</p>
-                            </div>
-                        </div>
+            <FilterBar
+                hasActiveFilters={hasFilters}
+                onClear={() => {
+                    setCategory('All');
+                    setStatusFilter('all');
+                    setPriorityFilter('all');
+                    setSearch('');
+                    setPage(1);
+                }}
+            >
+                <SearchInput value={search} onChange={setSearch} placeholder="Search notifications..." ariaLabel="Search notifications" />
+                <button type="button" className="cc-btn cc-btn-secondary cc-btn-sm" onClick={() => { setPage(1); fetchNotifications(1); }}>
+                    Apply Search
+                </button>
+                <select className="cc-select" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} aria-label="Status filter">
+                    <option value="all">All Status</option>
+                    <option value="unread">Unread Only</option>
+                    <option value="read">Read Only</option>
+                </select>
+                <select className="cc-select" value={priorityFilter} onChange={(e) => { setPriorityFilter(e.target.value); setPage(1); }} aria-label="Priority filter">
+                    <option value="all">All Priorities</option>
+                    <option value="High Priority">High Priority</option>
+                    <option value="Normal">Normal</option>
+                </select>
+                <select className="cc-select" value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label="Sort order">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                </select>
+            </FilterBar>
 
-                        {/* Sort Dropdown */}
-                        <select
-                            value={sortOption}
-                            onChange={(e) => setSortOption(e.target.value)}
-                            style={{ padding: '4px 10px', fontSize: '11px', borderRadius: '6px', border: '1px solid #cbd5e1', backgroundColor: '#f8fafc', color: '#334155', fontWeight: '600' }}
-                        >
-                            <option value="newest">Newest First</option>
-                            <option value="oldest">Oldest First</option>
-                            <option value="priority">Highest Priority</option>
-                            <option value="unread">Unread First</option>
-                        </select>
-                    </div>
-
-                    {/* Notification Rows */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', minHeight: '380px' }}>
-                        {notifications.length === 0 ? (
-                            <div style={{ padding: '40px', textAlign: 'center', color: '#64748b', fontSize: '13px' }}>
-                                No notifications found matching your filters.
-                            </div>
-                        ) : notifications.map(n => {
-                            const iconConfig = getIconForNotification(n.computedCategory, n.type);
-                            const isSelected = selectedNotification && selectedNotification._id === n._id;
-
-                            return (
-                                <div
-                                    key={n._id}
-                                    onClick={() => handleNotificationSelect(n)}
-                                    style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justify: 'space-between',
-                                        padding: '12px 16px',
-                                        borderRadius: '10px',
-                                        border: isSelected ? '2px solid #2563eb' : '1px solid #e2e8f0',
-                                        backgroundColor: !n.read ? '#f0f9ff' : isSelected ? '#faf5ff' : '#ffffff',
-                                        cursor: 'pointer',
-                                        transition: 'all 0.15s ease'
-                                    }}
-                                >
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1 }}>
-                                        <div style={{
-                                            width: '32px', height: '32px', borderRadius: '50%',
-                                            backgroundColor: iconConfig.bg, color: iconConfig.color,
-                                            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', flexShrink: 0
-                                        }}>
-                                            {iconConfig.icon}
-                                        </div>
-
-                                        <div style={{ flex: 1 }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                {!n.read && <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#2563eb' }}></span>}
-                                                <h4 style={{ fontSize: '13px', fontWeight: !n.read ? '700' : '600', color: '#0f172a', margin: 0 }}>{n.title}</h4>
+            {loading ? (
+                <LoadingSkeleton rows={4} height={72} />
+            ) : error ? (
+                <ErrorState title="Unable to load notifications" message={error} onRetry={() => fetchNotifications(page)} />
+            ) : sortedItems.length === 0 ? (
+                <EmptyState title="No notifications found" description="Try clearing filters or wait for new civic activity." />
+            ) : (
+                <>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                        {grouped.map(([dateLabel, items]) => (
+                            <section key={dateLabel} className="cc-card" style={{ padding: 16 }}>
+                                <h3 style={{ margin: '0 0 12px', fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--cc-text-secondary)' }}>
+                                    {dateLabel}
+                                </h3>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                    {items.map((n) => (
+                                        <div
+                                            key={n._id}
+                                            onClick={() => {
+                                                setSelected(n);
+                                                if (!n.read) handleMarkRead(n._id);
+                                            }}
+                                            role="button"
+                                            tabIndex={0}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    setSelected(n);
+                                                    if (!n.read) handleMarkRead(n._id);
+                                                }
+                                            }}
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'flex-start',
+                                                justifyContent: 'space-between',
+                                                gap: 12,
+                                                padding: 12,
+                                                borderRadius: 10,
+                                                border: '1px solid var(--cc-border)',
+                                                background: n.read ? 'var(--cc-surface)' : '#EFF6FF',
+                                                cursor: 'pointer'
+                                            }}
+                                        >
+                                            <div style={{ minWidth: 0, flex: 1 }}>
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+                                                    {!n.read && <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--cc-primary)' }} />}
+                                                    <strong style={{ fontSize: 14, color: 'var(--cc-text-heading)' }}>
+                                                        {formatReadableEvent(n)}
+                                                    </strong>
+                                                    {n.priorityLabel && (
+                                                        <PriorityBadge priority={n.priorityLabel.toLowerCase().includes('high') ? 'high' : 'low'} />
+                                                    )}
+                                                    {n.category && (
+                                                        <span style={{ fontSize: 11, color: 'var(--cc-text-secondary)', background: 'var(--cc-bg-subtle)', padding: '2px 8px', borderRadius: 999 }}>
+                                                            {n.category}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <p style={{ margin: 0, fontSize: 13, color: 'var(--cc-text-secondary)' }}>{n.message}</p>
+                                                <span style={{ fontSize: 11, color: 'var(--cc-text-muted)', display: 'inline-block', marginTop: 4 }}>
+                                                    {n.createdAt ? new Date(n.createdAt).toLocaleString() : ''}
+                                                </span>
                                             </div>
-                                            <p style={{ fontSize: '12px', color: '#64748b', margin: '2px 0 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '380px' }}>
-                                                {n.message}
-                                            </p>
+                                            <div style={{ display: 'flex', gap: 6, flexShrink: 0 }} onClick={(e) => e.stopPropagation()}>
+                                                {!n.read && (
+                                                    <button type="button" className="cc-btn cc-btn-ghost cc-btn-sm" onClick={() => handleMarkRead(n._id)}>
+                                                        Mark Read
+                                                    </button>
+                                                )}
+                                                {(n.issue?._id || n.issueId) && (
+                                                    <button
+                                                        type="button"
+                                                        className="cc-btn cc-btn-secondary cc-btn-sm"
+                                                        onClick={() => navigate(`/admin/civic?search=${encodeURIComponent(n.issue?._id || n.issueId)}`)}
+                                                    >
+                                                        Inspect Issue
+                                                    </button>
+                                                )}
+                                            </div>
                                         </div>
-                                    </div>
-
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-                                        <span style={{ padding: '2px 8px', borderRadius: '12px', fontSize: '10px', fontWeight: '700', backgroundColor: '#e0f2fe', color: '#0284c7' }}>
-                                            {n.computedCategory}
-                                        </span>
-                                        <span style={{
-                                            padding: '2px 8px', borderRadius: '12px', fontSize: '10px', fontWeight: '700',
-                                            backgroundColor: n.computedPriority === 'High Priority' ? '#fee2e2' : n.computedPriority === 'Medium Priority' ? '#fef3c7' : '#f1f5f9',
-                                            color: n.computedPriority === 'High Priority' ? '#dc2626' : n.computedPriority === 'Medium Priority' ? '#d97706' : '#475569'
-                                        }}>
-                                            {n.computedPriority}
-                                        </span>
-                                        <span style={{ fontSize: '11px', color: '#94a3b8', width: '70px', textAlign: 'right' }}>
-                                            {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                        </span>
-                                        <span style={{ fontSize: '14px', color: '#94a3b8' }}>›</span>
-                                    </div>
+                                    ))}
                                 </div>
-                            );
-                        })}
+                            </section>
+                        ))}
                     </div>
 
-                    {/* Pagination Bar */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #e2e8f0', paddingTop: '12px', marginTop: '8px' }}>
-                        <span style={{ fontSize: '11px', color: '#64748b' }}>
-                            Showing {pagination.showingStart}–{pagination.showingEnd} of {pagination.totalItems} notifications
-                        </span>
-
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <button
-                                disabled={pagination.currentPage <= 1}
-                                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                                style={{ padding: '4px 10px', fontSize: '11px', borderRadius: '6px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', cursor: pagination.currentPage <= 1 ? 'not-allowed' : 'pointer' }}
-                            >
-                                ‹
-                            </button>
-                            {Array.from({ length: Math.min(pagination.totalPages, 5) }).map((_, idx) => (
-                                <button
-                                    key={idx + 1}
-                                    onClick={() => setCurrentPage(idx + 1)}
-                                    style={{
-                                        padding: '4px 10px',
-                                        fontSize: '11px',
-                                        borderRadius: '6px',
-                                        border: '1px solid #cbd5e1',
-                                        backgroundColor: pagination.currentPage === (idx + 1) ? '#2563eb' : '#ffffff',
-                                        color: pagination.currentPage === (idx + 1) ? '#ffffff' : '#334155',
-                                        fontWeight: '600',
-                                        cursor: 'pointer'
-                                    }}
-                                >
-                                    {idx + 1}
-                                </button>
-                            ))}
-                            <button
-                                disabled={pagination.currentPage >= pagination.totalPages}
-                                onClick={() => setCurrentPage(prev => Math.min(prev + 1, pagination.totalPages))}
-                                style={{ padding: '4px 10px', fontSize: '11px', borderRadius: '6px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff', cursor: pagination.currentPage >= pagination.totalPages ? 'not-allowed' : 'pointer' }}
-                            >
-                                ›
-                            </button>
-                        </div>
-                    </div>
-
-                </div>
-
-                {/* Right Panel: Notification Details */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span style={{ color: '#2563eb', fontSize: '16px' }}>⚙️</span>
-                            <h3 style={{ fontSize: '14px', fontWeight: '700', margin: 0, color: '#0f172a' }}>Notification Details</h3>
-                        </div>
-                    </div>
-
-                    {selectedNotification ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                            
-                            {/* Selected Card Banner */}
-                            <div style={{ backgroundColor: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0', display: 'flex', gap: '12px' }}>
-                                <div style={{ fontSize: '24px' }}>
-                                    {getIconForNotification(selectedNotification.computedCategory, selectedNotification.type).icon}
-                                </div>
-                                <div>
-                                    <h4 style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a', margin: 0 }}>{selectedNotification.title}</h4>
-                                    <p style={{ fontSize: '12px', color: '#64748b', margin: '4px 0 0 0' }}>{selectedNotification.message}</p>
-                                    <div style={{ display: 'flex', gap: '6px', marginTop: '8px' }}>
-                                        <span style={{ padding: '2px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: '700', backgroundColor: '#fee2e2', color: '#dc2626' }}>
-                                            {selectedNotification.computedPriority || 'Normal'}
-                                        </span>
-                                        <span style={{ padding: '2px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: '700', backgroundColor: selectedNotification.read ? '#f1f5f9' : '#e0f2fe', color: selectedNotification.read ? '#64748b' : '#0284c7' }}>
-                                            {selectedNotification.read ? 'Read' : 'Unread'}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Details Metadata Grid */}
-                            <div style={{ fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '8px', color: '#334155' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span style={{ color: '#64748b' }}>Type:</span>
-                                    <span style={{ fontWeight: '600' }}>{selectedNotification.computedCategory || 'Civic Issue'}</span>
-                                </div>
-
-                                {selectedNotification.issue && (
-                                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                        <span style={{ color: '#64748b' }}>Related Issue:</span>
-                                        <span style={{ color: '#2563eb', fontWeight: '700', cursor: 'pointer' }} onClick={() => navigate(`/admin/civic?search=${selectedNotification.issue._id}`)}>
-                                            CC-2026-{selectedNotification.issue._id.slice(-4)} ↗
-                                        </span>
-                                    </div>
-                                )}
-
-                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span style={{ color: '#64748b' }}>Location:</span>
-                                    <span style={{ fontWeight: '600' }}>{selectedNotification.issue?.locationName || selectedNotification.issue?.location || 'Central District'}</span>
-                                </div>
-
-                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span style={{ color: '#64748b' }}>Reported By:</span>
-                                    <span style={{ fontWeight: '600' }}>{selectedNotification.issue?.createdBy?.name || 'Citizen'}</span>
-                                </div>
-
-                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span style={{ color: '#64748b' }}>Category:</span>
-                                    <span style={{ fontWeight: '600' }}>{selectedNotification.issue?.department || 'Roads'}</span>
-                                </div>
-
-                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span style={{ color: '#64748b' }}>Priority:</span>
-                                    <span style={{ fontWeight: '700', color: selectedNotification.issue?.priority === 'urgent' ? '#dc2626' : '#d97706' }}>{selectedNotification.issue?.priority || 'Normal'}</span>
-                                </div>
-
-                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span style={{ color: '#64748b' }}>Status:</span>
-                                    <span style={{ fontWeight: '600', textTransform: 'capitalize' }}>{selectedNotification.issue?.status || 'Open'}</span>
-                                </div>
-
-                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span style={{ color: '#64748b' }}>Created At:</span>
-                                    <span style={{ fontWeight: '600' }}>{new Date(selectedNotification.createdAt).toLocaleString()}</span>
-                                </div>
-                            </div>
-
-                            {/* Action Buttons */}
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', borderTop: '1px solid #e2e8f0', paddingTop: '12px' }}>
-                                {selectedNotification.issue && (
-                                    <button
-                                        onClick={() => navigate(`/admin/civic?search=${selectedNotification.issue._id}`)}
-                                        style={{ gridColumn: 'span 2', padding: '8px', backgroundColor: '#2563eb', color: '#ffffff', border: 'none', borderRadius: '6px', fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
-                                    >
-                                        ↗ View Issue
-                                    </button>
-                                )}
-                                <button
-                                    onClick={() => setModalState({ type: 'assign', data: selectedNotification })}
-                                    style={{ padding: '8px', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '11px', fontWeight: '600', color: '#334155', cursor: 'pointer' }}
-                                >
-                                    👷 Assign Worker
-                                </button>
-                                <button
-                                    onClick={() => setModalState({ type: 'comment', data: selectedNotification })}
-                                    style={{ padding: '8px', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '11px', fontWeight: '600', color: '#334155', cursor: 'pointer' }}
-                                >
-                                    💬 Add Comment
-                                </button>
-                                <button
-                                    onClick={(e) => handleMarkAsRead(selectedNotification._id, e)}
-                                    style={{ gridColumn: 'span 2', padding: '8px', backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '11px', fontWeight: '600', color: '#2563eb', cursor: 'pointer' }}
-                                >
-                                    ✓ Mark as Read
-                                </button>
-                            </div>
-
-                            {/* Related Activity Timeline */}
-                            <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '12px' }}>
-                                <h4 style={{ fontSize: '13px', fontWeight: '700', color: '#0f172a', margin: '0 0 8px 0' }}>Related Activity</h4>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '11px' }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
-                                        <span>• Issue reported by citizen</span>
-                                        <span style={{ color: '#94a3b8' }}>{new Date(selectedNotification.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                                    </div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
-                                        <span>• Notification sent to administrators</span>
-                                        <span style={{ color: '#94a3b8' }}>{new Date(selectedNotification.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                                    </div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#475569' }}>
-                                        <span>• Priority flag recorded</span>
-                                        <span style={{ color: '#94a3b8' }}>{new Date(selectedNotification.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                    ) : (
-                        <div style={{ color: '#94a3b8', fontSize: '13px', textAlign: 'center', padding: '20px 0' }}>
-                            Select a notification to view details.
-                        </div>
-                    )}
-
-                </div>
-
-            </div>
-
-            {/* Action Modals */}
-            {modalState.type && (
-                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
-                    <div style={{ backgroundColor: '#ffffff', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '420px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                            <h3 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#0f172a' }}>
-                                {modalState.type === 'comment' && '💬 Add Administrative Comment'}
-                                {modalState.type === 'assign' && '👷 Assign Field Worker'}
-                            </h3>
-                            <button onClick={() => setModalState({ type: null, data: null })} style={{ background: 'none', border: 'none', fontSize: '18px', cursor: 'pointer', color: '#64748b' }}>✕</button>
-                        </div>
-
-                        {modalState.type === 'comment' && (
-                            <form onSubmit={handleAddCommentSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                                <div>
-                                    <label style={{ fontSize: '12px', fontWeight: '600', color: '#334155' }}>Comment / Note</label>
-                                    <textarea
-                                        required
-                                        value={commentText}
-                                        onChange={(e) => setCommentText(e.target.value)}
-                                        placeholder="Add operational notes or details..."
-                                        style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', marginTop: '4px', height: '80px' }}
-                                    />
-                                </div>
-                                <button type="submit" style={{ padding: '10px', backgroundColor: '#2563eb', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' }}>Submit Comment</button>
-                            </form>
-                        )}
-
-                        {modalState.type === 'assign' && (
-                            <form onSubmit={handleAssignWorkerSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                                <div>
-                                    <label style={{ fontSize: '12px', fontWeight: '600', color: '#334155' }}>Select Field Worker</label>
-                                    <select
-                                        required
-                                        value={selectedWorkerId}
-                                        onChange={(e) => setSelectedWorkerId(e.target.value)}
-                                        style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', marginTop: '4px' }}
-                                    >
-                                        <option value="">-- Choose Worker --</option>
-                                        {workersList.map(w => (
-                                            <option key={w._id} value={w._id}>{w.name} ({w.department || 'General'})</option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <button type="submit" style={{ padding: '10px', backgroundColor: '#2563eb', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: '600', cursor: 'pointer' }}>Confirm Worker Assignment</button>
-                            </form>
-                        )}
-                    </div>
-                </div>
+                    <Pagination
+                        currentPage={pagination.currentPage || page}
+                        totalPages={pagination.totalPages || 1}
+                        totalItems={pagination.totalItems || sortedItems.length}
+                        pageSize={pagination.pageSize || 12}
+                        onPageChange={setPage}
+                    />
+                </>
             )}
 
+            <DetailDrawer
+                isOpen={Boolean(selected)}
+                onClose={() => setSelected(null)}
+                title={selected ? formatReadableEvent(selected) : 'Notification Detail'}
+                subtitle={selected?.createdAt ? new Date(selected.createdAt).toLocaleString() : ''}
+            >
+                {selected && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                            <StatusBadge status={selected.read ? 'resolved' : 'assigned'} />
+                            {selected.category && (
+                                <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 999, background: 'var(--cc-bg-subtle)' }}>
+                                    {selected.category}
+                                </span>
+                            )}
+                        </div>
+                        <p style={{ margin: 0, fontSize: 14, color: 'var(--cc-text-body)', lineHeight: 1.5 }}>{selected.message}</p>
+
+                        {(selected.issue?._id || selected.issueId) && (
+                            <>
+                                <div style={{ padding: 12, borderRadius: 10, background: 'var(--cc-bg-subtle)', border: '1px solid var(--cc-border)' }}>
+                                    <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--cc-text-secondary)', marginBottom: 4 }}>Linked Civic Issue</div>
+                                    <div style={{ fontWeight: 600, color: 'var(--cc-text-heading)', marginBottom: 8 }}>
+                                        {selected.issue?.title || `Issue #${String(selected.issue?._id || selected.issueId).slice(-6)}`}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className="cc-btn cc-btn-primary cc-btn-sm"
+                                        onClick={() => navigate(`/admin/civic?search=${encodeURIComponent(selected.issue?._id || selected.issueId)}`)}
+                                    >
+                                        <ClipboardIcon size={14} /> Open in Civic Issues
+                                    </button>
+                                </div>
+
+                                <form onSubmit={handleAddAdminComment} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                    <label style={{ fontSize: 13, fontWeight: 600 }}>Add Administrative Note to Linked Issue</label>
+                                    <textarea
+                                        className="cc-input"
+                                        rows={3}
+                                        value={commentText}
+                                        onChange={(e) => setCommentText(e.target.value)}
+                                        placeholder="Write an internal or operational note..."
+                                    />
+                                    <button type="submit" className="cc-btn cc-btn-secondary cc-btn-sm" disabled={submitting || !commentText.trim()}>
+                                        {submitting ? 'Saving...' : 'Post Note'}
+                                    </button>
+                                </form>
+                            </>
+                        )}
+                    </div>
+                )}
+            </DetailDrawer>
         </div>
     );
 };

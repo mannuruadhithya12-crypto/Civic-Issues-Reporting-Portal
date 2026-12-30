@@ -1,0 +1,6 @@
+M15 interim consolidation, 27 December 2026 (aggregate verified observations, not raw browser logs)
+Atlas existing Project 0 Cluster0 PAUSED Free MongoDB 8.0.34 AWS one region; backup/autoscale OFF. Resume explicitly approved and submitted, UI status changed. Existing broad admin unchanged; three /32 addresses not disclosed or modified. Scoped user form readWrite civicconnect_staging, Cluster0 only; owner reported manual creation, not independently verified.
+Render Hobby existing workspace, no card, 0 pending charges, 0/750h, 0/5GB, 0/500min. No service provision, no secrets/credentials injected.
+Source-only staging branch published with explicit approval and independent remote readback, SHA a21ca239d85dd959715a9c4f511a1b34ccbd9cfd; main remains c84fd37acb84ab8226553a40e80ac63ae7398763. No force.
+Supported browser retries failed due missing runtime assets. Laptop subsequently offline and local report write failed. Separate supplemental pack generated on cloud workspace; existing 01/03/04/05/07 plus actual local logs are on laptop and not duplicated here.
+No Atlas connectivity, cloud migration, cloud URL, live cloud browser/Gemini/ML/performance or screenshot evidence. Local 12/12 commands exit 0, 20/20 restricted smoke checks pass.

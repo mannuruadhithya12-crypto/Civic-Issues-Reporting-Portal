@@ -1,0 +1,394 @@
+{
+  "capturedAt": "2026-12-27T06:57:29.177Z",
+  "measurements": [
+    {
+      "viewport": "1920x1080",
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "overflowPx": 0,
+      "offenders": []
+    },
+    {
+      "viewport": "1440x900",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "overflowPx": 0,
+      "offenders": []
+    },
+    {
+      "viewport": "1280x720",
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "overflowPx": 0,
+      "offenders": []
+    },
+    {
+      "viewport": "1024x768",
+      "innerWidth": 1024,
+      "scrollWidth": 1122,
+      "overflowPx": 98,
+      "offenders": [
+        {
+          "tag": "div",
+          "className": "citizen-stat-card",
+          "id": "",
+          "right": 1046,
+          "width": 171
+        },
+        {
+          "tag": "div",
+          "className": "citizen-right-col",
+          "id": "",
+          "right": 1122,
+          "width": 380
+        },
+        {
+          "tag": "div",
+          "className": "citizen-card-box",
+          "id": "",
+          "right": 1122,
+          "width": 380
+        },
+        {
+          "tag": "div",
+          "className": "citizen-card-header",
+          "id": "",
+          "right": 1097,
+          "width": 330
+        },
+        {
+          "tag": "a",
+          "className": "citizen-card-link",
+          "id": "",
+          "right": 1097,
+          "width": 71
+        },
+        {
+          "tag": "div",
+          "className": "map-container-box",
+          "id": "",
+          "right": 1097,
+          "width": 330
+        },
+        {
+          "tag": "div",
+          "className": "leaflet-container leaflet-touch leaflet-fade-anim leaflet-grab leaflet-touch-dra",
+          "id": "",
+          "right": 1096,
+          "width": 328
+        },
+        {
+          "tag": "img",
+          "className": "leaflet-tile leaflet-tile-loaded",
+          "id": "",
+          "right": 1280,
+          "width": 256
+        },
+        {
+          "tag": "img",
+          "className": "leaflet-marker-shadow leaflet-zoom-animated",
+          "id": "",
+          "right": 1106,
+          "width": 41
+        },
+        {
+          "tag": "img",
+          "className": "leaflet-marker-shadow leaflet-zoom-animated",
+          "id": "",
+          "right": 1047,
+          "width": 41
+        },
+        {
+          "tag": "img",
+          "className": "leaflet-marker-shadow leaflet-zoom-animated",
+          "id": "",
+          "right": 1051,
+          "width": 41
+        },
+        {
+          "tag": "img",
+          "className": "leaflet-marker-shadow leaflet-zoom-animated",
+          "id": "",
+          "right": 1073,
+          "width": 41
+        }
+      ]
+    },
+    {
+      "viewport": "768x1024",
+      "innerWidth": 768,
+      "scrollWidth": 854,
+      "overflowPx": 86,
+      "offenders": [
+        {
+          "tag": "div",
+          "className": "citizen-stat-card",
+          "id": "",
+          "right": 778,
+          "width": 171
+        },
+        {
+          "tag": "div",
+          "className": "citizen-right-col",
+          "id": "",
+          "right": 854,
+          "width": 380
+        },
+        {
+          "tag": "div",
+          "className": "citizen-card-box",
+          "id": "",
+          "right": 854,
+          "width": 380
+        },
+        {
+          "tag": "div",
+          "className": "citizen-card-header",
+          "id": "",
+          "right": 829,
+          "width": 330
+        },
+        {
+          "tag": "a",
+          "className": "citizen-card-link",
+          "id": "",
+          "right": 829,
+          "width": 71
+        },
+        {
+          "tag": "div",
+          "className": "map-container-box",
+          "id": "",
+          "right": 829,
+          "width": 330
+        },
+        {
+          "tag": "div",
+          "className": "leaflet-container leaflet-touch leaflet-fade-anim leaflet-grab leaflet-touch-dra",
+          "id": "",
+          "right": 828,
+          "width": 328
+        },
+        {
+          "tag": "img",
+          "className": "leaflet-tile leaflet-tile-loaded",
+          "id": "",
+          "right": 1012,
+          "width": 256
+        },
+        {
+          "tag": "img",
+          "className": "leaflet-marker-shadow leaflet-zoom-animated",
+          "id": "",
+          "right": 838,
+          "width": 41
+        },
+        {
+          "tag": "img",
+          "className": "leaflet-marker-shadow leaflet-zoom-animated",
+          "id": "",
+          "right": 779,
+          "width": 41
+        },
+        {
+          "tag": "img",
+          "className": "leaflet-marker-shadow leaflet-zoom-animated",
+          "id": "",
+          "right": 783,
+          "width": 41
+        },
+        {
+          "tag": "img",
+          "className": "leaflet-marker-shadow leaflet-zoom-animated",
+          "id": "",
+          "right": 805,
+          "width": 41
+        }
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "innerWidth": 390,
+      "scrollWidth": 854,
+      "overflowPx": 464,
+      "offenders": [
+        {
+          "tag": "div",
+          "className": "citizen-hero-right",
+          "id": "",
+          "right": 573,
+          "width": 300
+        },
+        {
+          "tag": "div",
+          "className": "citizen-hero-badge-box",
+          "id": "",
+          "right": 573,
+          "width": 300
+        },
+        {
+          "tag": "div",
+          "className": "citizen-hero-quote-tag",
+          "id": "",
+          "right": 573,
+          "width": 300
+        },
+        {
+          "tag": "div",
+          "className": "citizen-hero-leaf-pill",
+          "id": "",
+          "right": 522,
+          "width": 232
+        },
+        {
+          "tag": "button",
+          "className": "",
+          "id": "",
+          "right": 556,
+          "width": 26
+        },
+        {
+          "tag": "div",
+          "className": "citizen-hero-graphic-container",
+          "id": "",
+          "right": 573,
+          "width": 300
+        },
+        {
+          "tag": "svg",
+          "className": "",
+          "id": "",
+          "right": 573,
+          "width": 300
+        },
+        {
+          "tag": "ellipse",
+          "className": "",
+          "id": "",
+          "right": 533,
+          "width": 80
+        },
+        {
+          "tag": "circle",
+          "className": "",
+          "id": "",
+          "right": 547,
+          "width": 28
+        },
+        {
+          "tag": "rect",
+          "className": "",
+          "id": "",
+          "right": 423,
+          "width": 35
+        },
+        {
+          "tag": "rect",
+          "className": "",
+          "id": "",
+          "right": 478,
+          "width": 45
+        },
+        {
+          "tag": "rect",
+          "className": "",
+          "id": "",
+          "right": 449,
+          "width": 6
+        }
+      ]
+    },
+    {
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 854,
+      "overflowPx": 494,
+      "offenders": [
+        {
+          "tag": "div",
+          "className": "citizen-hero-right",
+          "id": "",
+          "right": 573,
+          "width": 300
+        },
+        {
+          "tag": "div",
+          "className": "citizen-hero-badge-box",
+          "id": "",
+          "right": 573,
+          "width": 300
+        },
+        {
+          "tag": "div",
+          "className": "citizen-hero-quote-tag",
+          "id": "",
+          "right": 573,
+          "width": 300
+        },
+        {
+          "tag": "div",
+          "className": "citizen-hero-leaf-pill",
+          "id": "",
+          "right": 522,
+          "width": 232
+        },
+        {
+          "tag": "button",
+          "className": "",
+          "id": "",
+          "right": 556,
+          "width": 26
+        },
+        {
+          "tag": "div",
+          "className": "citizen-hero-graphic-container",
+          "id": "",
+          "right": 573,
+          "width": 300
+        },
+        {
+          "tag": "svg",
+          "className": "",
+          "id": "",
+          "right": 573,
+          "width": 300
+        },
+        {
+          "tag": "ellipse",
+          "className": "",
+          "id": "",
+          "right": 363,
+          "width": 60
+        },
+        {
+          "tag": "ellipse",
+          "className": "",
+          "id": "",
+          "right": 533,
+          "width": 80
+        },
+        {
+          "tag": "circle",
+          "className": "",
+          "id": "",
+          "right": 547,
+          "width": 28
+        },
+        {
+          "tag": "rect",
+          "className": "",
+          "id": "",
+          "right": 378,
+          "width": 40
+        },
+        {
+          "tag": "rect",
+          "className": "",
+          "id": "",
+          "right": 366,
+          "width": 6
+        }
+      ]
+    }
+  ]
+}

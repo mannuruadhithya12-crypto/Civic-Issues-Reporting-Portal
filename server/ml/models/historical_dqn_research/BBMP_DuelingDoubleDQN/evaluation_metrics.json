@@ -1,0 +1,312 @@
+{
+  "algorithm": "DUELING_DOUBLE_DQN",
+  "n_seeds": 5,
+  "seeds": [
+    42,
+    101,
+    202,
+    303,
+    404
+  ],
+  "cross_seed_holdout_mean_reward": 8.2079,
+  "cross_seed_holdout_std_reward": 0.6296,
+  "cross_seed_mean_backlog_reduction_pct": 94.58,
+  "cross_seed_mean_sla_pct": 64.41,
+  "cross_seed_mean_expenditure": 15957.8,
+  "cross_seed_mean_utilization_pct": 22.03,
+  "cross_seed_mean_qmax": 6.6308,
+  "cross_seed_total_runtime_sec": 962.04,
+  "best_seed": 42,
+  "holdout_mean_reward": 9.4064,
+  "holdout_median_reward": 13.9659,
+  "holdout_std_reward": 20.2932,
+  "holdout_ci95": 1.027,
+  "holdout_backlog_reduction_pct": 95.0,
+  "holdout_sla_pct": 64.15,
+  "holdout_expenditure": 15276.0,
+  "holdout_utilization_pct": 22.12,
+  "holdout_action_distribution": [
+    9872,
+    61,
+    36,
+    0,
+    5560,
+    2076,
+    395
+  ],
+  "invalid_action_rate": 0.0,
+  "constraint_violation_rate": 0.0,
+  "rule_based_reward": 4.7078,
+  "per_seed": [
+    {
+      "seed": 42,
+      "runtime_sec": 191.53,
+      "best_val_reward": 13.592,
+      "initial_100ep_reward": 8.8044,
+      "final_100ep_reward": 13.779,
+      "final_train_loss": 0.18461,
+      "holdout": {
+        "n_episodes": 1500,
+        "total_steps": 18000,
+        "mean_reward": 9.4064,
+        "median_reward": 13.9659,
+        "std_reward": 20.2932,
+        "ci95_half_width": 1.027,
+        "mean_backlog_reduction_pct": 95.0,
+        "mean_sla_compliance_pct": 64.15,
+        "mean_expenditure": 15276.0,
+        "mean_worker_utilization_pct": 22.12,
+        "invalid_action_rate": 0.0,
+        "constraint_violation_rate": 0.0,
+        "mean_eval_qmax": 7.0722,
+        "action_distribution": [
+          9872,
+          61,
+          36,
+          0,
+          5560,
+          2076,
+          395
+        ]
+      },
+      "val_checkpoints": [
+        {
+          "episode": 300,
+          "val_mean_reward": 11.6047,
+          "val_sla_pct": 72.19
+        },
+        {
+          "episode": 600,
+          "val_mean_reward": 13.2182,
+          "val_sla_pct": 67.15
+        },
+        {
+          "episode": 900,
+          "val_mean_reward": 13.1012,
+          "val_sla_pct": 65.09
+        },
+        {
+          "episode": 1200,
+          "val_mean_reward": 13.592,
+          "val_sla_pct": 65.89
+        }
+      ]
+    },
+    {
+      "seed": 101,
+      "runtime_sec": 194.9,
+      "best_val_reward": 12.4276,
+      "initial_100ep_reward": 7.5357,
+      "final_100ep_reward": 14.2482,
+      "final_train_loss": 0.19177,
+      "holdout": {
+        "n_episodes": 1500,
+        "total_steps": 18000,
+        "mean_reward": 7.6602,
+        "median_reward": 13.48,
+        "std_reward": 21.6053,
+        "ci95_half_width": 1.0934,
+        "mean_backlog_reduction_pct": 94.77,
+        "mean_sla_compliance_pct": 64.75,
+        "mean_expenditure": 15872.67,
+        "mean_worker_utilization_pct": 23.13,
+        "invalid_action_rate": 0.0,
+        "constraint_violation_rate": 0.0,
+        "mean_eval_qmax": 6.6496,
+        "action_distribution": [
+          10406,
+          0,
+          2153,
+          0,
+          3217,
+          2032,
+          192
+        ]
+      },
+      "val_checkpoints": [
+        {
+          "episode": 300,
+          "val_mean_reward": 9.4826,
+          "val_sla_pct": 71.65
+        },
+        {
+          "episode": 600,
+          "val_mean_reward": 12.0464,
+          "val_sla_pct": 67.1
+        },
+        {
+          "episode": 900,
+          "val_mean_reward": 11.9307,
+          "val_sla_pct": 66.72
+        },
+        {
+          "episode": 1200,
+          "val_mean_reward": 12.4276,
+          "val_sla_pct": 65.62
+        }
+      ]
+    },
+    {
+      "seed": 202,
+      "runtime_sec": 189.75,
+      "best_val_reward": 13.1607,
+      "initial_100ep_reward": 7.3044,
+      "final_100ep_reward": 13.2463,
+      "final_train_loss": 0.19767,
+      "holdout": {
+        "n_episodes": 1500,
+        "total_steps": 18000,
+        "mean_reward": 8.0357,
+        "median_reward": 13.48,
+        "std_reward": 21.9466,
+        "ci95_half_width": 1.1107,
+        "mean_backlog_reduction_pct": 94.2,
+        "mean_sla_compliance_pct": 63.97,
+        "mean_expenditure": 15988.0,
+        "mean_worker_utilization_pct": 22.29,
+        "invalid_action_rate": 0.0,
+        "constraint_violation_rate": 0.0,
+        "mean_eval_qmax": 6.107,
+        "action_distribution": [
+          9840,
+          1400,
+          255,
+          0,
+          5086,
+          1329,
+          90
+        ]
+      },
+      "val_checkpoints": [
+        {
+          "episode": 300,
+          "val_mean_reward": 11.1519,
+          "val_sla_pct": 67.03
+        },
+        {
+          "episode": 600,
+          "val_mean_reward": 12.3984,
+          "val_sla_pct": 66.64
+        },
+        {
+          "episode": 900,
+          "val_mean_reward": 12.8255,
+          "val_sla_pct": 65.9
+        },
+        {
+          "episode": 1200,
+          "val_mean_reward": 13.1607,
+          "val_sla_pct": 66.16
+        }
+      ]
+    },
+    {
+      "seed": 303,
+      "runtime_sec": 193.3,
+      "best_val_reward": 12.8229,
+      "initial_100ep_reward": 7.9219,
+      "final_100ep_reward": 14.1983,
+      "final_train_loss": 0.18604,
+      "holdout": {
+        "n_episodes": 1500,
+        "total_steps": 18000,
+        "mean_reward": 7.7431,
+        "median_reward": 13.48,
+        "std_reward": 21.9818,
+        "ci95_half_width": 1.1124,
+        "mean_backlog_reduction_pct": 94.29,
+        "mean_sla_compliance_pct": 64.56,
+        "mean_expenditure": 17150.0,
+        "mean_worker_utilization_pct": 21.82,
+        "invalid_action_rate": 0.0,
+        "constraint_violation_rate": 0.0,
+        "mean_eval_qmax": 6.4443,
+        "action_distribution": [
+          8944,
+          2522,
+          27,
+          0,
+          6261,
+          246,
+          0
+        ]
+      },
+      "val_checkpoints": [
+        {
+          "episode": 300,
+          "val_mean_reward": 11.5352,
+          "val_sla_pct": 68.24
+        },
+        {
+          "episode": 600,
+          "val_mean_reward": 12.8229,
+          "val_sla_pct": 66.5
+        },
+        {
+          "episode": 900,
+          "val_mean_reward": 12.5961,
+          "val_sla_pct": 65.36
+        },
+        {
+          "episode": 1200,
+          "val_mean_reward": 12.5018,
+          "val_sla_pct": 64.57
+        }
+      ]
+    },
+    {
+      "seed": 404,
+      "runtime_sec": 192.56,
+      "best_val_reward": 12.7987,
+      "initial_100ep_reward": 7.37,
+      "final_100ep_reward": 14.2181,
+      "final_train_loss": 0.20299,
+      "holdout": {
+        "n_episodes": 1500,
+        "total_steps": 18000,
+        "mean_reward": 8.1941,
+        "median_reward": 13.5571,
+        "std_reward": 20.9274,
+        "ci95_half_width": 1.0591,
+        "mean_backlog_reduction_pct": 94.65,
+        "mean_sla_compliance_pct": 64.64,
+        "mean_expenditure": 15502.33,
+        "mean_worker_utilization_pct": 20.79,
+        "invalid_action_rate": 0.0,
+        "constraint_violation_rate": 0.0,
+        "mean_eval_qmax": 6.8807,
+        "action_distribution": [
+          9392,
+          671,
+          1352,
+          23,
+          6122,
+          11,
+          429
+        ]
+      },
+      "val_checkpoints": [
+        {
+          "episode": 300,
+          "val_mean_reward": 9.7906,
+          "val_sla_pct": 70.86
+        },
+        {
+          "episode": 600,
+          "val_mean_reward": 12.0033,
+          "val_sla_pct": 67.05
+        },
+        {
+          "episode": 900,
+          "val_mean_reward": 12.7839,
+          "val_sla_pct": 65.63
+        },
+        {
+          "episode": 1200,
+          "val_mean_reward": 12.7987,
+          "val_sla_pct": 65.93
+        }
+      ]
+    }
+  ]
+}

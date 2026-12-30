@@ -1,1170 +1,675 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useNavigate } from 'react-router-dom';
-import api from '../../services/api';
-
 import {
-    AdminReportIssueModal,
-    AdminAssignWorkerModal,
-    AdminCreateInterventionModal,
-    AdminSystemStatusModal
+  Chart as ChartJS,
+  ArcElement,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  BarElement,
+  Tooltip,
+  Legend
+} from 'chart.js';
+import { Doughnut, Line, Bar } from 'react-chartjs-2';
+import api from '../../services/api';
+import {
+  PageHeader,
+  MetricCard,
+  StatusBadge,
+  PriorityBadge,
+  ChartCard,
+  MapLegend,
+  Timeline,
+  EmptyState,
+  ErrorState,
+  LoadingSkeleton,
+  DateRangePicker,
+  Toast
+} from '../ui';
+import {
+  HomeIcon,
+  ClipboardIcon,
+  AlertTriangleIcon,
+  CheckCircleIcon,
+  UserCheckIcon,
+  ClockIcon,
+  RefreshIcon,
+  DownloadIcon,
+  PlusIcon,
+  MapIcon,
+  TargetIcon,
+  BarChartIcon,
+  CpuIcon
+} from '../ui/Icons';
+import {
+  AdminReportIssueModal,
+  AdminAssignWorkerModal,
+  AdminCreateInterventionModal,
+  AdminSystemStatusModal
 } from './CommandCenterModals';
 
-// Leaflet helper to adjust bounds dynamically
-const MapBoundsComponent = ({ markers }) => {
-    const map = useMap();
-    useEffect(() => {
-        if (markers && markers.length > 0) {
-            const validCoords = markers
-                .filter(m => m.lat && m.lng)
-                .map(m => [m.lat, m.lng]);
-            if (validCoords.length > 0) {
-                map.fitBounds(validCoords, { padding: [40, 40] });
-            }
-        }
-    }, [markers, map]);
-    return null;
-};
+ChartJS.register(ArcElement, CategoryScale, LinearScale, PointElement, LineElement, BarElement, Tooltip, Legend);
 
-// SVG Sparkline Component
-const Sparkline = ({ data = [10, 15, 12, 18, 22, 25, 30], color = '#2563eb' }) => {
-    const min = Math.min(...data);
-    const max = Math.max(...data) || 1;
-    const points = data.map((val, idx) => {
-        const x = (idx / (data.length - 1)) * 80;
-        const y = 30 - ((val - min) / (max - min || 1)) * 24;
-        return `${x},${y}`;
-    }).join(' ');
+const BENGALURU_CENTER = [12.9716, 77.5946];
 
-    return (
-        <svg width="85" height="32" viewBox="0 0 80 30" style={{ overflow: 'visible' }}>
-            <polyline
-                fill="none"
-                stroke={color}
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={points}
-            />
-        </svg>
-    );
-};
-
-// SVG Donut Chart for Issue Overview
-const IssueOverviewDonut = ({ categories = [], total = 0 }) => {
-    const colors = ['#2563eb', '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#64748b', '#94a3b8'];
-    let cumulativeAngle = 0;
-
-    return (
-        <div style={{ position: 'relative', width: '130px', height: '130px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg width="130" height="130" viewBox="0 0 42 42">
-                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#f1f5f9" strokeWidth="6" />
-                {categories.map((cat, idx) => {
-                    const strokeDasharray = `${cat.percentage} ${100 - cat.percentage}`;
-                    const strokeDashoffset = 100 - cumulativeAngle + 25;
-                    cumulativeAngle += cat.percentage;
-                    return (
-                        <circle
-                            key={cat.name}
-                            cx="21"
-                            cy="21"
-                            r="15.915"
-                            fill="none"
-                            stroke={colors[idx % colors.length]}
-                            strokeWidth="6"
-                            strokeDasharray={strokeDasharray}
-                            strokeDashoffset={strokeDashoffset}
-                        />
-                    );
-                })}
-            </svg>
-            <div style={{ position: 'absolute', textAlign: 'center' }}>
-                <div style={{ fontSize: '20px', fontWeight: '800', color: '#0f172a', lineHeight: '1' }}>{total}</div>
-                <div style={{ fontSize: '10px', color: '#64748b', fontWeight: '500', marginTop: '2px' }}>Total Issues</div>
-            </div>
-        </div>
-    );
-};
-
-// SVG Gauge Chart for SLA Compliance
-const SlaGaugeChart = ({ percentage = 88 }) => {
-    const strokeDasharray = `${percentage} ${100 - percentage}`;
-
-    return (
-        <div style={{ position: 'relative', width: '120px', height: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg width="120" height="120" viewBox="0 0 42 42">
-                <circle cx="21" cy="21" r="15.915" fill="none" stroke="#f1f5f9" strokeWidth="5.5" />
-                <circle
-                    cx="21"
-                    cy="21"
-                    r="15.915"
-                    fill="none"
-                    stroke="#10b981"
-                    strokeWidth="5.5"
-                    strokeDasharray={strokeDasharray}
-                    strokeDashoffset="25"
-                    strokeLinecap="round"
-                />
-            </svg>
-            <div style={{ position: 'absolute', textAlign: 'center' }}>
-                <div style={{ fontSize: '20px', fontWeight: '800', color: '#0f172a', lineHeight: '1' }}>{percentage}%</div>
-                <div style={{ fontSize: '10px', color: '#64748b', fontWeight: '500', marginTop: '2px' }}>Within SLA</div>
-            </div>
-        </div>
-    );
-};
-
-// Main Command Center Component
-const CommandCenter = ({ issues = [], workers = [], onRefresh }) => {
-    const navigate = useNavigate();
-
-    // Command Center State
-    const [summary, setSummary] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [refreshing, setRefreshing] = useState(false);
-    const [period, setPeriod] = useState('30d');
-    const [lastRefreshed, setLastRefreshed] = useState(new Date());
-
-    // Map filters and layer states
-    const [mapIssueFilter, setMapIssueFilter] = useState('all');
-    const [mapPriorityFilter, setMapPriorityFilter] = useState('all');
-    const [mapStatusFilter, setMapStatusFilter] = useState('all');
-    const [layers, setLayers] = useState({
-        civicIssues: true,
-        fieldWorkers: true,
-        vehicles: true,
-        interventions: true,
-        highPriority: true,
-        slaRisk: true,
-        cityBoundary: false
-    });
-    const [layersOpen, setLayersOpen] = useState(true);
-
-    // Modal Control States
-    const [reportModalOpen, setReportModalOpen] = useState(false);
-    const [assignModalOpen, setAssignModalOpen] = useState(false);
-    const [interventionModalOpen, setInterventionModalOpen] = useState(false);
-    const [systemStatusModalOpen, setSystemStatusModalOpen] = useState(false);
-
-    // Fetch Command Center summary data from API
-    const fetchSummaryData = useCallback(async (isManualRefresh = false) => {
-        if (isManualRefresh) setRefreshing(true);
-        else setLoading(true);
-
-        try {
-            const res = await api.get(`/admin/command-center?period=${period}`);
-            if (res.data && res.data.data) {
-                setSummary(res.data.data);
-            }
-            setLastRefreshed(new Date());
-            if (onRefresh) onRefresh();
-        } catch (err) {
-            console.error('Error fetching command center data:', err);
-        } finally {
-            setLoading(false);
-            setRefreshing(false);
-        }
-    }, [period, onRefresh]);
-
-    useEffect(() => {
-        fetchSummaryData();
-    }, [fetchSummaryData]);
-
-    // Export handler
-    const handleExport = async () => {
-        try {
-            window.open(`/api/admin/command-center/export?format=csv`, '_blank');
-        } catch (err) {
-            console.error('Export failed:', err);
-            alert('Failed to generate export file.');
-        }
-    };
-
-    // Derived counts or genuine default values (no synthetic fallbacks)
-    const kpis = summary?.kpis || {
-        totalIssues: { value: issues.length, trend: 0, sparkline: issues.length ? [issues.length] : [] },
-        highPriority: { value: issues.filter(i => i.priority === 'high' || i.priority === 'urgent').length, trend: 0, sparkline: [] },
-        resolved: { value: issues.filter(i => i.status === 'resolved' || i.status === 'closed').length, trend: 0, sparkline: [] },
-        activeWorkers: { value: workers.filter(w => w.dutyStatus === 'on_duty').length, trend: 0, sparkline: [] },
-        slaAtRisk: { value: 0, trend: 0, sparkline: [] }
-    };
-
-    const categoriesList = summary?.issueOverview?.categories?.length > 0 ? summary.issueOverview.categories : [];
-    const slaData = summary?.slaCompliance || { overallPercentage: 100, withinSla: 0, atRisk: 0, breached: 0 };
-    const fieldOps = summary?.fieldOperations || { activeWorkers: workers.length, onBreak: 0, offDuty: 0, fieldVehicles: 0 };
-    const activityFeed = summary?.liveActivity?.length > 0 ? summary.liveActivity : [];
-    const weatherData = summary?.weather || { temp: '--°C', condition: 'Unavailable', humidity: '--%', wind: '--', airQuality: 'N/A', rainChance: '--' };
-    const recentIssuesList = summary?.recentIssues?.length > 0 ? summary.recentIssues : (issues.slice(0, 5));
-    const activeWorkersList = summary?.activeWorkers?.length > 0 ? summary.activeWorkers : (workers.slice(0, 5));
-
-    const mapMarkers = summary?.mapMarkers || [];
-
-    // Filter map markers
-    const filteredMapMarkers = mapMarkers.filter(m => {
-        if (mapPriorityFilter !== 'all' && m.priority.toLowerCase() !== mapPriorityFilter.toLowerCase()) return false;
-        if (mapStatusFilter !== 'all' && m.status.toLowerCase() !== mapStatusFilter.toLowerCase()) return false;
-        if (mapIssueFilter !== 'all' && m.category.toLowerCase() !== mapIssueFilter.toLowerCase()) return false;
-        return true;
-    });
-
-    const formatRelativeTime = (dateStr) => {
-        if (!dateStr) return 'just now';
-        const diffMs = new Date() - new Date(dateStr);
-        const mins = Math.floor(diffMs / 60000);
-        if (mins < 1) return 'just now';
-        if (mins < 60) return `${mins} min ago`;
-        const hours = Math.floor(mins / 60);
-        if (hours < 24) return `${hours} hr ago`;
-        return `${Math.floor(hours / 24)} d ago`;
-    };
-
-    if (loading && !summary) {
-        return (
-            <div style={{ padding: '24px 0', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                <div style={{ height: '60px', backgroundColor: '#f1f5f9', borderRadius: '12px' }}></div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '14px' }}>
-                    {[...Array(5)].map((_, i) => <div key={i} style={{ height: '90px', backgroundColor: '#f1f5f9', borderRadius: '12px' }}></div>)}
-                </div>
-                <div style={{ height: '400px', backgroundColor: '#f1f5f9', borderRadius: '12px' }}></div>
-            </div>
-        );
+const MapBoundsComponent = ({ markers, fallbackCenter }) => {
+  const map = useMap();
+  useEffect(() => {
+    const valid = (markers || [])
+      .filter((m) => Number.isFinite(m.lat) && Number.isFinite(m.lng) && (m.lat !== 0 || m.lng !== 0))
+      .map((m) => [m.lat, m.lng]);
+    if (valid.length > 0) {
+      map.fitBounds(valid, { padding: [36, 36], maxZoom: 14 });
+    } else if (fallbackCenter) {
+      map.setView(fallbackCenter, 12);
     }
+  }, [markers, fallbackCenter, map]);
+  return null;
+};
 
+const CommandCenter = ({ issues = [], workers = [], onRefresh }) => {
+  const navigate = useNavigate();
+
+  const [summary, setSummary] = useState(null);
+  const [trendsData, setTrendsData] = useState([]);
+  const [departmentsData, setDepartmentsData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(null);
+  const [period, setPeriod] = useState('30d');
+  const [lastRefreshed, setLastRefreshed] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  // Map filters
+  const [mapCategory, setMapCategory] = useState('all');
+  const [mapPriority, setMapPriority] = useState('all');
+  const [mapStatus, setMapStatus] = useState('all');
+
+  // Quick action modals
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [assignModalOpen, setAssignModalOpen] = useState(false);
+  const [interventionModalOpen, setInterventionModalOpen] = useState(false);
+  const [systemStatusModalOpen, setSystemStatusModalOpen] = useState(false);
+
+  const showToast = (type, message) => {
+    setToast({ type, message });
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  const fetchSummaryData = useCallback(async (isManual = false) => {
+    if (isManual) setRefreshing(true);
+    else setLoading(true);
+    setError(null);
+
+    try {
+      const days = period === '7d' ? 7 : period === '90d' ? 90 : period === 'all' ? 365 : 30;
+      const start = new Date();
+      start.setDate(start.getDate() - days);
+
+      const [cmdRes, trendsRes, deptRes] = await Promise.all([
+        api.get(`/admin/command-center?period=${period}`),
+        api.get(`/analytics/trends?startDate=${start.toISOString()}`).catch(() => ({ data: [] })),
+        api.get(`/analytics/departments?startDate=${start.toISOString()}`).catch(() => ({ data: [] }))
+      ]);
+
+      if (cmdRes.data?.data) {
+        setSummary(cmdRes.data.data);
+      }
+      setTrendsData(Array.isArray(trendsRes.data) ? trendsRes.data : []);
+      setDepartmentsData(Array.isArray(deptRes.data) ? deptRes.data : []);
+      setLastRefreshed(new Date());
+      if (isManual && onRefresh) onRefresh();
+    } catch (err) {
+      console.error('Error fetching command center data:', err);
+      setError(err.response?.data?.message || err.message || 'Unable to fetch command center data.');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [period, onRefresh]);
+
+  useEffect(() => {
+    fetchSummaryData(false);
+  }, [fetchSummaryData]);
+
+  const handleExport = async () => {
+    try {
+      const res = await api.get('/admin/command-center/export?format=csv', { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'text/csv;charset=utf-8;' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `CivicConnect_Command_Center_${new Date().toISOString().split('T')[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      showToast('success', 'Command Center CSV exported.');
+    } catch (err) {
+      console.error('Export failed:', err);
+      showToast('error', 'Failed to export Command Center data.');
+    }
+  };
+
+  const serviceCenter = useMemo(() => {
+    const sr = summary?.serviceRegion;
+    return sr?.lat && sr?.lng ? [sr.lat, sr.lng] : BENGALURU_CENTER;
+  }, [summary]);
+
+  const mapMarkers = useMemo(() => {
+    const list = summary?.mapMarkers || [];
+    return list.filter((m) => {
+      if (mapCategory !== 'all' && String(m.category).toLowerCase() !== mapCategory.toLowerCase()) return false;
+      if (mapPriority !== 'all' && String(m.priority).toLowerCase() !== mapPriority.toLowerCase()) return false;
+      if (mapStatus !== 'all' && String(m.status).toLowerCase() !== mapStatus.toLowerCase()) return false;
+      return true;
+    });
+  }, [summary, mapCategory, mapPriority, mapStatus]);
+
+  const uniqueMapCategories = useMemo(() => {
+    const set = new Set((summary?.mapMarkers || []).map((m) => m.category).filter(Boolean));
+    return Array.from(set);
+  }, [summary]);
+
+  if (loading && !summary) {
     return (
-        <div style={{ padding: '4px 0 24px 0', color: '#0f172a', fontFamily: 'Inter, system-ui, sans-serif' }}>
-            
-            {/* Header Section */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                    <div style={{
-                        width: '44px',
-                        height: '44px',
-                        borderRadius: '12px',
-                        backgroundColor: '#2563eb',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: 'white',
-                        boxShadow: '0 4px 12px rgba(37, 99, 235, 0.2)'
-                    }}>
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v4M12 14v4M16 14v4" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 style={{ fontSize: '24px', fontWeight: '800', margin: 0, color: '#0f172a', tracking: '-0.02em' }}>Command Center</h1>
-                        <p style={{ color: '#64748b', margin: '2px 0 0 0', fontSize: '13px' }}>Real-time overview of civic operations, issues, field activities, and city performance.</p>
-                    </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    {/* Date / Period Control */}
-                    <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        backgroundColor: '#ffffff',
-                        border: '1px solid #e2e8f0',
-                        borderRadius: '8px',
-                        padding: '6px 14px',
-                        boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-                    }}>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" strokeWidth="2">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                            <line x1="16" y1="2" x2="16" y2="6"/>
-                            <line x1="8" y1="2" x2="8" y2="6"/>
-                            <line x1="3" y1="10" x2="21" y2="10"/>
-                        </svg>
-                        <select
-                            value={period}
-                            onChange={(e) => setPeriod(e.target.value)}
-                            style={{ border: 'none', background: 'transparent', fontSize: '12px', fontWeight: '600', color: '#0f172a', cursor: 'pointer', outline: 'none' }}
-                        >
-                            <option value="7d">Last 7 Days</option>
-                            <option value="30d">Last 30 Days (Default)</option>
-                            <option value="90d">Last 90 Days</option>
-                            <option value="all">All Time</option>
-                        </select>
-                        <span style={{ fontSize: '11px', color: '#94a3b8', borderLeft: '1px solid #cbd5e1', paddingLeft: '8px' }}>
-                            {lastRefreshed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                    </div>
-
-                    {/* Refresh Button */}
-                    <button
-                        onClick={() => fetchSummaryData(true)}
-                        disabled={refreshing}
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            backgroundColor: '#ffffff',
-                            border: '1px solid #cbd5e1',
-                            borderRadius: '8px',
-                            padding: '8px 14px',
-                            fontSize: '13px',
-                            fontWeight: '600',
-                            color: '#0f172a',
-                            cursor: refreshing ? 'wait' : 'pointer',
-                            boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-                        }}
-                    >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ animation: refreshing ? 'spin 1s linear infinite' : 'none' }}>
-                            <polyline points="23 4 23 10 17 10"/>
-                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-                        </svg>
-                        {refreshing ? 'Refreshing...' : 'Refresh'}
-                    </button>
-
-                    {/* Export Button */}
-                    <button
-                        onClick={handleExport}
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            backgroundColor: '#ffffff',
-                            border: '1px solid #cbd5e1',
-                            borderRadius: '8px',
-                            padding: '8px 14px',
-                            fontSize: '13px',
-                            fontWeight: '600',
-                            color: '#0f172a',
-                            cursor: 'pointer',
-                            boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-                        }}
-                    >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                            <polyline points="7 10 12 15 17 10"/>
-                            <line x1="12" y1="15" x2="12" y2="3"/>
-                        </svg>
-                        Export
-                    </button>
-                </div>
-            </div>
-
-            {/* Row 1: 5 KPI Cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '14px', marginBottom: '20px' }}>
-                
-                {/* Card 1: Total Issues */}
-                <div 
-                    onClick={() => navigate('/admin/civic')}
-                    style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', transition: 'all 0.2s' }}
-                >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                        <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563eb' }}>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        </div>
-                        <span style={{ fontSize: '13px', fontWeight: '600', color: '#64748b' }}>Total Issues</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                        <div>
-                            <div style={{ fontSize: '26px', fontWeight: '800', color: '#0f172a', lineHeight: '1.1' }}>{kpis.totalIssues.value}</div>
-                            <div style={{ fontSize: '11px', fontWeight: '600', color: '#16a34a', marginTop: '4px' }}>↑ {kpis.totalIssues.trend}% vs last week</div>
-                        </div>
-                        <Sparkline data={kpis.totalIssues.sparkline} color="#2563eb" />
-                    </div>
-                </div>
-
-                {/* Card 2: High Priority */}
-                <div 
-                    onClick={() => navigate('/admin/civic?priority=high')}
-                    style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', transition: 'all 0.2s' }}
-                >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                        <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: '#fef2f2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ef4444' }}>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                        </div>
-                        <span style={{ fontSize: '13px', fontWeight: '600', color: '#64748b' }}>High Priority</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                        <div>
-                            <div style={{ fontSize: '26px', fontWeight: '800', color: '#0f172a', lineHeight: '1.1' }}>{kpis.highPriority.value}</div>
-                            <div style={{ fontSize: '11px', fontWeight: '600', color: '#dc2626', marginTop: '4px' }}>↑ {kpis.highPriority.trend}% vs last week</div>
-                        </div>
-                        <Sparkline data={kpis.highPriority.sparkline} color="#ef4444" />
-                    </div>
-                </div>
-
-                {/* Card 3: Resolved */}
-                <div 
-                    onClick={() => navigate('/admin/civic?status=resolved')}
-                    style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', transition: 'all 0.2s' }}
-                >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                        <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: '#ecfdf5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981' }}>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                        </div>
-                        <span style={{ fontSize: '13px', fontWeight: '600', color: '#64748b' }}>Resolved</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                        <div>
-                            <div style={{ fontSize: '26px', fontWeight: '800', color: '#0f172a', lineHeight: '1.1' }}>{kpis.resolved.value}</div>
-                            <div style={{ fontSize: '11px', fontWeight: '600', color: '#16a34a', marginTop: '4px' }}>↑ {kpis.resolved.trend}% vs last week</div>
-                        </div>
-                        <Sparkline data={kpis.resolved.sparkline} color="#10b981" />
-                    </div>
-                </div>
-
-                {/* Card 4: Active Workers */}
-                <div 
-                    onClick={() => navigate('/admin/workers')}
-                    style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', transition: 'all 0.2s' }}
-                >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                        <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: '#fffbeb', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f59e0b' }}>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        </div>
-                        <span style={{ fontSize: '13px', fontWeight: '600', color: '#64748b' }}>Active Workers</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                        <div>
-                            <div style={{ fontSize: '26px', fontWeight: '800', color: '#0f172a', lineHeight: '1.1' }}>{kpis.activeWorkers.value}</div>
-                            <div style={{ fontSize: '11px', fontWeight: '600', color: '#16a34a', marginTop: '4px' }}>↑ {kpis.activeWorkers.trend}% vs last week</div>
-                        </div>
-                        <Sparkline data={kpis.activeWorkers.sparkline} color="#f59e0b" />
-                    </div>
-                </div>
-
-                {/* Card 5: SLA At Risk */}
-                <div 
-                    onClick={() => navigate('/admin/civic?slaRisk=true')}
-                    style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', transition: 'all 0.2s' }}
-                >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                        <div style={{ width: '32px', height: '32px', borderRadius: '8px', backgroundColor: '#fef2f2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ef4444' }}>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        </div>
-                        <span style={{ fontSize: '13px', fontWeight: '600', color: '#64748b' }}>SLA At Risk</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-                        <div>
-                            <div style={{ fontSize: '26px', fontWeight: '800', color: '#0f172a', lineHeight: '1.1' }}>{kpis.slaAtRisk.value}</div>
-                            <div style={{ fontSize: '11px', fontWeight: '600', color: '#dc2626', marginTop: '4px' }}>↓ {Math.abs(kpis.slaAtRisk.trend)}% vs last week</div>
-                        </div>
-                        <Sparkline data={kpis.slaAtRisk.sparkline} color="#ef4444" />
-                    </div>
-                </div>
-            </div>
-
-            {/* Row 2: Live City Map + Issue Overview + Live Activity Feed */}
-            <div style={{ display: 'grid', gridTemplateColumns: '2.2fr 1fr 1fr', gap: '16px', marginBottom: '20px' }}>
-                
-                {/* 1. Live City Map Card */}
-                <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden', display: 'flex', flexDirection: 'column', height: '480px', position: 'relative' }}>
-                    <div style={{ padding: '14px 16px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#ffffff' }}>
-                        <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <span style={{ color: '#2563eb' }}>📍</span>
-                                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#0f172a' }}>Live City Map</h3>
-                            </div>
-                            <p style={{ margin: '2px 0 0 0', fontSize: '11px', color: '#64748b' }}>Real-time view of civic issues, field operations, and interventions.</p>
-                        </div>
-
-                        {/* Map Filter Controls */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <select
-                                value={mapIssueFilter}
-                                onChange={(e) => setMapIssueFilter(e.target.value)}
-                                style={{ padding: '4px 8px', fontSize: '11px', border: '1px solid #cbd5e1', borderRadius: '6px', background: 'white' }}
-                            >
-                                <option value="all">All Issues</option>
-                                <option value="roads">Roads</option>
-                                <option value="waste">Waste</option>
-                                <option value="water">Water</option>
-                                <option value="drainage">Drainage</option>
-                                <option value="lighting">Lighting</option>
-                            </select>
-
-                            <select
-                                value={mapPriorityFilter}
-                                onChange={(e) => setMapPriorityFilter(e.target.value)}
-                                style={{ padding: '4px 8px', fontSize: '11px', border: '1px solid #cbd5e1', borderRadius: '6px', background: 'white' }}
-                            >
-                                <option value="all">All Priorities</option>
-                                <option value="high">High Priority</option>
-                                <option value="normal">Normal Priority</option>
-                                <option value="low">Low Priority</option>
-                            </select>
-
-                            <select
-                                value={mapStatusFilter}
-                                onChange={(e) => setMapStatusFilter(e.target.value)}
-                                style={{ padding: '4px 8px', fontSize: '11px', border: '1px solid #cbd5e1', borderRadius: '6px', background: 'white' }}
-                            >
-                                <option value="all">All Status</option>
-                                <option value="reported">Reported</option>
-                                <option value="assigned">Assigned</option>
-                                <option value="in_progress">In Progress</option>
-                                <option value="resolved">Resolved</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    {/* Leaflet Map Canvas */}
-                    <div style={{ flex: 1, position: 'relative', zIndex: 0 }}>
-                        <MapContainer center={[40.7128, -74.0060]} zoom={12} style={{ height: '100%', width: '100%' }}>
-                            <TileLayer
-                                attribution='&copy; OpenStreetMap'
-                                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                            />
-                            <MapBoundsComponent markers={filteredMapMarkers} />
-                            
-                            {filteredMapMarkers.map((marker) => {
-                                const color = marker.status === 'resolved' || marker.status === 'closed' 
-                                    ? '#10b981' 
-                                    : (marker.priority === 'urgent' || marker.priority === 'high' ? '#ef4444' : '#f59e0b');
-                                return (
-                                    <CircleMarker
-                                        key={marker.id}
-                                        center={[marker.lat, marker.lng]}
-                                        radius={7}
-                                        pathOptions={{ color, fillColor: color, fillOpacity: 0.85, weight: 2 }}
-                                    >
-                                        <Popup>
-                                            <div style={{ fontSize: '12px', padding: '2px' }}>
-                                                <div style={{ fontWeight: '700', fontSize: '13px', color: '#0f172a', marginBottom: '4px' }}>{marker.title}</div>
-                                                <div><strong>Category:</strong> {marker.category}</div>
-                                                <div><strong>Priority:</strong> <span style={{ textTransform: 'capitalize', color }}>{marker.priority}</span></div>
-                                                <div><strong>Status:</strong> {marker.status}</div>
-                                                <div><strong>Location:</strong> {marker.location}</div>
-                                                <button
-                                                    onClick={() => navigate(`/admin/civic?highlight=${marker.id}`)}
-                                                    style={{
-                                                        marginTop: '8px',
-                                                        width: '100%',
-                                                        backgroundColor: '#2563eb',
-                                                        color: 'white',
-                                                        border: 'none',
-                                                        padding: '4px 8px',
-                                                        borderRadius: '4px',
-                                                        cursor: 'pointer',
-                                                        fontSize: '11px',
-                                                        fontWeight: '600'
-                                                    }}
-                                                >
-                                                    View Issue Details
-                                                </button>
-                                            </div>
-                                        </Popup>
-                                    </CircleMarker>
-                                );
-                            })}
-                        </MapContainer>
-
-                        {/* Map Layers Overlay Box */}
-                        <div style={{
-                            position: 'absolute',
-                            top: '12px',
-                            right: '12px',
-                            backgroundColor: '#ffffff',
-                            border: '1px solid #cbd5e1',
-                            borderRadius: '8px',
-                            padding: '10px 12px',
-                            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                            zIndex: 999,
-                            width: '160px',
-                            fontSize: '11px'
-                        }}>
-                            <div 
-                                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: '700', color: '#0f172a', marginBottom: '8px', cursor: 'pointer' }}
-                                onClick={() => setLayersOpen(!layersOpen)}
-                            >
-                                <span>Map Layers</span>
-                                <span>{layersOpen ? '▲' : '▼'}</span>
-                            </div>
-
-                            {layersOpen && (
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-                                        <input type="checkbox" checked={layers.civicIssues} onChange={(e) => setLayers(p => ({ ...p, civicIssues: e.target.checked }))} />
-                                        <span>🔴 Civic Issues</span>
-                                    </label>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-                                        <input type="checkbox" checked={layers.fieldWorkers} onChange={(e) => setLayers(p => ({ ...p, fieldWorkers: e.target.checked }))} />
-                                        <span>👤 Field Workers</span>
-                                    </label>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-                                        <input type="checkbox" checked={layers.vehicles} onChange={(e) => setLayers(p => ({ ...p, vehicles: e.target.checked }))} />
-                                        <span>🚚 Vehicles</span>
-                                    </label>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-                                        <input type="checkbox" checked={layers.interventions} onChange={(e) => setLayers(p => ({ ...p, interventions: e.target.checked }))} />
-                                        <span>⚡ Interventions</span>
-                                    </label>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-                                        <input type="checkbox" checked={layers.highPriority} onChange={(e) => setLayers(p => ({ ...p, highPriority: e.target.checked }))} />
-                                        <span>⚠️ High Priority</span>
-                                    </label>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-                                        <input type="checkbox" checked={layers.slaRisk} onChange={(e) => setLayers(p => ({ ...p, slaRisk: e.target.checked }))} />
-                                        <span>🕒 SLA Risk</span>
-                                    </label>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: '#94a3b8' }}>
-                                        <input type="checkbox" checked={layers.cityBoundary} onChange={(e) => setLayers(p => ({ ...p, cityBoundary: e.target.checked }))} />
-                                        <span>🗺️ City Boundary</span>
-                                    </label>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                {/* 2. Middle Column: Issue Overview + SLA Compliance */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                    
-                    {/* Issue Overview Donut Card */}
-                    <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <span style={{ color: '#2563eb' }}>🎯</span>
-                                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: '#0f172a' }}>Issue Overview</h3>
-                            </div>
-                            <span style={{ fontSize: '11px', color: '#64748b' }}>Last 30 Days</span>
-                        </div>
-
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '4px' }}>
-                            <IssueOverviewDonut categories={categoriesList} total={kpis.totalIssues.value} />
-                            
-                            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px' }}>
-                                {categoriesList.map((cat, i) => {
-                                    const dotColors = ['#2563eb', '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#64748b', '#94a3b8'];
-                                    return (
-                                        <div 
-                                            key={cat.name}
-                                            onClick={() => navigate(`/admin/civic?category=${encodeURIComponent(cat.name)}`)}
-                                            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', padding: '2px 0' }}
-                                        >
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: dotColors[i % dotColors.length] }}></span>
-                                                <span style={{ color: '#334155', fontWeight: '500' }}>{cat.name}</span>
-                                            </div>
-                                            <div style={{ display: 'flex', gap: '8px', fontWeight: '600', color: '#0f172a' }}>
-                                                <span>{cat.count}</span>
-                                                <span style={{ color: '#94a3b8', width: '28px', textAlign: 'right' }}>{cat.percentage}%</span>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* SLA Compliance Ring Card */}
-                    <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <span style={{ color: '#10b981' }}>⏱️</span>
-                                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: '#0f172a' }}>SLA Compliance</h3>
-                            </div>
-                            <span style={{ fontSize: '11px', color: '#64748b' }}>Last 30 Days</span>
-                        </div>
-
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '4px' }}>
-                            <SlaGaugeChart percentage={slaData.overallPercentage} />
-
-                            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '12px' }}>
-                                <div onClick={() => navigate('/admin/civic?slaStatus=within')} style={{ display: 'flex', justifyContent: 'space-between', cursor: 'pointer' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981' }}></span>
-                                        <span style={{ color: '#334155', fontWeight: '500' }}>Within SLA</span>
-                                    </div>
-                                    <span style={{ fontWeight: '700', color: '#0f172a' }}>{slaData.withinSla}</span>
-                                </div>
-
-                                <div onClick={() => navigate('/admin/civic?slaStatus=risk')} style={{ display: 'flex', justifyContent: 'space-between', cursor: 'pointer' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#f59e0b' }}></span>
-                                        <span style={{ color: '#334155', fontWeight: '500' }}>At Risk</span>
-                                    </div>
-                                    <span style={{ fontWeight: '700', color: '#0f172a' }}>{slaData.atRisk}</span>
-                                </div>
-
-                                <div onClick={() => navigate('/admin/civic?slaStatus=breached')} style={{ display: 'flex', justifyContent: 'space-between', cursor: 'pointer' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#ef4444' }}></span>
-                                        <span style={{ color: '#334155', fontWeight: '500' }}>Breached</span>
-                                    </div>
-                                    <span style={{ fontWeight: '700', color: '#0f172a' }}>{slaData.breached}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 3. Right Column: Live Activity Feed + Weather */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                    
-                    {/* Live Activity Feed */}
-                    <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px', flex: 1.4, display: 'flex', flexDirection: 'column' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <span style={{ color: '#2563eb' }}>⚡</span>
-                                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: '#0f172a' }}>Live Activity Feed</h3>
-                            </div>
-                            <span 
-                                onClick={() => navigate('/admin/notifications')} 
-                                style={{ fontSize: '11px', color: '#2563eb', fontWeight: '600', cursor: 'pointer' }}
-                            >
-                                View All →
-                            </span>
-                        </div>
-
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', overflowY: 'auto', maxHeight: '250px' }}>
-                            {activityFeed.map((act) => (
-                                <div key={act.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '11px' }}>
-                                    <div style={{
-                                        width: '26px',
-                                        height: '26px',
-                                        borderRadius: '50%',
-                                        backgroundColor: '#f1f5f9',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        fontSize: '12px',
-                                        flexShrink: 0
-                                    }}>
-                                        {act.icon}
-                                    </div>
-                                    <div style={{ flex: 1 }}>
-                                        <div style={{ fontWeight: '600', color: '#0f172a' }}>{act.title}</div>
-                                        <div style={{ color: '#64748b', marginTop: '1px' }}>{act.subtitle}</div>
-                                    </div>
-                                    <div style={{ color: '#94a3b8', fontSize: '10px', whiteSpace: 'nowrap' }}>
-                                        {formatRelativeTime(act.timestamp)}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Weather & City Conditions */}
-                    <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px', flex: 1 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <span style={{ color: '#f59e0b' }}>🌤️</span>
-                                <h3 style={{ margin: 0, fontSize: '14px', fontWeight: '700', color: '#0f172a' }}>Weather & City Conditions</h3>
-                            </div>
-                            <span style={{ fontSize: '10px', fontWeight: '600', padding: '2px 8px', borderRadius: '12px', backgroundColor: '#f1f5f9', color: '#475569' }}>
-                                {weatherData.city || 'Bengaluru'} • Live
-                            </span>
-                        </div>
-
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                <span style={{ fontSize: '28px' }}>
-                                    {weatherData.condition?.toLowerCase().includes('thunder') ? '⛈️' :
-                                     weatherData.condition?.toLowerCase().includes('rain') ? '🌧️' :
-                                     weatherData.condition?.toLowerCase().includes('cloud') ? '⛅' :
-                                     weatherData.condition?.toLowerCase().includes('fog') ? '🌫️' :
-                                     weatherData.condition?.toLowerCase().includes('snow') ? '❄️' : '☀️'}
-                                </span>
-                                <div>
-                                    <div style={{ fontSize: '22px', fontWeight: '800', color: '#0f172a', lineHeight: '1' }}>{weatherData.temp}</div>
-                                    <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500', marginTop: '2px' }}>{weatherData.condition}</div>
-                                </div>
-                            </div>
-
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'x 12px y 4px', fontSize: '10px', color: '#64748b' }}>
-                                <div>Humidity: <strong style={{ color: '#0f172a' }}>{weatherData.humidity}</strong></div>
-                                <div>Wind: <strong style={{ color: '#0f172a' }}>{weatherData.wind}</strong></div>
-                                <div>Air Quality: <strong style={{ color: weatherData.airQuality?.toLowerCase().includes('good') ? '#16a34a' : weatherData.airQuality?.toLowerCase().includes('moderate') ? '#d97706' : '#dc2626' }}>
-                                    {weatherData.airQuality?.toLowerCase().includes('good') ? '🟢' : weatherData.airQuality?.toLowerCase().includes('moderate') ? '🟡' : '🔴'} {weatherData.airQuality}
-                                </strong></div>
-                                <div>Rain Chance: <strong style={{ color: '#0f172a' }}>{weatherData.rainChance}</strong></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Row 3: Field Operations + Quick Actions */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
-                
-                {/* Field Operations Card */}
-                <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                        <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <span style={{ color: '#2563eb' }}>👷</span>
-                                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#0f172a' }}>Field Operations</h3>
-                            </div>
-                            <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>Real-time status of municipal workers and teams.</p>
-                        </div>
-                        <span 
-                            onClick={() => navigate('/admin/workers')} 
-                            style={{ fontSize: '12px', color: '#2563eb', fontWeight: '600', cursor: 'pointer' }}
-                        >
-                            View All →
-                        </span>
-                    </div>
-
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
-                        <div 
-                            onClick={() => navigate('/admin/workers?status=on_duty')}
-                            style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px', cursor: 'pointer', textAlign: 'center' }}
-                        >
-                            <span style={{ fontSize: '18px' }}>👤</span>
-                            <div style={{ fontSize: '20px', fontWeight: '800', color: '#0f172a', margin: '4px 0 2px 0' }}>{fieldOps.activeWorkers}</div>
-                            <div style={{ fontSize: '10px', color: '#64748b', fontWeight: '600' }}>Active Workers</div>
-                        </div>
-
-                        <div 
-                            onClick={() => navigate('/admin/workers?status=on_break')}
-                            style={{ backgroundColor: '#fffbeb', border: '1px solid #fef3c7', borderRadius: '8px', padding: '10px', cursor: 'pointer', textAlign: 'center' }}
-                        >
-                            <span style={{ fontSize: '18px' }}>🟡</span>
-                            <div style={{ fontSize: '20px', fontWeight: '800', color: '#b45309', margin: '4px 0 2px 0' }}>{fieldOps.onBreak}</div>
-                            <div style={{ fontSize: '10px', color: '#b45309', fontWeight: '600' }}>On Break</div>
-                        </div>
-
-                        <div 
-                            onClick={() => navigate('/admin/workers?status=off_duty')}
-                            style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px', cursor: 'pointer', textAlign: 'center' }}
-                        >
-                            <span style={{ fontSize: '18px' }}>⚪</span>
-                            <div style={{ fontSize: '20px', fontWeight: '800', color: '#475569', margin: '4px 0 2px 0' }}>{fieldOps.offDuty}</div>
-                            <div style={{ fontSize: '10px', color: '#64748b', fontWeight: '600' }}>Off Duty</div>
-                        </div>
-
-                        <div 
-                            onClick={() => navigate('/admin/live')}
-                            style={{ backgroundColor: '#eff6ff', border: '1px solid #dbeafe', borderRadius: '8px', padding: '10px', cursor: 'pointer', textAlign: 'center' }}
-                        >
-                            <span style={{ fontSize: '18px' }}>🚚</span>
-                            <div style={{ fontSize: '20px', fontWeight: '800', color: '#1d4ed8', margin: '4px 0 2px 0' }}>{fieldOps.fieldVehicles}</div>
-                            <div style={{ fontSize: '10px', color: '#1d4ed8', fontWeight: '600' }}>Field Vehicles</div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Quick Actions Card */}
-                <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '14px' }}>
-                        <span style={{ color: '#2563eb' }}>⚡</span>
-                        <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#0f172a' }}>Quick Actions</h3>
-                    </div>
-
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
-                        <button
-                            onClick={() => setReportModalOpen(true)}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '6px',
-                                padding: '10px 8px',
-                                backgroundColor: '#ffffff',
-                                border: '1px solid #cbd5e1',
-                                borderRadius: '8px',
-                                fontSize: '12px',
-                                fontWeight: '600',
-                                color: '#0f172a',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            <span style={{ color: '#2563eb', fontWeight: '800' }}>+</span> Report Issue
-                        </button>
-
-                        <button
-                            onClick={() => setAssignModalOpen(true)}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '6px',
-                                padding: '10px 8px',
-                                backgroundColor: '#ffffff',
-                                border: '1px solid #cbd5e1',
-                                borderRadius: '8px',
-                                fontSize: '12px',
-                                fontWeight: '600',
-                                color: '#0f172a',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            <span style={{ color: '#2563eb', fontWeight: '800' }}>+</span> Assign Worker
-                        </button>
-
-                        <button
-                            onClick={() => setInterventionModalOpen(true)}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '6px',
-                                padding: '10px 8px',
-                                backgroundColor: '#ffffff',
-                                border: '1px solid #cbd5e1',
-                                borderRadius: '8px',
-                                fontSize: '12px',
-                                fontWeight: '600',
-                                color: '#0f172a',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            <span style={{ color: '#2563eb', fontWeight: '800' }}>+</span> Create Intervention
-                        </button>
-
-                        <button
-                            onClick={() => window.scrollTo({ top: 150, behavior: 'smooth' })}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '6px',
-                                padding: '10px 8px',
-                                backgroundColor: '#ffffff',
-                                border: '1px solid #cbd5e1',
-                                borderRadius: '8px',
-                                fontSize: '12px',
-                                fontWeight: '600',
-                                color: '#0f172a',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            <span>📍</span> View Live Map
-                        </button>
-
-                        <button
-                            onClick={handleExport}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '6px',
-                                padding: '10px 8px',
-                                backgroundColor: '#ffffff',
-                                border: '1px solid #cbd5e1',
-                                borderRadius: '8px',
-                                fontSize: '12px',
-                                fontWeight: '600',
-                                color: '#0f172a',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            <span>📄</span> Generate Report
-                        </button>
-
-                        <button
-                            onClick={() => setSystemStatusModalOpen(true)}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: '6px',
-                                padding: '10px 8px',
-                                backgroundColor: '#ffffff',
-                                border: '1px solid #cbd5e1',
-                                borderRadius: '8px',
-                                fontSize: '12px',
-                                fontWeight: '600',
-                                color: '#0f172a',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            <span>⚙️</span> System Status
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            {/* Row 4: Recent Civic Issues + Active Workers */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '16px' }}>
-                
-                {/* Recent Civic Issues Table */}
-                <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden' }}>
-                    <div style={{ padding: '14px 16px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#ffffff' }}>
-                        <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <span style={{ color: '#2563eb' }}>📋</span>
-                                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#0f172a' }}>Recent Civic Issues</h3>
-                            </div>
-                            <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>Latest issues reported by citizens.</p>
-                        </div>
-                        <span 
-                            onClick={() => navigate('/admin/civic')} 
-                            style={{ fontSize: '12px', color: '#2563eb', fontWeight: '600', cursor: 'pointer' }}
-                        >
-                            View All →
-                        </span>
-                    </div>
-
-                    <div style={{ overflowX: 'auto' }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left' }}>
-                            <thead>
-                                <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', fontWeight: '600' }}>
-                                    <th style={{ padding: '10px 14px' }}>ID</th>
-                                    <th style={{ padding: '10px 14px' }}>Issue</th>
-                                    <th style={{ padding: '10px 14px' }}>Category</th>
-                                    <th style={{ padding: '10px 14px' }}>Location</th>
-                                    <th style={{ padding: '10px 14px' }}>Priority</th>
-                                    <th style={{ padding: '10px 14px' }}>Status</th>
-                                    <th style={{ padding: '10px 14px' }}>Reported</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {recentIssuesList.map((issue) => {
-                                    const isHigh = issue.priority === 'high' || issue.priority === 'urgent';
-                                    const isResolved = issue.status === 'resolved' || issue.status === 'closed';
-                                    const isInProgress = issue.status === 'in_progress';
-                                    
-                                    return (
-                                        <tr 
-                                            key={issue.id} 
-                                            onClick={() => navigate(`/admin/civic?highlight=${issue.rawId || ''}`)}
-                                            style={{ borderBottom: '1px solid #f1f5f9', cursor: 'pointer', transition: 'background-color 0.15s' }}
-                                        >
-                                            <td style={{ padding: '10px 14px', fontFamily: 'monospace', fontWeight: '600', color: '#2563eb' }}>{issue.id}</td>
-                                            <td style={{ padding: '10px 14px', fontWeight: '600', color: '#0f172a' }}>{issue.title}</td>
-                                            <td style={{ padding: '10px 14px', color: '#475569' }}>{issue.category}</td>
-                                            <td style={{ padding: '10px 14px', color: '#64748b' }}>{issue.location}</td>
-                                            <td style={{ padding: '10px 14px' }}>
-                                                <span style={{
-                                                    fontSize: '11px',
-                                                    fontWeight: '700',
-                                                    padding: '2px 8px',
-                                                    borderRadius: '12px',
-                                                    backgroundColor: isHigh ? '#fef2f2' : '#fffbeb',
-                                                    color: isHigh ? '#dc2626' : '#b45309'
-                                                }}>
-                                                    {issue.priority}
-                                                </span>
-                                            </td>
-                                            <td style={{ padding: '10px 14px' }}>
-                                                <span style={{
-                                                    fontSize: '11px',
-                                                    fontWeight: '700',
-                                                    padding: '2px 8px',
-                                                    borderRadius: '12px',
-                                                    backgroundColor: isResolved ? '#ecfdf5' : isInProgress ? '#eff6ff' : '#f8fafc',
-                                                    color: isResolved ? '#047857' : isInProgress ? '#1d4ed8' : '#475569'
-                                                }}>
-                                                    {issue.status}
-                                                </span>
-                                            </td>
-                                            <td style={{ padding: '10px 14px', color: '#94a3b8' }}>{formatRelativeTime(issue.createdAt)}</td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                {/* Active Workers Table */}
-                <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', overflow: 'hidden' }}>
-                    <div style={{ padding: '14px 16px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#ffffff' }}>
-                        <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <span style={{ color: '#2563eb' }}>👷</span>
-                                <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '700', color: '#0f172a' }}>Active Workers</h3>
-                            </div>
-                            <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#64748b' }}>Field workers currently on duty.</p>
-                        </div>
-                        <span 
-                            onClick={() => navigate('/admin/workers')} 
-                            style={{ fontSize: '12px', color: '#2563eb', fontWeight: '600', cursor: 'pointer' }}
-                        >
-                            View All →
-                        </span>
-                    </div>
-
-                    <div style={{ overflowX: 'auto' }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left' }}>
-                            <thead>
-                                <tr style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#64748b', fontWeight: '600' }}>
-                                    <th style={{ padding: '10px 14px' }}>Name</th>
-                                    <th style={{ padding: '10px 14px' }}>Role</th>
-                                    <th style={{ padding: '10px 14px' }}>Status</th>
-                                    <th style={{ padding: '10px 14px' }}>Location</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {activeWorkersList.map((worker) => {
-                                    const initials = worker.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-                                    const isOnDuty = worker.rawStatus === 'on_duty' || worker.status === 'On Duty';
-                                    const isOnBreak = worker.rawStatus === 'on_break' || worker.status === 'On Break';
-
-                                    return (
-                                        <tr 
-                                            key={worker.id}
-                                            onClick={() => navigate(`/admin/workers`)}
-                                            style={{ borderBottom: '1px solid #f1f5f9', cursor: 'pointer' }}
-                                        >
-                                            <td style={{ padding: '10px 14px', fontWeight: '600', color: '#0f172a' }}>
-                                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                    <div style={{
-                                                        width: '26px',
-                                                        height: '26px',
-                                                        borderRadius: '50%',
-                                                        backgroundColor: '#e2e8f0',
-                                                        color: '#334155',
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        justifyContent: 'center',
-                                                        fontSize: '10px',
-                                                        fontWeight: '700'
-                                                    }}>
-                                                        {initials}
-                                                    </div>
-                                                    <span>{worker.name}</span>
-                                                </div>
-                                            </td>
-                                            <td style={{ padding: '10px 14px', color: '#475569' }}>{worker.role}</td>
-                                            <td style={{ padding: '10px 14px' }}>
-                                                <span style={{
-                                                    fontSize: '11px',
-                                                    fontWeight: '700',
-                                                    padding: '2px 8px',
-                                                    borderRadius: '12px',
-                                                    backgroundColor: isOnDuty ? '#ecfdf5' : isOnBreak ? '#fffbeb' : '#f8fafc',
-                                                    color: isOnDuty ? '#047857' : isOnBreak ? '#b45309' : '#475569'
-                                                }}>
-                                                    {worker.status}
-                                                </span>
-                                            </td>
-                                            <td style={{ padding: '10px 14px', color: '#64748b' }}>{worker.location}</td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            {/* Quick Action Modals */}
-            <AdminReportIssueModal
-                isOpen={reportModalOpen}
-                onClose={() => setReportModalOpen(false)}
-                onSuccess={() => fetchSummaryData(true)}
-                workers={workers}
-            />
-
-            <AdminAssignWorkerModal
-                isOpen={assignModalOpen}
-                onClose={() => setAssignModalOpen(false)}
-                onSuccess={() => fetchSummaryData(true)}
-                issues={issues}
-                workers={workers}
-            />
-
-            <AdminCreateInterventionModal
-                isOpen={interventionModalOpen}
-                onClose={() => setInterventionModalOpen(false)}
-                onSuccess={() => fetchSummaryData(true)}
-                issues={issues}
-            />
-
-            <AdminSystemStatusModal
-                isOpen={systemStatusModalOpen}
-                onClose={() => setSystemStatusModalOpen(false)}
-            />
-        </div>
+      <div>
+        <PageHeader title="Command Center" subtitle="Municipal operations overview and situational triage." icon={<HomeIcon size={20} />} />
+        <LoadingSkeleton rows={4} height={96} />
+      </div>
     );
+  }
+
+  if (error && !summary) {
+    return (
+      <div>
+        <PageHeader title="Command Center" subtitle="Municipal operations overview and situational triage." icon={<HomeIcon size={20} />} />
+        <ErrorState message={error} onRetry={() => fetchSummaryData(false)} />
+      </div>
+    );
+  }
+
+  const kpis = summary?.kpis || {};
+  const sla = summary?.slaCompliance || { overallPercentage: 0, withinSla: 0, atRisk: 0, breached: 0 };
+  const categories = summary?.issueOverview?.categories || [];
+  const attentionList = summary?.requiresAttention || [];
+  const recentIssues = summary?.recentIssues || issues.slice(0, 5);
+  const activeWorkers = summary?.activeWorkers || workers.slice(0, 5);
+  const liveActivity = summary?.liveActivity || [];
+
+  const categoryChartData = {
+    labels: categories.slice(0, 6).map((c) => c.name),
+    datasets: [
+      {
+        data: categories.slice(0, 6).map((c) => c.count),
+        backgroundColor: ['#2563EB', '#059669', '#D97706', '#7C3AED', '#DC2626', '#64748B'],
+        borderWidth: 0
+      }
+    ]
+  };
+
+  const slaChartData = {
+    labels: ['Within SLA', 'At Risk', 'Breached'],
+    datasets: [
+      {
+        data: [sla.withinSla || 0, sla.atRisk || 0, sla.breached || 0],
+        backgroundColor: ['#059669', '#D97706', '#DC2626'],
+        borderWidth: 0
+      }
+    ]
+  };
+
+  const deptChartData = {
+    labels: departmentsData.slice(0, 6).map((d) => d.department),
+    datasets: [
+      {
+        label: 'Active Issues',
+        data: departmentsData.slice(0, 6).map((d) => d.activeIssues || 0),
+        backgroundColor: '#2563EB',
+        borderRadius: 6
+      },
+      {
+        label: 'Resolved',
+        data: departmentsData.slice(0, 6).map((d) => d.resolvedIssues || 0),
+        backgroundColor: '#059669',
+        borderRadius: 6
+      }
+    ]
+  };
+
+  const trendsChartData = {
+    labels: trendsData.map((t) => t.date),
+    datasets: [
+      {
+        label: 'Reported',
+        data: trendsData.map((t) => t.count || 0),
+        borderColor: '#2563EB',
+        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+        tension: 0.3
+      },
+      {
+        label: 'Resolved',
+        data: trendsData.map((t) => t.resolved || 0),
+        borderColor: '#059669',
+        backgroundColor: 'rgba(5, 150, 105, 0.1)',
+        tension: 0.3
+      }
+    ]
+  };
+
+  return (
+    <div>
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
+
+      <PageHeader
+        title="Command Center"
+        subtitle="Unified operational posture, SLA monitoring, and incident triage."
+        icon={<HomeIcon size={20} />}
+        meta={lastRefreshed ? `Last updated: ${lastRefreshed.toLocaleTimeString()}` : null}
+        actions={
+          <>
+            <DateRangePicker
+              value={period}
+              onChange={setPeriod}
+              options={[
+                { value: '7d', label: 'Last 7 Days' },
+                { value: '30d', label: 'Last 30 Days' },
+                { value: '90d', label: 'Last 90 Days' },
+                { value: 'all', label: 'All Time' }
+              ]}
+            />
+            <button
+              type="button"
+              className="cc-btn cc-btn-secondary"
+              onClick={() => fetchSummaryData(true)}
+              disabled={refreshing}
+            >
+              <RefreshIcon size={16} />
+              <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
+            <button type="button" className="cc-btn cc-btn-primary" onClick={handleExport}>
+              <DownloadIcon size={16} />
+              <span>Export CSV</span>
+            </button>
+          </>
+        }
+      />
+
+      {/* KPI Row */}
+      <div className="cc-kpi-grid">
+        <MetricCard
+          label="Total Issues"
+          value={kpis.totalIssues?.value ?? 0}
+          subtitle={kpis.totalIssues?.trend != null ? `${kpis.totalIssues.trend >= 0 ? '+' : ''}${kpis.totalIssues.trend}% vs prior period` : 'Selected date range'}
+          icon={<ClipboardIcon size={18} />}
+          tone="primary"
+          onClick={() => navigate('/admin/civic')}
+        />
+        <MetricCard
+          label="High-Priority Active"
+          value={kpis.highPriority?.value ?? 0}
+          subtitle="Urgent & high severity open tickets"
+          icon={<AlertTriangleIcon size={18} />}
+          tone="danger"
+          onClick={() => navigate('/admin/civic?priority=high')}
+        />
+        <MetricCard
+          label="Resolved Issues"
+          value={kpis.resolved?.value ?? 0}
+          subtitle="Resolved or closed in range"
+          icon={<CheckCircleIcon size={18} />}
+          tone="success"
+          onClick={() => navigate('/admin/civic?status=resolved')}
+        />
+        <MetricCard
+          label="Active Workers"
+          value={kpis.activeWorkers?.value ?? 0}
+          subtitle={`${kpis.activeWorkers?.totalWorkers ?? workers.length} total registered workers`}
+          icon={<UserCheckIcon size={18} />}
+          tone="primary"
+          onClick={() => navigate('/admin/workers')}
+        />
+        <MetricCard
+          label="SLA Breaches"
+          value={kpis.slaBreaches?.value ?? 0}
+          subtitle={`${kpis.slaBreaches?.atRisk ?? 0} additional tickets at risk`}
+          icon={<ClockIcon size={18} />}
+          tone="warning"
+          onClick={() => navigate('/admin/civic?slaRisk=true')}
+        />
+      </div>
+
+      {/* Main Operational Split: Map (~65%) + Requires Attention (~35%) */}
+      <div
+        className="cc-responsive-grid-2"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1.85fr) minmax(0, 1fr)',
+          gap: 20,
+          marginBottom: 24
+        }}
+      >
+        <ChartCard
+          title="Civic Operations Map"
+          subtitle={`${mapMarkers.length} geocoded issues displayed`}
+          actions={
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <select
+                className="cc-select"
+                style={{ width: 'auto', minHeight: 34, padding: '4px 10px', fontSize: 12 }}
+                value={mapCategory}
+                onChange={(e) => setMapCategory(e.target.value)}
+                aria-label="Filter map by category"
+              >
+                <option value="all">All Categories</option>
+                {uniqueMapCategories.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+              <select
+                className="cc-select"
+                style={{ width: 'auto', minHeight: 34, padding: '4px 10px', fontSize: 12 }}
+                value={mapPriority}
+                onChange={(e) => setMapPriority(e.target.value)}
+                aria-label="Filter map by priority"
+              >
+                <option value="all">All Priorities</option>
+                <option value="urgent">Urgent</option>
+                <option value="high">High</option>
+                <option value="normal">Normal</option>
+                <option value="low">Low</option>
+              </select>
+              <select
+                className="cc-select"
+                style={{ width: 'auto', minHeight: 34, padding: '4px 10px', fontSize: 12 }}
+                value={mapStatus}
+                onChange={(e) => setMapStatus(e.target.value)}
+                aria-label="Filter map by status"
+              >
+                <option value="all">All Statuses</option>
+                <option value="reported">Reported</option>
+                <option value="assigned">Assigned</option>
+                <option value="in_progress">In Progress</option>
+                <option value="resolved">Resolved</option>
+              </select>
+            </div>
+          }
+        >
+          <div style={{ height: 380, borderRadius: 10, overflow: 'hidden', border: '1px solid var(--ui-border)' }}>
+            <MapContainer center={serviceCenter} zoom={12} style={{ height: '100%', width: '100%' }}>
+              <TileLayer
+                attribution="&copy; OpenStreetMap contributors"
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+              <MapBoundsComponent markers={mapMarkers} fallbackCenter={serviceCenter} />
+              {mapMarkers.map((m) => {
+                const color = m.status === 'resolved' || m.status === 'closed'
+                  ? '#059669'
+                  : (m.priority === 'urgent' || m.priority === 'high' ? '#DC2626' : '#D97706');
+                return (
+                  <CircleMarker
+                    key={m.id}
+                    center={[m.lat, m.lng]}
+                    radius={7}
+                    pathOptions={{ color, fillColor: color, fillOpacity: 0.85, weight: 2 }}
+                  >
+                    <Popup>
+                      <div style={{ fontSize: 12, minWidth: 180 }}>
+                        <div style={{ fontWeight: 700, marginBottom: 4 }}>{m.title}</div>
+                        <div>Category: {m.category}</div>
+                        <div>Status: {m.status} • Priority: {m.priority}</div>
+                        <div>Location: {m.location}</div>
+                        <button
+                          type="button"
+                          className="cc-btn cc-btn-primary cc-btn-sm"
+                          style={{ marginTop: 8, width: '100%' }}
+                          onClick={() => navigate(`/admin/civic?highlight=${m.id}`)}
+                        >
+                          View Details
+                        </button>
+                      </div>
+                    </Popup>
+                  </CircleMarker>
+                );
+              })}
+            </MapContainer>
+          </div>
+          <MapLegend
+            items={[
+              { label: 'Urgent / High Priority', color: '#DC2626' },
+              { label: 'Normal / Low Active', color: '#D97706' },
+              { label: 'Resolved / Closed', color: '#059669' }
+            ]}
+          />
+        </ChartCard>
+
+        <div className="cc-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="cc-card-header" style={{ marginBottom: 4 }}>
+            <div>
+              <h3 className="cc-card-title">Requires Attention</h3>
+              <div className="cc-support-text">SLA breaches, overdue items & unassigned urgent tasks</div>
+            </div>
+            <button type="button" className="cc-btn cc-btn-ghost cc-btn-sm" onClick={() => navigate('/admin/civic')}>
+              View All
+            </button>
+          </div>
+
+          {attentionList.length === 0 ? (
+            <EmptyState
+              title="No urgent escalations"
+              description="No SLA breaches or unassigned urgent complaints require immediate triage."
+            />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 390, overflowY: 'auto' }}>
+              {attentionList.map((item) => (
+                <div
+                  key={item.id}
+                  onClick={() => navigate(`/admin/civic?highlight=${item.id}`)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/admin/civic?highlight=${item.id}`); }}
+                  style={{
+                    padding: '12px 14px',
+                    borderRadius: 10,
+                    border: `1px solid ${item.isBreached ? 'var(--ui-danger-border)' : 'var(--ui-border)'}`,
+                    backgroundColor: item.isBreached ? 'var(--ui-danger-bg)' : 'var(--ui-bg)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 6
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <span className="cc-badge danger">{item.reason}</span>
+                    <PriorityBadge priority={item.priority} />
+                  </div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ui-heading)' }}>{item.title}</div>
+                  <div className="cc-caption-text">{item.department} • {item.location}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Quick Actions Bar */}
+      <div className="cc-card" style={{ marginBottom: 24 }}>
+        <div className="cc-card-header" style={{ marginBottom: 12 }}>
+          <h3 className="cc-card-title">Quick Operational Actions</h3>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          <button type="button" className="cc-btn cc-btn-primary" onClick={() => setReportModalOpen(true)}>
+            <PlusIcon size={16} />
+            <span>Report Issue</span>
+          </button>
+          <button type="button" className="cc-btn cc-btn-secondary" onClick={() => setAssignModalOpen(true)}>
+            <UserCheckIcon size={16} />
+            <span>Assign Worker</span>
+          </button>
+          <button type="button" className="cc-btn cc-btn-secondary" onClick={() => setInterventionModalOpen(true)}>
+            <TargetIcon size={16} />
+            <span>Create Intervention</span>
+          </button>
+          <button type="button" className="cc-btn cc-btn-secondary" onClick={() => navigate('/admin/live-map')}>
+            <MapIcon size={16} />
+            <span>View Live Map</span>
+          </button>
+          <button type="button" className="cc-btn cc-btn-secondary" onClick={() => navigate('/admin/reports')}>
+            <BarChartIcon size={16} />
+            <span>Generate Report</span>
+          </button>
+          <button type="button" className="cc-btn cc-btn-secondary" onClick={() => setSystemStatusModalOpen(true)}>
+            <CpuIcon size={16} />
+            <span>System Status</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Analytics Section */}
+      <div
+        className="cc-responsive-grid-2"
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 20, marginBottom: 24 }}
+      >
+        <ChartCard title="Issue Category Distribution" subtitle="Reported breakdown by department">
+          {categories.length === 0 ? (
+            <EmptyState title="No category data" description="No categorized issues in selected period." />
+          ) : (
+            <div style={{ height: 240, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Doughnut data={categoryChartData} options={{ maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }} />
+            </div>
+          )}
+        </ChartCard>
+
+        <ChartCard title="SLA Compliance" subtitle={`${sla.overallPercentage ?? 0}% active tickets within SLA target`}>
+          <div style={{ height: 240, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Doughnut data={slaChartData} options={{ maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }} />
+          </div>
+        </ChartCard>
+
+        <ChartCard title="Department Workload" subtitle="Active vs resolved volume per department">
+          {departmentsData.length === 0 ? (
+            <EmptyState title="No department data" description="No department workload records available for this window." />
+          ) : (
+            <div style={{ height: 240 }}>
+              <Bar data={deptChartData} options={{ maintainAspectRatio: false, responsive: true, scales: { y: { beginAtZero: true } } }} />
+            </div>
+          )}
+        </ChartCard>
+
+        <ChartCard title="Operational Trends" subtitle="Reported vs resolved daily volume">
+          {trendsData.length === 0 ? (
+            <EmptyState title="No trend history" description="Insufficient historical trend points in selected range." />
+          ) : (
+            <div style={{ height: 240 }}>
+              <Line data={trendsChartData} options={{ maintainAspectRatio: false, responsive: true, scales: { y: { beginAtZero: true } } }} />
+            </div>
+          )}
+        </ChartCard>
+      </div>
+
+      {/* Bottom Section: Recent Issues, Active Workers, Recent Activity */}
+      <div
+        className="cc-responsive-grid-3"
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 20 }}
+      >
+        {/* Recent Civic Issues */}
+        <div className="cc-card">
+          <div className="cc-card-header">
+            <h3 className="cc-card-title">Recent Civic Issues</h3>
+            <button type="button" className="cc-btn cc-btn-ghost cc-btn-sm" onClick={() => navigate('/admin/civic')}>
+              View All
+            </button>
+          </div>
+          {recentIssues.length === 0 ? (
+            <EmptyState title="No recent issues" description="No issues reported in this timeframe." />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {recentIssues.slice(0, 5).map((issue) => (
+                <div
+                  key={issue.rawId || issue._id}
+                  onClick={() => navigate(`/admin/civic?highlight=${issue.rawId || issue._id}`)}
+                  style={{ padding: 10, borderRadius: 8, border: '1px solid var(--ui-border)', cursor: 'pointer' }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
+                    <span className="cc-mono-id">{issue.id || `#${String(issue._id).slice(-6).toUpperCase()}`}</span>
+                    <StatusBadge status={issue.status} />
+                  </div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ui-heading)' }}>{issue.title}</div>
+                  <div className="cc-caption-text">{issue.category || issue.department} • {issue.assignedTo || 'Unassigned'}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Active Workers */}
+        <div className="cc-card">
+          <div className="cc-card-header">
+            <h3 className="cc-card-title">Field Workforce</h3>
+            <button type="button" className="cc-btn cc-btn-ghost cc-btn-sm" onClick={() => navigate('/admin/workers')}>
+              View All
+            </button>
+          </div>
+          {activeWorkers.length === 0 ? (
+            <EmptyState title="No workers registered" description="Add workers in Worker Management." />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {activeWorkers.slice(0, 5).map((w) => (
+                <div
+                  key={w.id || w._id}
+                  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 10, borderRadius: 8, border: '1px solid var(--ui-border)' }}
+                >
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ui-heading)' }}>{w.name}</div>
+                    <div className="cc-caption-text">{w.role || w.department || 'Field Worker'}</div>
+                  </div>
+                  <StatusBadge status={w.rawStatus || w.dutyStatus || w.status} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Recent Activity */}
+        <div className="cc-card">
+          <div className="cc-card-header">
+            <h3 className="cc-card-title">Recent Activity</h3>
+            <button type="button" className="cc-btn cc-btn-ghost cc-btn-sm" onClick={() => navigate('/admin/audit')}>
+              Audit Log
+            </button>
+          </div>
+          <Timeline items={liveActivity.slice(0, 5)} />
+        </div>
+      </div>
+
+      {/* Modals */}
+      <AdminReportIssueModal
+        isOpen={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        onSuccess={() => { fetchSummaryData(true); showToast('success', 'Civic issue created.'); }}
+        workers={workers}
+      />
+      <AdminAssignWorkerModal
+        isOpen={assignModalOpen}
+        onClose={() => setAssignModalOpen(false)}
+        onSuccess={() => { fetchSummaryData(true); showToast('success', 'Worker assigned.'); }}
+        issues={issues}
+        workers={workers}
+      />
+      <AdminCreateInterventionModal
+        isOpen={interventionModalOpen}
+        onClose={() => setInterventionModalOpen(false)}
+        onSuccess={() => { fetchSummaryData(true); showToast('success', 'Intervention created.'); }}
+        issues={issues}
+      />
+      <AdminSystemStatusModal
+        isOpen={systemStatusModalOpen}
+        onClose={() => setSystemStatusModalOpen(false)}
+      />
+    </div>
+  );
 };
 
 export default CommandCenter;

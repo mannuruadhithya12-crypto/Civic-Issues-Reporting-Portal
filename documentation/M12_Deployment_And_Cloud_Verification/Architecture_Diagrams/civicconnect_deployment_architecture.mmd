@@ -1,0 +1,7 @@
+flowchart LR
+  C[Citizen / Worker / Admin Browser] -->|HTTPS| W[Nginx / Static CDN :8080]
+  W -->|/api/* Reverse Proxy| A[Express API :5000]
+  A -->|Mongoose TLS SRV| M[(MongoDB Atlas M0)]
+  A -->|HTTPS Backend-Only| G[Google Gemini 2.5 Flash API]
+  A -.->|Private Network + x-internal-ml-token| ML[Python ML Service :5055]
+  ML -->|Read-Only Mount| J[(Trusted v2 Joblib Bundles + Registry)]

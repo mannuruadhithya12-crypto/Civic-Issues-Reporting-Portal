@@ -1,0 +1,44 @@
+{
+  "releaseVersion": "M14B-v1.0.0-research",
+  "gitCommitHash": "c84fd37acb84ab8226553a40e80ac63ae7398763",
+  "gitTag": "M14B-v1.0.0-research",
+  "workingTreeHasUncommittedEdits": true,
+  "releaseTimestamp": "2026-12-27T16:30:41.501278+00:00",
+  "softwareVersions": {
+    "python": "3.14.6",
+    "torch": "2.13.0+cpu",
+    "node": "v24.18.1"
+  },
+  "hardware": {
+    "python": "3.14.6",
+    "torch": "2.13.0+cpu",
+    "cuda_available": false,
+    "device_used": "cpu",
+    "parallel_workers": 5,
+    "note": "RTX 4060 8GB detected via nvidia-smi; PyTorch 2.13.0+cpu runs on Python 3.14 runtime with 5 parallel single-thread seed workers."
+  },
+  "seeds": [
+    42,
+    101,
+    202,
+    303,
+    404
+  ],
+  "trainingWallTimeSec": 1493.43,
+  "frozenModels": [
+    "BBMP_DQN",
+    "BBMP_DoubleDQN",
+    "BBMP_DuelingDoubleDQN",
+    "NYC_DQN",
+    "NYC_DoubleDQN",
+    "NYC_DuelingDoubleDQN"
+  ],
+  "preservedPrototype": "server/ml/models/prototype_sim_dqn_v1",
+  "registeredResearchShadowModels": [
+    "hist-bbmp-double-dqn-v1",
+    "hist-nyc-double-dqn-v1"
+  ],
+  "productionEligible": false,
+  "executionAllowed": false,
+  "reproductionCommand": "cd server/ml/rl_research && python -u run_experiments.py && python -u independent_audit_m14b.py"
+}

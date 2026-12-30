@@ -1,0 +1,15 @@
+{
+  "global_mean_weekly": 1.2593,
+  "p95_weekly": 6.0,
+  "eligible_pairs": 1880,
+  "unseen_wards_reserved": 19,
+  "rare_categories": [
+    "CORONA COVID19",
+    "Information Technology",
+    "Markets",
+    "Plastic",
+    "Water Crisis"
+  ],
+  "censoring_duration_used": false,
+  "note": "BBMP dataset lacks closure timestamps; demand clearance uses Train-split volume scaling without fabricated durations."
+}

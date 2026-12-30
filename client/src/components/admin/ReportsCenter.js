@@ -1,252 +1,432 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Bar, Doughnut } from 'react-chartjs-2';
+import {
+    Chart as ChartJS,
+    CategoryScale,
+    LinearScale,
+    BarElement,
+    ArcElement,
+    Tooltip,
+    Legend
+} from 'chart.js';
 import api from '../../services/api';
-import Spinner from '../common/Spinner';
+import {
+    PageHeader,
+    MetricCard,
+    ChartCard,
+    DataTable,
+    SearchInput,
+    ConfirmDialog,
+    EmptyState,
+    ErrorState,
+    LoadingSkeleton,
+    Toast
+} from '../ui';
+import { BarChartIcon, DownloadIcon, FileTextIcon, RefreshIcon, CheckCircleIcon, ClockIcon } from '../ui/Icons';
 
-const REPORT_TYPES = [
-    { id: 'Executive Summary', label: 'Executive Operational Summary', desc: 'Overall municipal performance, total volume, resolution rate, and SLA metrics.' },
-    { id: 'Department Analysis', label: 'Department Workload & Performance', desc: 'Breakdown of issues, resolution velocity, and active worker distribution by department.' },
-    { id: 'Category Analysis', label: 'Category & Hazard Distribution', desc: 'Detailed incidence rates and frequency across all civic categories.' },
-    { id: 'Geographic Report', label: 'Geographic Clustering & Heatmap', desc: 'Spatial concentration of incidents and regional hotspots.' },
-    { id: 'SLA Performance', label: 'SLA Compliance & Breach Analysis', desc: 'Deadlines, breach frequencies, resolution turnaround times, and risk metrics.' },
-    { id: 'AI Insights Report', label: 'Interventions & RL Readiness', desc: 'Optimization outcomes, policy transitions, and training data readiness.' }
-];
+ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend);
+
+const sanitizeCsvCell = (val) => {
+    const str = String(val ?? '');
+    const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return `"${safe.replace(/"/g, '""')}"`;
+};
 
 const ReportsCenter = () => {
-    const [reports, setReports] = useState([]);
+    const [activeTab, setActiveTab] = useState('analytics');
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    const [overview, setOverview] = useState(null);
+    const [departments, setDepartments] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [sla, setSla] = useState(null);
+    const [reports, setReports] = useState([]);
+
+    const [reportType, setReportType] = useState('Executive Summary');
+    const [period, setPeriod] = useState('30d');
+    const [departmentFilter, setDepartmentFilter] = useState('all');
+    const [categoryFilter, setCategoryFilter] = useState('all');
+    const [statusFilter, setStatusFilter] = useState('all');
+    const [format, setFormat] = useState('CSV');
     const [generating, setGenerating] = useState(false);
-    
-    // Generator state
-    const [selectedType, setSelectedType] = useState('Executive Summary');
-    const [selectedPeriod, setSelectedPeriod] = useState('Last 30 Days');
-    const [selectedFormat, setSelectedFormat] = useState('CSV');
 
-    useEffect(() => {
-        fetchReports();
-    }, []);
+    const [archiveSearch, setArchiveSearch] = useState('');
+    const [deleteTarget, setDeleteTarget] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+    const [toast, setToast] = useState(null);
 
-    const fetchReports = async () => {
+    const fetchAll = async () => {
         setLoading(true);
+        setError(null);
         try {
-            const res = await api.get('/analytics/reports');
-            setReports(res.data || []);
+            const [ovRes, deptRes, catRes, slaRes, repRes] = await Promise.all([
+                api.get('/analytics/overview').catch(() => ({ data: null })),
+                api.get('/analytics/departments').catch(() => ({ data: [] })),
+                api.get('/analytics/categories').catch(() => ({ data: [] })),
+                api.get('/analytics/sla').catch(() => ({ data: null })),
+                api.get('/analytics/reports').catch(() => ({ data: [] }))
+            ]);
+            setOverview(ovRes?.data || null);
+            setDepartments(Array.isArray(deptRes?.data) ? deptRes.data : (deptRes?.data?.departments || []));
+            setCategories(Array.isArray(catRes?.data) ? catRes.data : (catRes?.data?.categories || []));
+            setSla(slaRes?.data || null);
+            setReports(Array.isArray(repRes?.data) ? repRes.data : []);
         } catch (err) {
-            console.error('Failed to fetch reports:', err);
+            setError(err?.response?.data?.message || 'Unable to load analytics and reports.');
         } finally {
             setLoading(false);
         }
     };
 
-    const handleGenerate = async (e) => {
+    useEffect(() => {
+        fetchAll();
+    }, []);
+
+    const handleGenerateReport = async (e) => {
         e.preventDefault();
         setGenerating(true);
         try {
             const res = await api.post('/analytics/reports/generate', {
-                type: selectedType,
-                period: selectedPeriod,
-                format: selectedFormat
+                type: reportType,
+                period,
+                format,
+                department: departmentFilter !== 'all' ? departmentFilter : undefined,
+                category: categoryFilter !== 'all' ? categoryFilter : undefined,
+                status: statusFilter !== 'all' ? statusFilter : undefined
             });
-            setReports(prev => [res.data, ...prev]);
-            alert(`Report "${res.data.name}" generated successfully!`);
+            if (res?.data) {
+                setReports((prev) => [res.data, ...prev]);
+            }
+            setToast({ type: 'success', message: `${reportType} (${format}) generated and archived.` });
+            setActiveTab('archive');
         } catch (err) {
-            alert(err.response?.data?.message || 'Failed to generate report');
+            setToast({ type: 'error', message: err?.response?.data?.message || 'Report generation failed.' });
         } finally {
             setGenerating(false);
         }
     };
 
-    const handleDownload = async (fileUrl, reportName) => {
+    const handleDownload = async (report) => {
         try {
-            const res = await api.get(fileUrl || '/issues/export', { responseType: 'blob' });
-            const blob = new Blob([res.data], { type: 'text/csv' });
+            if (report?.fileUrl) {
+                const res = await api.get(report.fileUrl, {
+                    params: {
+                        department: departmentFilter !== 'all' ? departmentFilter : undefined,
+                        category: categoryFilter !== 'all' ? categoryFilter : undefined,
+                        status: statusFilter !== 'all' ? statusFilter : undefined
+                    },
+                    responseType: 'blob'
+                });
+                const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${String(report.name || 'civic_report').replace(/[^a-z0-9]/gi, '_').toLowerCase()}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+                return;
+            }
+
+            // Fallback structured export from generated report metadata with CSV formula sanitization
+            const headers = ['Report Name', 'Type', 'Period', 'Format', 'Generated At'];
+            const row = [report.name || report.type, report.type, report.period, report.format, report.createdAt];
+            const csv = `${headers.map(sanitizeCsvCell).join(',')}\n${row.map(sanitizeCsvCell).join(',')}`;
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${(reportName || 'civic_report').replace(/[^a-z0-9]/gi, '_').toLowerCase()}.csv`;
+            a.download = `${String(report.name || 'report').replace(/[^a-z0-9]/gi, '_').toLowerCase()}.csv`;
             document.body.appendChild(a);
             a.click();
             a.remove();
             window.URL.revokeObjectURL(url);
         } catch (err) {
-            alert('Failed to download report file');
+            setToast({ type: 'error', message: 'Failed to download report file.' });
         }
     };
 
-    const handleDelete = async (id) => {
-        if (!window.confirm('Are you sure you want to delete this report record?')) return;
+    const handleDownloadFilteredIssuesCsv = async () => {
         try {
-            await api.delete(`/analytics/reports/${id}`);
-            setReports(prev => prev.filter(r => r._id !== id));
+            const res = await api.get('/issues/export', {
+                params: {
+                    department: departmentFilter !== 'all' ? departmentFilter : undefined,
+                    category: categoryFilter !== 'all' ? categoryFilter : undefined,
+                    status: statusFilter !== 'all' ? statusFilter : undefined
+                },
+                responseType: 'blob'
+            });
+            const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `civic_issues_export_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+            setToast({ type: 'success', message: 'Sanitized issues CSV downloaded (personal PII excluded).' });
         } catch (err) {
-            alert('Failed to delete report');
+            setToast({ type: 'error', message: 'Failed to export CSV.' });
         }
     };
+
+    const confirmDelete = async () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
+        try {
+            await api.delete(`/analytics/reports/${deleteTarget._id}`);
+            setReports((prev) => prev.filter((r) => r._id !== deleteTarget._id));
+            setDeleteTarget(null);
+            setToast({ type: 'success', message: 'Archived report deleted.' });
+        } catch (err) {
+            setToast({ type: 'error', message: err?.response?.data?.message || 'Unable to delete report.' });
+        } finally {
+            setDeleting(false);
+        }
+    };
+
+    const filteredArchive = useMemo(() => {
+        const q = archiveSearch.trim().toLowerCase();
+        if (!q) return reports;
+        return reports.filter((r) =>
+            [r.name, r.type, r.period, r.format].filter(Boolean).join(' ').toLowerCase().includes(q)
+        );
+    }, [reports, archiveSearch]);
+
+    const deptChartData = useMemo(() => ({
+        labels: departments.map((d) => d.department || d._id || 'Other'),
+        datasets: [{
+            label: 'Issues',
+            data: departments.map((d) => d.total ?? d.count ?? 0),
+            backgroundColor: '#2563EB',
+            borderRadius: 6
+        }]
+    }), [departments]);
+
+    const catChartData = useMemo(() => ({
+        labels: categories.map((c) => c.category || c._id || 'Other'),
+        datasets: [{
+            data: categories.map((c) => c.count ?? c.total ?? 0),
+            backgroundColor: ['#2563EB', '#059669', '#D97706', '#7C3AED', '#DC2626', '#64748B']
+        }]
+    }), [categories]);
+
+    if (loading) return <div className="cc-page"><LoadingSkeleton rows={4} height={95} /></div>;
+    if (error) return <div className="cc-page"><ErrorState title="Reports unavailable" message={error} onRetry={fetchAll} /></div>;
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            {/* Header */}
-            <div>
-                <h1 style={{ fontSize: '24px', fontWeight: 'bold', margin: '0 0 4px 0' }}>Reports & Data Export</h1>
-                <p style={{ color: 'var(--admin-text-muted)', margin: 0, fontSize: '14px' }}>
-                    Generate municipal performance audits, department summaries, and raw civic records for municipal transparency.
-                </p>
+        <div className="cc-page">
+            <Toast toast={toast} onDismiss={() => setToast(null)} />
+            <ConfirmDialog
+                isOpen={Boolean(deleteTarget)}
+                title="Delete Archived Report"
+                message={`Delete "${deleteTarget?.name || deleteTarget?.type}" from the archive?`}
+                confirmLabel="Delete Report"
+                danger
+                loading={deleting}
+                onConfirm={confirmDelete}
+                onCancel={() => setDeleteTarget(null)}
+            />
+
+            <PageHeader
+                title="Reports & Municipal Analytics"
+                subtitle="Verified issue analytics, CSV/JSON report builder, and searchable report archive"
+                icon={<BarChartIcon size={20} />}
+                actions={
+                    <>
+                        <button type="button" className="cc-btn cc-btn-secondary" onClick={handleDownloadFilteredIssuesCsv}>
+                            <DownloadIcon size={15} /> Export Issues CSV
+                        </button>
+                        <button type="button" className="cc-btn cc-btn-secondary" onClick={fetchAll}>
+                            <RefreshIcon size={15} /> Refresh
+                        </button>
+                    </>
+                }
+            />
+
+            <div className="cc-tabs" role="tablist">
+                {[
+                    { id: 'analytics', label: 'Analytics' },
+                    { id: 'generate', label: 'Generate Report' },
+                    { id: 'archive', label: `Report Archive (${reports.length})` }
+                ].map((t) => (
+                    <button
+                        key={t.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === t.id}
+                        className={`cc-tab ${activeTab === t.id ? 'active' : ''}`}
+                        onClick={() => setActiveTab(t.id)}
+                    >
+                        {t.label}
+                    </button>
+                ))}
             </div>
 
-            {/* Top Grid: Report Generator + Quick Export */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
-                
-                {/* Custom Report Generator */}
-                <div className="admin-card">
-                    <h3 className="admin-card-title" style={{ marginBottom: '16px' }}>Generate Administrative Report</h3>
-                    <form onSubmit={handleGenerate} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {activeTab === 'analytics' && (
+                <>
+                    <section className="cc-metrics-grid">
+                        <MetricCard
+                            label="Total Recorded Issues"
+                            value={overview?.total ?? overview?.totalIssues ?? 0}
+                            subtitle="Database verified"
+                            icon={<FileTextIcon size={18} />}
+                            tone="primary"
+                        />
+                        <MetricCard
+                            label="Resolved Issues"
+                            value={overview?.resolved ?? overview?.resolvedIssues ?? 0}
+                            subtitle={overview?.resolutionRate !== undefined ? `${overview.resolutionRate}% resolution rate` : 'Verified closed/resolved'}
+                            icon={<CheckCircleIcon size={18} />}
+                            tone="success"
+                        />
+                        <MetricCard
+                            label="SLA Compliance"
+                            value={sla?.complianceRate !== undefined ? `${sla.complianceRate}%` : 'Unavailable'}
+                            subtitle={sla?.breached !== undefined ? `${sla.breached} SLA breached` : 'SLA evaluation'}
+                            icon={<ClockIcon size={18} />}
+                            tone="warning"
+                        />
+                    </section>
+
+                    <div className="cc-grid-main">
+                        <ChartCard title="Department Workload Distribution" subtitle="Total civic tickets grouped by municipal department">
+                            {departments.length === 0 ? (
+                                <EmptyState title="No department analytics" description="Data will appear once issues are logged." />
+                            ) : (
+                                <div style={{ height: 280 }}>
+                                    <Bar data={deptChartData} options={{ maintainAspectRatio: false, plugins: { legend: { display: false } } }} />
+                                </div>
+                            )}
+                        </ChartCard>
+
+                        <ChartCard title="Category Breakdown" subtitle="Reported issues by civic category">
+                            {categories.length === 0 ? (
+                                <EmptyState title="No category analytics" description="Data will appear once issues are categorized." />
+                            ) : (
+                                <div style={{ height: 280 }}>
+                                    <Doughnut data={catChartData} options={{ maintainAspectRatio: false }} />
+                                </div>
+                            )}
+                        </ChartCard>
+                    </div>
+                </>
+            )}
+
+            {activeTab === 'generate' && (
+                <form className="cc-card" onSubmit={handleGenerateReport} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    <h2 className="cc-card-title">Build Operational Report</h2>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
                         <div>
-                            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--admin-text-muted)', textTransform: 'uppercase', marginBottom: '6px' }}>Report Type</label>
-                            <select 
-                                value={selectedType}
-                                onChange={(e) => setSelectedType(e.target.value)}
-                                className="admin-select"
-                                style={{ width: '100%' }}
-                            >
-                                {REPORT_TYPES.map(t => (
-                                    <option key={t.id} value={t.id}>{t.label}</option>
-                                ))}
+                            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Report Type</label>
+                            <select className="cc-select" style={{ width: '100%' }} value={reportType} onChange={(e) => setReportType(e.target.value)}>
+                                <option value="Executive Summary">Executive Summary</option>
+                                <option value="Department Performance">Department Performance</option>
+                                <option value="SLA Compliance Audit">SLA Compliance Audit</option>
+                                <option value="Issue Inventory Export">Issue Inventory Export</option>
                             </select>
-                            <p style={{ fontSize: '11px', color: 'var(--admin-text-muted)', margin: '4px 0 0 0' }}>
-                                {REPORT_TYPES.find(t => t.id === selectedType)?.desc}
-                            </p>
                         </div>
-
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                            <div>
-                                <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--admin-text-muted)', textTransform: 'uppercase', marginBottom: '6px' }}>Timeframe</label>
-                                <select 
-                                    value={selectedPeriod}
-                                    onChange={(e) => setSelectedPeriod(e.target.value)}
-                                    className="admin-select"
-                                    style={{ width: '100%' }}
-                                >
-                                    <option value="Last 7 Days">Last 7 Days</option>
-                                    <option value="Last 30 Days">Last 30 Days</option>
-                                    <option value="Last 90 Days">Last 90 Days</option>
-                                    <option value="Year to Date">Year to Date</option>
-                                    <option value="All Time">All Time</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--admin-text-muted)', textTransform: 'uppercase', marginBottom: '6px' }}>Format</label>
-                                <select 
-                                    value={selectedFormat}
-                                    onChange={(e) => setSelectedFormat(e.target.value)}
-                                    className="admin-select"
-                                    style={{ width: '100%' }}
-                                >
-                                    <option value="CSV">CSV Data File</option>
-                                    <option value="JSON">JSON Export</option>
-                                </select>
-                            </div>
+                        <div>
+                            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Date Range</label>
+                            <select className="cc-select" style={{ width: '100%' }} value={period} onChange={(e) => setPeriod(e.target.value)}>
+                                <option value="7d">Last 7 Days</option>
+                                <option value="30d">Last 30 Days</option>
+                                <option value="90d">Last 90 Days</option>
+                                <option value="all">All Time</option>
+                            </select>
                         </div>
-
-                        <button 
-                            type="submit" 
-                            className="admin-btn admin-btn-primary" 
-                            style={{ width: '100%', marginTop: '8px' }}
-                            disabled={generating}
-                        >
-                            {generating ? 'Generating Report...' : '📄 Generate & Archive Report'}
-                        </button>
-                    </form>
-                </div>
-
-                {/* Instant Export Card */}
-                <div className="admin-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                    <div>
-                        <h3 className="admin-card-title" style={{ marginBottom: '8px' }}>Instant Database CSV Export</h3>
-                        <p style={{ fontSize: '13px', color: 'var(--admin-text-muted)', lineHeight: '1.5', margin: '0 0 16px 0' }}>
-                            Export all current civic issues directly from the primary database, including identifiers, categories, current lifecycle status, assigned workers, and location coordinates.
-                        </p>
-                        <div style={{ backgroundColor: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid var(--admin-border)', fontSize: '12px', color: 'var(--admin-text-muted)' }}>
-                            <div style={{ marginBottom: '4px' }}>• Output Format: RFC 4180 Standard CSV</div>
-                            <div style={{ marginBottom: '4px' }}>• Content: All reported civic incidents</div>
-                            <div>• Encoding: UTF-8</div>
+                        <div>
+                            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Department</label>
+                            <select className="cc-select" style={{ width: '100%' }} value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)}>
+                                <option value="all">All Departments</option>
+                                {departments.map((d, i) => {
+                                    const label = d.department || d._id;
+                                    return label ? <option key={i} value={label}>{label}</option> : null;
+                                })}
+                            </select>
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Category</label>
+                            <select className="cc-select" style={{ width: '100%' }} value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+                                <option value="all">All Categories</option>
+                                {categories.map((c, i) => {
+                                    const label = c.category || c._id;
+                                    return label ? <option key={i} value={label}>{label}</option> : null;
+                                })}
+                            </select>
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Status Filter</label>
+                            <select className="cc-select" style={{ width: '100%' }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                                <option value="all">All Statuses</option>
+                                <option value="reported">Reported</option>
+                                <option value="verified">Verified</option>
+                                <option value="assigned">Assigned</option>
+                                <option value="in_progress">In Progress</option>
+                                <option value="resolved">Resolved</option>
+                                <option value="closed">Closed</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>Export Format</label>
+                            <select className="cc-select" style={{ width: '100%' }} value={format} onChange={(e) => setFormat(e.target.value)}>
+                                <option value="CSV">CSV Spreadsheet (Formula-Safe)</option>
+                                <option value="JSON">JSON Archive Record</option>
+                            </select>
                         </div>
                     </div>
-                    <button 
-                        onClick={() => handleDownload('/issues/export', 'complete_civic_issues_database')}
-                        className="admin-btn admin-btn-secondary"
-                        style={{ width: '100%', marginTop: '16px' }}
-                    >
-                        ⬇ Download Full Issues CSV
-                    </button>
-                </div>
-            </div>
 
-            {/* Report Archive & History */}
-            <div className="admin-card" style={{ padding: 0, overflow: 'hidden' }}>
-                <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--admin-border)', backgroundColor: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h3 className="admin-card-title">Generated Reports Archive</h3>
-                    <span style={{ fontSize: '12px', color: 'var(--admin-text-muted)' }}>{reports.length} reports archived</span>
-                </div>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                        <button type="button" className="cc-btn cc-btn-secondary" onClick={handleDownloadFilteredIssuesCsv}>
+                            <DownloadIcon size={15} /> Instant Filtered CSV
+                        </button>
+                        <button type="submit" className="cc-btn cc-btn-primary" disabled={generating}>
+                            {generating ? 'Generating...' : 'Generate & Archive Report'}
+                        </button>
+                    </div>
+                </form>
+            )}
 
-                <div className="admin-table-container">
-                    <table className="admin-table">
-                        <thead>
-                            <tr>
-                                <th>Report Name</th>
-                                <th>Category / Type</th>
-                                <th>Time Period</th>
-                                <th>Generated At</th>
-                                <th>Status</th>
-                                <th style={{ textAlign: 'right' }}>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {loading ? (
-                                <tr>
-                                    <td colSpan="6" style={{ textAlign: 'center', padding: '32px' }}><Spinner /></td>
-                                </tr>
-                            ) : reports.length === 0 ? (
-                                <tr>
-                                    <td colSpan="6" style={{ textAlign: 'center', padding: '32px', color: 'var(--admin-text-muted)' }}>
-                                        No reports generated yet. Use the generator above to create an archive.
-                                    </td>
-                                </tr>
-                            ) : (
-                                reports.map(r => (
-                                    <tr key={r._id}>
-                                        <td style={{ fontWeight: '600', color: 'var(--admin-text-main)' }}>{r.name}</td>
-                                        <td>
-                                            <span className="admin-badge neutral">{r.type}</span>
-                                        </td>
-                                        <td>{r.period}</td>
-                                        <td style={{ fontSize: '12px', color: 'var(--admin-text-muted)' }}>
-                                            {new Date(r.createdAt).toLocaleString()}
-                                        </td>
-                                        <td>
-                                            <span className="admin-badge success">{r.status || 'Completed'}</span>
-                                        </td>
-                                        <td style={{ textAlign: 'right' }}>
-                                            <button 
-                                                onClick={() => handleDownload(r.fileUrl, r.name)}
-                                                className="admin-btn admin-btn-secondary"
-                                                style={{ padding: '4px 10px', fontSize: '12px', marginRight: '8px' }}
-                                            >
-                                                ⬇ Download
-                                            </button>
-                                            <button 
-                                                onClick={() => handleDelete(r._id)}
-                                                style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '12px' }}
-                                                title="Delete Record"
-                                            >
-                                                ✕
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            {activeTab === 'archive' && (
+                <section className="cc-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    <div className="cc-card-header">
+                        <div>
+                            <h2 className="cc-card-title">Report Archive</h2>
+                            <p className="cc-card-subtitle">Generated operational reports ready for authorized download or removal</p>
+                        </div>
+                        <SearchInput value={archiveSearch} onChange={setArchiveSearch} placeholder="Search report archive..." ariaLabel="Search archived reports" />
+                    </div>
+
+                    <DataTable
+                        rows={filteredArchive}
+                        columns={[
+                            { key: 'name', header: 'Report Name', render: (r) => <strong>{r.name || r.type}</strong> },
+                            { key: 'type', header: 'Type', render: (r) => r.type || 'Summary' },
+                            { key: 'period', header: 'Period', render: (r) => r.period || '30d' },
+                            { key: 'format', header: 'Format', render: (r) => r.format || 'CSV' },
+                            { key: 'createdAt', header: 'Generated', render: (r) => (r.createdAt ? new Date(r.createdAt).toLocaleString() : '—') },
+                            {
+                                key: 'actions',
+                                header: 'Actions',
+                                render: (r) => (
+                                    <div style={{ display: 'flex', gap: 6 }}>
+                                        <button type="button" className="cc-btn cc-btn-secondary cc-btn-sm" onClick={() => handleDownload(r)}>
+                                            <DownloadIcon size={14} /> Download
+                                        </button>
+                                        <button type="button" className="cc-btn cc-btn-danger cc-btn-sm" onClick={() => setDeleteTarget(r)}>
+                                            Delete
+                                        </button>
+                                    </div>
+                                )
+                            }
+                        ]}
+                        emptyState={<EmptyState title="No archived reports" description="Use Generate Report to create a downloadable snapshot." />}
+                    />
+                </section>
+            )}
         </div>
     );
 };

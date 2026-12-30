@@ -1,0 +1,79 @@
+# CivicConnect Isolated Internal-Network Production Composition (M12.7 / M12.8)
+# Note: Inject secrets exclusively via external env_file or orchestrator secrets; NEVER commit .env.
+services:
+  ml-inference:
+    build:
+      context: .
+      dockerfile: server/ml/Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - ML_INFERENCE_HOST=0.0.0.0
+      - ML_INFERENCE_PORT=5055
+      - INTERNAL_ML_SECRET=${INTERNAL_ML_SECRET:?INTERNAL_ML_SECRET required}
+    volumes:
+      # Read-only mount for verified v2 joblib bundles outside git workspace
+      - ${ML_ARTIFACT_HOST_DIR:-../CivicConnect_Datasets/08_Trained_Models/v2}:/app/models/v2:ro
+    networks:
+      - civicconnect_internal
+    # No host port mapping: ml-inference is strictly unreachable from external traffic
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+        reservations:
+          memory: 768M
+
+  api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      ml-inference:
+        condition: service_healthy
+    env_file:
+      - ./server/.env
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - ML_INFERENCE_URL=http://ml-inference:5055
+      - INTERNAL_ML_SECRET=${INTERNAL_ML_SECRET:?INTERNAL_ML_SECRET required}
+      - TRUST_PROXY_HOPS=1
+      - ALLOW_MEMORY_DB_FALLBACK=false
+      - SEED_DEMO_DATA=false
+    volumes:
+      - uploads_data:/app/uploads
+    networks:
+      - civicconnect_internal
+      - civicconnect_edge
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  web:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    networks:
+      - civicconnect_edge
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+networks:
+  civicconnect_internal:
+    internal: true
+  civicconnect_edge:
+    driver: bridge
+
+volumes:
+  uploads_data:

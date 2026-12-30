@@ -1,0 +1,94 @@
+Screenshot ID,Filename,Application Role,Route,Viewport,Capture Timestamp,Demonstrated Functionality,Data Origin,Related Test ID,Verification Status
+SCN-001,Security_And_Error_States/01_Public_Login.png,Public,/login,1920x1080,2026-12-27T07:09:56.247Z,Login screen isolated context,UI,M11-SEC-01,VERIFIED
+SCN-002,Security_And_Error_States/02_Public_Register_CitizenOnly.png,Public,/register,1920x1080,2026-12-27T07:09:57.083Z,Registration locks to Citizen role only,UI,M11-SEC-02,VERIFIED
+SCN-003,Citizen/01_Citizen_Home.png,Citizen,/,1920x1080,2026-12-27T07:10:01.865Z,Citizen Dashboard & Community Stats,Local Seeded/Operational DB,M11-CIT-01,VERIFIED
+SCN-004,Citizen/02_Citizen_My_Issues.png,Citizen,/issues,1920x1080,2026-12-27T07:10:03.345Z,Citizen Issues List & Filters,Local Seeded/Operational DB,M11-CIT-02,VERIFIED
+SCN-005,Citizen/03_Citizen_Civic_Map.png,Citizen,/map,1920x1080,2026-12-27T07:10:05.441Z,Leaflet Bengaluru Civic Map,Local Seeded/Operational DB,M11-CIT-03,VERIFIED
+SCN-006,Citizen/04_Citizen_Report_Wizard.png,Citizen,/submit,1920x1080,2026-12-27T07:10:06.945Z,Issue Reporting Wizard,Local Seeded/Operational DB,M11-CIT-04,VERIFIED
+SCN-007,Citizen/05_Citizen_AI_Assistant.png,Citizen,/assistant,1920x1080,2026-12-27T07:10:08.466Z,Citizen AI Assistant,Local Seeded/Operational DB,M11-CIT-05,VERIFIED
+SCN-008,Citizen/06_Citizen_Notifications.png,Citizen,/notifications,1920x1080,2026-12-27T07:10:10.043Z,Citizen Notifications Center,Local Seeded/Operational DB,M11-CIT-06,VERIFIED
+SCN-009,Citizen/07_Citizen_Profile.png,Citizen,/profile,1920x1080,2026-12-27T07:10:11.634Z,Citizen Profile Page,Local Seeded/Operational DB,M11-CIT-07,VERIFIED
+SCN-010,Citizen/08_Citizen_Settings.png,Citizen,/settings,1920x1080,2026-12-27T07:10:13.180Z,Citizen Settings Page,Local Seeded/Operational DB,M11-CIT-08,VERIFIED
+SCN-011,Citizen/09_Citizen_Help_Support.png,Citizen,/help,1920x1080,2026-12-27T07:10:14.743Z,Citizen Help & Support,Local Seeded/Operational DB,M11-CIT-09,VERIFIED
+SCN-012,AI_Demonstrations/AI_01_Citizen_Assistant_Response.png,Citizen,/assistant,1920x1080,2026-12-27T07:10:19.062Z,Citizen AI Assistant Live Interaction,Gemini Flash / Deterministic,M11-AI-01,VERIFIED
+SCN-013,Security_And_Error_States/03_Citizen_Redirected_From_Admin.png,Citizen,/admin,1920x1080,2026-12-27T07:10:20.725Z,RBAC redirect blocking Citizen from Admin portal,Security Check,M11-SEC-03,VERIFIED
+SCN-014,Admin/01_Admin_Command_Center.png,Admin,/admin,1920x1080,2026-12-27T07:10:26.635Z,Admin Command Center KPIs & Map,Local Seeded/Operational DB,M11-ADM-01,VERIFIED
+SCN-015,Admin/02_Admin_Civic_Issues.png,Admin,/admin/civic,1920x1080,2026-12-27T07:10:28.251Z,Civic Issues Management Table,Local Seeded/Operational DB,M11-ADM-02,VERIFIED
+SCN-016,Admin/03_Admin_Citizens.png,Admin,/admin/citizens,1920x1080,2026-12-27T07:10:29.839Z,Citizens Directory,Local Seeded/Operational DB,M11-ADM-03,VERIFIED
+SCN-017,Admin/04_Admin_Workers.png,Admin,/admin/workers,1920x1080,2026-12-27T07:10:31.367Z,Workforce Management,Local Seeded/Operational DB,M11-ADM-04,VERIFIED
+SCN-018,Admin/05_Admin_Live_Map.png,Admin,/admin/live-map,1920x1080,2026-12-27T07:10:33.279Z,GIS Live Map (Bengaluru Coords),Local Seeded/Operational DB,M11-ADM-05,VERIFIED
+SCN-019,Admin/06_Admin_Live_Operations.png,Admin,/admin/live,1920x1080,2026-12-27T07:10:35.070Z,Live Dispatch Operations,Local Seeded/Operational DB,M11-ADM-06,VERIFIED
+SCN-020,Admin/07_Admin_Intelligence_Overview.png,Admin,/admin/intelligence,1920x1080,2026-12-27T07:10:36.896Z,Civic Intelligence Center,Local Seeded/Operational DB,M11-ADM-07,VERIFIED
+SCN-021,Admin/08_Admin_AI_Analyst.png,Admin,/admin/ai-analyst,1920x1080,2026-12-27T07:10:38.434Z,Admin AI Analyst Workspace,Local Seeded/Operational DB,M11-ADM-08,VERIFIED
+SCN-022,Admin/09_Admin_Interventions.png,Admin,/admin/interventions,1920x1080,2026-12-27T07:10:40.148Z,Intervention Optimization Center,Local Seeded/Operational DB,M11-ADM-09,VERIFIED
+SCN-023,Admin/10_Admin_Adaptive_Intelligence.png,Admin,/admin/adaptive,1920x1080,2026-12-27T07:10:41.735Z,Adaptive Intelligence Governance,Local Seeded/Operational DB,M11-ADM-10,VERIFIED
+SCN-024,Admin/11_Admin_RL_Model_Center.png,Admin,/admin/rl,1920x1080,2026-12-27T07:10:43.397Z,RL Model Center (0/50 Gate),Local Seeded/Operational DB,M11-ADM-11,VERIFIED
+SCN-025,Admin/12_Admin_Reports_Analytics.png,Admin,/admin/reports,1920x1080,2026-12-27T07:10:44.937Z,Reports & Analytics Center,Local Seeded/Operational DB,M11-ADM-12,VERIFIED
+SCN-026,Admin/13_Admin_Notifications.png,Admin,/admin/notifications,1920x1080,2026-12-27T07:10:46.451Z,Admin Notifications Center,Local Seeded/Operational DB,M11-ADM-13,VERIFIED
+SCN-027,Admin/14_Admin_Settings.png,Admin,/admin/settings,1920x1080,2026-12-27T07:10:47.957Z,System Settings & Governance Floor,Local Seeded/Operational DB,M11-ADM-14,VERIFIED
+SCN-028,Admin/15_Admin_Audit_Log.png,Admin,/admin/audit,1920x1080,2026-12-27T07:10:49.497Z,System Audit Trail,Local Seeded/Operational DB,M11-ADM-15,VERIFIED
+SCN-029,Admin/16_Admin_Help_Support.png,Admin,/admin/help,1920x1080,2026-12-27T07:10:51.049Z,Admin Help & Support,Local Seeded/Operational DB,M11-ADM-16,VERIFIED
+SCN-030,AI_Demonstrations/AI_02_DBSCAN_Hotspot_Tab.png,Admin,/admin/intelligence,1920x1080,2026-12-27T07:10:53.710Z,DBSCAN Geographic Hotspots Tab,Local GeoJSON Cluster Engine,M11-AI-02,VERIFIED
+SCN-031,AI_Demonstrations/AI_03_Predictive_Intelligence_LowConfidence.png,Admin,/admin/intelligence,1920x1080,2026-12-27T07:10:54.688Z,Predictive Intelligence (LOW_CONFIDENCE honest display),Model Artifacts v1,M11-AI-03,VERIFIED
+SCN-032,AI_Demonstrations/AI_04_Intelligence_AI_Diagnostics.png,Admin,/admin/intelligence,1920x1080,2026-12-27T07:10:55.406Z,Gemini Intelligence Explanations Status,Gemini Diagnostics,M11-AI-04,VERIFIED
+SCN-033,AI_Demonstrations/AI_05_Admin_AI_Analyst_Response.png,Admin,/admin/ai-analyst,1920x1080,2026-12-27T07:11:01.473Z,Admin AI Analyst Grounded Response,MongoDB Aggregates + Gemini Flash,M11-AI-05,VERIFIED
+SCN-034,AI_Demonstrations/AI_06_DQN_Safety_Gate_0_of_50.png,Admin,/admin/rl,1920x1080,2026-12-27T07:11:03.149Z,RL Model Center INSUFFICIENT_DATA 0/50 Gate,RL Data Health Gate,M11-AI-06,VERIFIED
+SCN-035,Worker/01_Worker_Dashboard.png,Worker,/worker,1920x1080,2026-12-27T07:11:07.710Z,Worker Dashboard Metrics,Local Seeded Assigned Tasks,M11-WRK-01,VERIFIED
+SCN-036,Worker/02_Worker_My_Tasks.png,Worker,/worker/tasks,1920x1080,2026-12-27T07:11:09.139Z,Assigned Tasks Queue,Local Seeded Assigned Tasks,M11-WRK-02,VERIFIED
+SCN-037,Worker/03_Worker_Task_Map.png,Worker,/worker/map,1920x1080,2026-12-27T07:11:10.927Z,Worker Assigned Task Map,Local Seeded Assigned Tasks,M11-WRK-03,VERIFIED
+SCN-038,Worker/04_Worker_AI_Assistant.png,Worker,/worker/assistant,1920x1080,2026-12-27T07:11:12.379Z,Worker AI Field Assistant,Local Seeded Assigned Tasks,M11-WRK-04,VERIFIED
+SCN-039,Worker/05_Worker_Task_History.png,Worker,/worker/history,1920x1080,2026-12-27T07:11:13.825Z,Worker Task History,Local Seeded Assigned Tasks,M11-WRK-05,VERIFIED
+SCN-040,Worker/06_Worker_Notifications.png,Worker,/worker/notifications,1920x1080,2026-12-27T07:11:15.265Z,Worker Notifications,Local Seeded Assigned Tasks,M11-WRK-06,VERIFIED
+SCN-041,Worker/07_Worker_Profile.png,Worker,/worker/profile,1920x1080,2026-12-27T07:11:16.711Z,Worker Profile & RK Avatar,Local Seeded Assigned Tasks,M11-WRK-07,VERIFIED
+SCN-042,Worker/08_Worker_Help_Support.png,Worker,/worker/help,1920x1080,2026-12-27T07:11:18.126Z,Worker Help & Support,Local Seeded Assigned Tasks,M11-WRK-08,VERIFIED
+SCN-043,AI_Demonstrations/AI_07_Worker_AI_Assistant_Tasks.png,Worker,/worker/assistant,1920x1080,2026-12-27T07:11:23.135Z,Worker AI Assistant Assigned Task Summary,Worker Assigned DB Records,M11-AI-07,VERIFIED
+SCN-044,Responsive/Desktop/Citizen_Home_1440px.png,Citizen,/,1440x900,2026-12-27T07:11:26.064Z,Responsive layout at 1440px,Responsive Audit,M11-RSP-Citizen-Home-1440,VERIFIED
+SCN-045,Responsive/Tablet/Citizen_Home_1024px.png,Citizen,/,1024x768,2026-12-27T07:11:26.871Z,Responsive layout at 1024px,Responsive Audit,M11-RSP-Citizen-Home-1024,VERIFIED
+SCN-046,Responsive/Tablet/Citizen_Home_768px.png,Citizen,/,768x1024,2026-12-27T07:11:27.326Z,Responsive layout at 768px,Responsive Audit,M11-RSP-Citizen-Home-768,VERIFIED
+SCN-047,Responsive/Mobile/Citizen_Home_390px.png,Citizen,/,390x844,2026-12-27T07:11:27.751Z,Responsive layout at 390px,Responsive Audit,M11-RSP-Citizen-Home-390,VERIFIED
+SCN-048,Responsive/Mobile/Citizen_Home_360px.png,Citizen,/,360x800,2026-12-27T07:11:28.153Z,Responsive layout at 360px,Responsive Audit,M11-RSP-Citizen-Home-360,VERIFIED
+SCN-049,Responsive/Desktop/Citizen_Issues_1440px.png,Citizen,/issues,1440x900,2026-12-27T07:11:30.154Z,Responsive layout at 1440px,Responsive Audit,M11-RSP-Citizen-Issues-1440,VERIFIED
+SCN-050,Responsive/Tablet/Citizen_Issues_1024px.png,Citizen,/issues,1024x768,2026-12-27T07:11:30.926Z,Responsive layout at 1024px,Responsive Audit,M11-RSP-Citizen-Issues-1024,VERIFIED
+SCN-051,Responsive/Tablet/Citizen_Issues_768px.png,Citizen,/issues,768x1024,2026-12-27T07:11:31.335Z,Responsive layout at 768px,Responsive Audit,M11-RSP-Citizen-Issues-768,VERIFIED
+SCN-052,Responsive/Mobile/Citizen_Issues_390px.png,Citizen,/issues,390x844,2026-12-27T07:11:31.726Z,Responsive layout at 390px,Responsive Audit,M11-RSP-Citizen-Issues-390,VERIFIED
+SCN-053,Responsive/Mobile/Citizen_Issues_360px.png,Citizen,/issues,360x800,2026-12-27T07:11:32.127Z,Responsive layout at 360px,Responsive Audit,M11-RSP-Citizen-Issues-360,VERIFIED
+SCN-054,Responsive/Desktop/Citizen_Notifications_1440px.png,Citizen,/notifications,1440x900,2026-12-27T07:11:34.096Z,Responsive layout at 1440px,Responsive Audit,M11-RSP-Citizen-Notifications-1440,VERIFIED
+SCN-055,Responsive/Tablet/Citizen_Notifications_1024px.png,Citizen,/notifications,1024x768,2026-12-27T07:11:34.876Z,Responsive layout at 1024px,Responsive Audit,M11-RSP-Citizen-Notifications-1024,VERIFIED
+SCN-056,Responsive/Tablet/Citizen_Notifications_768px.png,Citizen,/notifications,768x1024,2026-12-27T07:11:35.297Z,Responsive layout at 768px,Responsive Audit,M11-RSP-Citizen-Notifications-768,VERIFIED
+SCN-057,Responsive/Mobile/Citizen_Notifications_390px.png,Citizen,/notifications,390x844,2026-12-27T07:11:35.708Z,Responsive layout at 390px,Responsive Audit,M11-RSP-Citizen-Notifications-390,VERIFIED
+SCN-058,Responsive/Mobile/Citizen_Notifications_360px.png,Citizen,/notifications,360x800,2026-12-27T07:11:36.091Z,Responsive layout at 360px,Responsive Audit,M11-RSP-Citizen-Notifications-360,VERIFIED
+SCN-059,Responsive/Desktop/Citizen_Assistant_1440px.png,Citizen,/assistant,1440x900,2026-12-27T07:11:37.999Z,Responsive layout at 1440px,Responsive Audit,M11-RSP-Citizen-Assistant-1440,VERIFIED
+SCN-060,Responsive/Tablet/Citizen_Assistant_1024px.png,Citizen,/assistant,1024x768,2026-12-27T07:11:38.777Z,Responsive layout at 1024px,Responsive Audit,M11-RSP-Citizen-Assistant-1024,VERIFIED
+SCN-061,Responsive/Tablet/Citizen_Assistant_768px.png,Citizen,/assistant,768x1024,2026-12-27T07:11:39.186Z,Responsive layout at 768px,Responsive Audit,M11-RSP-Citizen-Assistant-768,VERIFIED
+SCN-062,Responsive/Mobile/Citizen_Assistant_390px.png,Citizen,/assistant,390x844,2026-12-27T07:11:39.594Z,Responsive layout at 390px,Responsive Audit,M11-RSP-Citizen-Assistant-390,VERIFIED
+SCN-063,Responsive/Mobile/Citizen_Assistant_360px.png,Citizen,/assistant,360x800,2026-12-27T07:11:39.995Z,Responsive layout at 360px,Responsive Audit,M11-RSP-Citizen-Assistant-360,VERIFIED
+SCN-064,Responsive/Desktop/Admin_CommandCenter_1440px.png,Admin,/admin,1440x900,2026-12-27T07:11:43.018Z,Responsive layout at 1440px,Responsive Audit,M11-RSP-Admin-CommandCenter-1440,VERIFIED
+SCN-065,Responsive/Tablet/Admin_CommandCenter_1024px.png,Admin,/admin,1024x768,2026-12-27T07:11:43.810Z,Responsive layout at 1024px,Responsive Audit,M11-RSP-Admin-CommandCenter-1024,VERIFIED
+SCN-066,Responsive/Tablet/Admin_CommandCenter_768px.png,Admin,/admin,768x1024,2026-12-27T07:11:44.260Z,Responsive layout at 768px,Responsive Audit,M11-RSP-Admin-CommandCenter-768,VERIFIED
+SCN-067,Responsive/Mobile/Admin_CommandCenter_390px.png,Admin,/admin,390x844,2026-12-27T07:11:44.657Z,Responsive layout at 390px,Responsive Audit,M11-RSP-Admin-CommandCenter-390,VERIFIED
+SCN-068,Responsive/Mobile/Admin_CommandCenter_360px.png,Admin,/admin,360x800,2026-12-27T07:11:45.057Z,Responsive layout at 360px,Responsive Audit,M11-RSP-Admin-CommandCenter-360,VERIFIED
+SCN-069,Responsive/Desktop/Admin_Intelligence_1440px.png,Admin,/admin/intelligence,1440x900,2026-12-27T07:11:47.244Z,Responsive layout at 1440px,Responsive Audit,M11-RSP-Admin-Intelligence-1440,VERIFIED
+SCN-070,Responsive/Tablet/Admin_Intelligence_1024px.png,Admin,/admin/intelligence,1024x768,2026-12-27T07:11:48.028Z,Responsive layout at 1024px,Responsive Audit,M11-RSP-Admin-Intelligence-1024,VERIFIED
+SCN-071,Responsive/Tablet/Admin_Intelligence_768px.png,Admin,/admin/intelligence,768x1024,2026-12-27T07:11:48.444Z,Responsive layout at 768px,Responsive Audit,M11-RSP-Admin-Intelligence-768,VERIFIED
+SCN-072,Responsive/Mobile/Admin_Intelligence_390px.png,Admin,/admin/intelligence,390x844,2026-12-27T07:11:48.842Z,Responsive layout at 390px,Responsive Audit,M11-RSP-Admin-Intelligence-390,VERIFIED
+SCN-073,Responsive/Mobile/Admin_Intelligence_360px.png,Admin,/admin/intelligence,360x800,2026-12-27T07:11:49.243Z,Responsive layout at 360px,Responsive Audit,M11-RSP-Admin-Intelligence-360,VERIFIED
+SCN-074,Responsive/Desktop/Admin_AIAnalyst_1440px.png,Admin,/admin/ai-analyst,1440x900,2026-12-27T07:11:51.236Z,Responsive layout at 1440px,Responsive Audit,M11-RSP-Admin-AIAnalyst-1440,VERIFIED
+SCN-075,Responsive/Tablet/Admin_AIAnalyst_1024px.png,Admin,/admin/ai-analyst,1024x768,2026-12-27T07:11:52.004Z,Responsive layout at 1024px,Responsive Audit,M11-RSP-Admin-AIAnalyst-1024,VERIFIED
+SCN-076,Responsive/Tablet/Admin_AIAnalyst_768px.png,Admin,/admin/ai-analyst,768x1024,2026-12-27T07:11:52.416Z,Responsive layout at 768px,Responsive Audit,M11-RSP-Admin-AIAnalyst-768,VERIFIED
+SCN-077,Responsive/Mobile/Admin_AIAnalyst_390px.png,Admin,/admin/ai-analyst,390x844,2026-12-27T07:11:52.823Z,Responsive layout at 390px,Responsive Audit,M11-RSP-Admin-AIAnalyst-390,VERIFIED
+SCN-078,Responsive/Mobile/Admin_AIAnalyst_360px.png,Admin,/admin/ai-analyst,360x800,2026-12-27T07:11:53.221Z,Responsive layout at 360px,Responsive Audit,M11-RSP-Admin-AIAnalyst-360,VERIFIED
+SCN-079,Responsive/Desktop/Worker_Dashboard_1440px.png,Worker,/worker,1440x900,2026-12-27T07:11:57.498Z,Responsive layout at 1440px,Responsive Audit,M11-RSP-Worker-Dashboard-1440,VERIFIED
+SCN-080,Responsive/Tablet/Worker_Dashboard_1024px.png,Worker,/worker,1024x768,2026-12-27T07:11:58.263Z,Responsive layout at 1024px,Responsive Audit,M11-RSP-Worker-Dashboard-1024,VERIFIED
+SCN-081,Responsive/Tablet/Worker_Dashboard_768px.png,Worker,/worker,768x1024,2026-12-27T07:11:58.674Z,Responsive layout at 768px,Responsive Audit,M11-RSP-Worker-Dashboard-768,VERIFIED
+SCN-082,Responsive/Mobile/Worker_Dashboard_390px.png,Worker,/worker,390x844,2026-12-27T07:11:59.080Z,Responsive layout at 390px,Responsive Audit,M11-RSP-Worker-Dashboard-390,VERIFIED
+SCN-083,Responsive/Mobile/Worker_Dashboard_360px.png,Worker,/worker,360x800,2026-12-27T07:11:59.472Z,Responsive layout at 360px,Responsive Audit,M11-RSP-Worker-Dashboard-360,VERIFIED
+SCN-084,Responsive/Desktop/Worker_MyTasks_1440px.png,Worker,/worker/tasks,1440x900,2026-12-27T07:12:01.424Z,Responsive layout at 1440px,Responsive Audit,M11-RSP-Worker-MyTasks-1440,VERIFIED
+SCN-085,Responsive/Tablet/Worker_MyTasks_1024px.png,Worker,/worker/tasks,1024x768,2026-12-27T07:12:02.186Z,Responsive layout at 1024px,Responsive Audit,M11-RSP-Worker-MyTasks-1024,VERIFIED
+SCN-086,Responsive/Tablet/Worker_MyTasks_768px.png,Worker,/worker/tasks,768x1024,2026-12-27T07:12:02.594Z,Responsive layout at 768px,Responsive Audit,M11-RSP-Worker-MyTasks-768,VERIFIED
+SCN-087,Responsive/Mobile/Worker_MyTasks_390px.png,Worker,/worker/tasks,390x844,2026-12-27T07:12:02.991Z,Responsive layout at 390px,Responsive Audit,M11-RSP-Worker-MyTasks-390,VERIFIED
+SCN-088,Responsive/Mobile/Worker_MyTasks_360px.png,Worker,/worker/tasks,360x800,2026-12-27T07:12:03.385Z,Responsive layout at 360px,Responsive Audit,M11-RSP-Worker-MyTasks-360,VERIFIED
+SCN-089,Responsive/Desktop/Worker_Assistant_1440px.png,Worker,/worker/assistant,1440x900,2026-12-27T07:12:05.391Z,Responsive layout at 1440px,Responsive Audit,M11-RSP-Worker-Assistant-1440,VERIFIED
+SCN-090,Responsive/Tablet/Worker_Assistant_1024px.png,Worker,/worker/assistant,1024x768,2026-12-27T07:12:06.171Z,Responsive layout at 1024px,Responsive Audit,M11-RSP-Worker-Assistant-1024,VERIFIED
+SCN-091,Responsive/Tablet/Worker_Assistant_768px.png,Worker,/worker/assistant,768x1024,2026-12-27T07:12:06.587Z,Responsive layout at 768px,Responsive Audit,M11-RSP-Worker-Assistant-768,VERIFIED
+SCN-092,Responsive/Mobile/Worker_Assistant_390px.png,Worker,/worker/assistant,390x844,2026-12-27T07:12:06.991Z,Responsive layout at 390px,Responsive Audit,M11-RSP-Worker-Assistant-390,VERIFIED
+SCN-093,Responsive/Mobile/Worker_Assistant_360px.png,Worker,/worker/assistant,360x800,2026-12-27T07:12:07.376Z,Responsive layout at 360px,Responsive Audit,M11-RSP-Worker-Assistant-360,VERIFIED

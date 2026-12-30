@@ -1,0 +1,358 @@
+[
+  {
+    "requestId": "m10-0c86b7a4-a344-4689-a549-b74b39b19f6f",
+    "startedAt": "2026-12-27T16:26:21.853Z",
+    "totalLatencyMs": 14,
+    "actorRole": "admin",
+    "task": "department_routing",
+    "selectedModelId": "nyc-structured-routing-v2",
+    "selectedModelVersion": "2.0.0",
+    "dataSource": "PUBLIC_HISTORICAL_NYC311",
+    "featureSchemaVersion": "nyc_routing_v2",
+    "observationCutoff": null,
+    "registryDecision": "RESEARCH_VALIDATED",
+    "inferenceStatus": "OK",
+    "outputValidationStatus": "VALID",
+    "geminiExplanationStatus": "SKIPPED",
+    "finalStatus": "ABSTAINED",
+    "stages": [
+      {
+        "stage": "inputValidation",
+        "status": "PASS",
+        "durationMs": 0,
+        "meta": {
+          "city": "NYC",
+          "task": "department_routing"
+        }
+      },
+      {
+        "stage": "pythonInference",
+        "status": "OK",
+        "durationMs": 14,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "requestId": "m10-7944c0ef-935a-4a58-9984-f891f8ccb5fa",
+    "startedAt": "2026-12-27T16:26:21.597Z",
+    "totalLatencyMs": 254,
+    "actorRole": "admin",
+    "task": "surge_risk",
+    "selectedModelId": "bbmp-ward-surge-v2",
+    "selectedModelVersion": "2.0.0",
+    "dataSource": "PUBLIC_HISTORICAL_BBMP",
+    "featureSchemaVersion": "bbmp_ward_v2",
+    "observationCutoff": null,
+    "registryDecision": "SHADOW_MODE_ELIGIBLE",
+    "inferenceStatus": "UNAVAILABLE",
+    "outputValidationStatus": "VALID",
+    "geminiExplanationStatus": "SKIPPED",
+    "finalStatus": "TIMEOUT",
+    "stages": [
+      {
+        "stage": "inputValidation",
+        "status": "PASS",
+        "durationMs": 0,
+        "meta": {
+          "city": "BENGALURU",
+          "task": "surge_risk"
+        }
+      },
+      {
+        "stage": "pythonInference",
+        "status": "UNAVAILABLE",
+        "durationMs": 126,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "requestId": "m10-a69b3e79-69d4-4008-9e37-ff848d04e445",
+    "startedAt": "2026-12-27T16:26:21.382Z",
+    "totalLatencyMs": 190,
+    "actorRole": "admin",
+    "task": "surge_risk",
+    "selectedModelId": "bbmp-ward-surge-v2",
+    "selectedModelVersion": "2.0.0",
+    "dataSource": "PUBLIC_HISTORICAL_BBMP",
+    "featureSchemaVersion": "bbmp_ward_v2",
+    "observationCutoff": null,
+    "registryDecision": "SHADOW_MODE_ELIGIBLE",
+    "inferenceStatus": "UNAVAILABLE",
+    "outputValidationStatus": "VALID",
+    "geminiExplanationStatus": "SKIPPED",
+    "finalStatus": "MODEL_UNAVAILABLE",
+    "stages": [
+      {
+        "stage": "inputValidation",
+        "status": "PASS",
+        "durationMs": 0,
+        "meta": {
+          "city": "BENGALURU",
+          "task": "surge_risk"
+        }
+      },
+      {
+        "stage": "pythonInference",
+        "status": "UNAVAILABLE",
+        "durationMs": 12,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "requestId": "m10-f70e3c88-e8c1-4596-a95e-320ed71b2120",
+    "startedAt": "2026-12-27T16:26:01.086Z",
+    "totalLatencyMs": 1,
+    "actorRole": "admin",
+    "task": "exact_duration_hours",
+    "selectedModelId": null,
+    "selectedModelVersion": null,
+    "dataSource": null,
+    "featureSchemaVersion": null,
+    "observationCutoff": null,
+    "registryDecision": null,
+    "inferenceStatus": null,
+    "outputValidationStatus": "VALID",
+    "geminiExplanationStatus": "SKIPPED",
+    "finalStatus": "MODEL_NOT_APPROVED",
+    "stages": [
+      {
+        "stage": "inputValidation",
+        "status": "PASS",
+        "durationMs": 0,
+        "meta": {
+          "city": "NYC",
+          "task": "exact_duration_hours"
+        }
+      },
+      {
+        "stage": "geoDomainCheck",
+        "status": "REJECTED_CAPABILITY",
+        "durationMs": 0,
+        "meta": {
+          "reason": "DURATION_REGRESSOR_REJECTED"
+        }
+      }
+    ]
+  },
+  {
+    "requestId": "m10-22252ece-83b9-4e1d-ae5b-88f2902c9338",
+    "startedAt": "2026-12-27T16:26:01.086Z",
+    "totalLatencyMs": 0,
+    "actorRole": "admin",
+    "task": "sla_72h_breach",
+    "selectedModelId": "nyc-sla-72h-v2",
+    "selectedModelVersion": "2.0.0",
+    "dataSource": "PUBLIC_HISTORICAL_NYC311",
+    "featureSchemaVersion": "nyc_sla_v2",
+    "observationCutoff": null,
+    "registryDecision": null,
+    "inferenceStatus": null,
+    "outputValidationStatus": "VALID",
+    "geminiExplanationStatus": "SKIPPED",
+    "finalStatus": "OUT_OF_DOMAIN",
+    "stages": [
+      {
+        "stage": "inputValidation",
+        "status": "PASS",
+        "durationMs": 0,
+        "meta": {
+          "city": "BENGALURU",
+          "task": "sla_72h_breach"
+        }
+      },
+      {
+        "stage": "geoDomainCheck",
+        "status": "OUT_OF_GEOGRAPHIC_DOMAIN",
+        "durationMs": 0,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "requestId": "m10-4b4bfa94-4ac1-4b21-b4db-c3245b99bf1b",
+    "startedAt": "2026-12-27T16:26:01.084Z",
+    "totalLatencyMs": 0,
+    "actorRole": "admin",
+    "task": "surge_risk",
+    "selectedModelId": null,
+    "selectedModelVersion": null,
+    "dataSource": null,
+    "featureSchemaVersion": null,
+    "observationCutoff": null,
+    "registryDecision": null,
+    "inferenceStatus": null,
+    "outputValidationStatus": "VALID",
+    "geminiExplanationStatus": "SKIPPED",
+    "finalStatus": "OUT_OF_DOMAIN",
+    "stages": [
+      {
+        "stage": "inputValidation",
+        "status": "PASS",
+        "durationMs": 0,
+        "meta": {
+          "city": "CHENNAI",
+          "task": "surge_risk"
+        }
+      },
+      {
+        "stage": "geoDomainCheck",
+        "status": "OUT_OF_GEOGRAPHIC_DOMAIN",
+        "durationMs": 0,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "requestId": "m10-e04b1583-5588-4833-beb1-ab8cf1a434cd",
+    "startedAt": "2026-12-27T16:26:01.015Z",
+    "totalLatencyMs": 68,
+    "actorRole": "admin",
+    "task": "surge_risk",
+    "selectedModelId": "bbmp-ward-surge-v2",
+    "selectedModelVersion": "2.0.0",
+    "dataSource": "PUBLIC_HISTORICAL_BBMP",
+    "featureSchemaVersion": "bbmp_ward_v2",
+    "observationCutoff": null,
+    "registryDecision": "SHADOW_MODE_ELIGIBLE",
+    "inferenceStatus": "OK",
+    "outputValidationStatus": "VALID",
+    "geminiExplanationStatus": "SKIPPED",
+    "finalStatus": "ABSTAINED",
+    "stages": [
+      {
+        "stage": "inputValidation",
+        "status": "PASS",
+        "durationMs": 0,
+        "meta": {
+          "city": "BENGALURU",
+          "task": "surge_risk"
+        }
+      },
+      {
+        "stage": "pythonInference",
+        "status": "OK",
+        "durationMs": 2,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "requestId": "m10-3a097901-272c-4fcb-94c2-258d080f7ced",
+    "startedAt": "2026-12-27T16:26:00.958Z",
+    "totalLatencyMs": 57,
+    "actorRole": "admin",
+    "task": "surge_risk",
+    "selectedModelId": "bbmp-ward-surge-v2",
+    "selectedModelVersion": "2.0.0",
+    "dataSource": "PUBLIC_HISTORICAL_BBMP",
+    "featureSchemaVersion": "bbmp_ward_v2",
+    "observationCutoff": null,
+    "registryDecision": "SHADOW_MODE_ELIGIBLE",
+    "inferenceStatus": null,
+    "outputValidationStatus": "VALID",
+    "geminiExplanationStatus": "SKIPPED",
+    "finalStatus": "FEATURE_SCHEMA_MISMATCH",
+    "stages": [
+      {
+        "stage": "inputValidation",
+        "status": "PASS",
+        "durationMs": 0,
+        "meta": {
+          "city": "BENGALURU",
+          "task": "surge_risk"
+        }
+      },
+      {
+        "stage": "schemaValidation",
+        "status": "FAILED",
+        "durationMs": 0,
+        "meta": {
+          "errors": [
+            "Missing required feature 'lag_2w' for schema bbmp-ward-surge-v2",
+            "Missing required feature 'lag_3w' for schema bbmp-ward-surge-v2",
+            "Missing required feature 'lag_4w' for schema bbmp-ward-surge-v2",
+            "Missing required feature 'roll_4w_sum' for schema bbmp-ward-surge-v2",
+            "Missing required feature 'roll_8w_sum' for schema bbmp-ward-surge-v2",
+            "Missing required feature 'roll_12w_sum' for schema bbmp-ward-surge-v2",
+            "Missing required feature 'roll_4w_max' for schema bbmp-ward-surge-v2",
+            "Missing required feature 'growth_1w_vs_prev1w' for schema bbmp-ward-surge-v2",
+            "Missing required feature 'ward_lag_4w_sum' for schema bbmp-ward-surge-v2",
+            "Missing required feature 'week_of_year' for schema bbmp-ward-surge-v2",
+            "Missing required feature 'month' for schema bbmp-ward-surge-v2"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "requestId": "m10-69dfc966-50e6-45e2-86b4-4c3866ee163c",
+    "startedAt": "2026-12-27T16:26:00.894Z",
+    "totalLatencyMs": 63,
+    "actorRole": "admin",
+    "task": "surge_risk",
+    "selectedModelId": "bbmp-ward-surge-v2",
+    "selectedModelVersion": "2.0.0",
+    "dataSource": "PUBLIC_HISTORICAL_BBMP",
+    "featureSchemaVersion": "bbmp_ward_v2",
+    "observationCutoff": null,
+    "registryDecision": "SHADOW_MODE_ELIGIBLE",
+    "inferenceStatus": "INVALID_REQUEST",
+    "outputValidationStatus": "VALID",
+    "geminiExplanationStatus": "SKIPPED",
+    "finalStatus": "FEATURE_SCHEMA_MISMATCH",
+    "stages": [
+      {
+        "stage": "inputValidation",
+        "status": "PASS",
+        "durationMs": 0,
+        "meta": {
+          "city": "BENGALURU",
+          "task": "surge_risk"
+        }
+      },
+      {
+        "stage": "pythonInference",
+        "status": "INVALID_REQUEST",
+        "durationMs": 3,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "requestId": "m10-fde3ec71-c7c5-4a03-9514-6091d510e883",
+    "startedAt": "2026-12-27T16:26:00.526Z",
+    "totalLatencyMs": 117,
+    "actorRole": "admin",
+    "task": "surge_risk",
+    "selectedModelId": "nyc-grid-risk-v2",
+    "selectedModelVersion": "2.0.0",
+    "dataSource": "PUBLIC_HISTORICAL_NYC311",
+    "featureSchemaVersion": "nyc_grid_v2",
+    "observationCutoff": null,
+    "registryDecision": "RESEARCH_VALIDATED",
+    "inferenceStatus": "OK",
+    "outputValidationStatus": "VALID",
+    "geminiExplanationStatus": "SKIPPED",
+    "finalStatus": "SUCCESS",
+    "stages": [
+      {
+        "stage": "inputValidation",
+        "status": "PASS",
+        "durationMs": 0,
+        "meta": {
+          "city": "NYC",
+          "task": "surge_risk"
+        }
+      },
+      {
+        "stage": "pythonInference",
+        "status": "OK",
+        "durationMs": 55,
+        "meta": {}
+      }
+    ]
+  }
+]

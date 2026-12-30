@@ -71,9 +71,40 @@ async function trainModel() {
   const rfPredictions = classifier.predict(X_test);
   const rfMetrics = evaluateModel(y_test, rfPredictions);
 
-  // Determine if model is low confidence (worse than baseline or F1 too low)
+  // Expanding-window chronological validation (50%, 65%, 80%) without data leakage or synthetic oversampling
+  const rollingValidation = [];
+  for (const splitFraction of [0.5, 0.65, 0.8]) {
+      const fIdx = Math.floor(datasetResult.samples * splitFraction);
+      const fTrain = datasetResult.dataset.slice(0, fIdx);
+      const fTest = datasetResult.dataset.slice(fIdx);
+      const fPosTrain = fTrain.filter(d => d.target === 1).length;
+      const fPosTest = fTest.filter(d => d.target === 1).length;
+      if (fPosTrain > 0 && fTest.length > 0) {
+          const foldRf = new RandomForestClassifier(options);
+          foldRf.train(fTrain.map(d => d.features), fTrain.map(d => d.target));
+          const foldRfMetrics = evaluateModel(fTest.map(d => d.target), foldRf.predict(fTest.map(d => d.features)));
+          const foldBaseMetrics = evaluateModel(fTest.map(d => d.target), fTest.map(d => d.features[baselineIndex] > 0 ? 1 : 0));
+          rollingValidation.push({
+              splitFraction,
+              trainSamples: fTrain.length,
+              testSamples: fTest.length,
+              trainPositives: fPosTrain,
+              testPositives: fPosTest,
+              rfMetrics: foldRfMetrics,
+              baselineMetrics: foldBaseMetrics
+          });
+      }
+  }
+
+  // Strict confidence gate: mark LOW_CONFIDENCE if test fold lacks positives, performs no better than baseline, or fails balanced accuracy
+  const rfF1Val = rfMetrics.f1 ?? 0;
+  const baseF1Val = baselineMetrics.f1 ?? 0;
   let status = "READY";
-  if (rfMetrics.f1 <= baselineMetrics.f1 && rfMetrics.f1 < 0.5) {
+  if (
+      rfMetrics.positiveSupport === 0 ||
+      (rfF1Val <= baseF1Val && rfF1Val < 0.5) ||
+      (rfMetrics.balancedAccuracy !== null && rfMetrics.balancedAccuracy <= 0.55)
+  ) {
       status = "LOW_CONFIDENCE";
   }
 
@@ -102,7 +133,8 @@ async function trainModel() {
       predictionHorizon: PREDICTION_CONFIG.HORIZON_DAYS,
       gridSize: PREDICTION_CONFIG.GRID_SIZE_METERS,
       baselineMetrics,
-      metrics: rfMetrics
+      metrics: rfMetrics,
+      rollingValidation
   };
 
   const artifactPath = path.join(artifactDir, 'model_v1.json');

@@ -1,0 +1,3618 @@
+[
+  {
+    "step": "admin_login",
+    "status": 200,
+    "role": "admin"
+  },
+  {
+    "step": "worker_login",
+    "status": 200,
+    "role": "worker"
+  },
+  {
+    "step": "citizen_login",
+    "status": 200,
+    "role": "citizen"
+  },
+  {
+    "step": "/api/predictions/inference/health",
+    "method": "GET",
+    "status": 200,
+    "body": {
+      "available": true,
+      "status": "OK",
+      "bindHost": "127.0.0.1",
+      "port": 5055,
+      "uptimeSec": 103.7,
+      "memoryRssMb": 577.8,
+      "pythonVersion": "3.14.6",
+      "loadedModels": {
+        "bbmp-ward-surge-v2": {
+          "version": "2.0.0",
+          "sha256Verified": true
+        },
+        "nyc-grid-risk-v2": {
+          "version": "2.0.0",
+          "sha256Verified": true
+        },
+        "nyc-sla-72h-v2": {
+          "version": "2.0.0",
+          "sha256Verified": true
+        },
+        "nyc-structured-routing-v2": {
+          "version": "2.0.0",
+          "sha256Verified": true
+        }
+      },
+      "rejectedOrUnavailableModels": {},
+      "circuitState": "CLOSED",
+      "clientStats": {
+        "requests": 0,
+        "successes": 0,
+        "failures": 0,
+        "circuitRejections": 0,
+        "avgLatencyMs": 0
+      }
+    }
+  },
+  {
+    "step": "/api/predictions/registry",
+    "method": "GET",
+    "status": 200,
+    "body": {
+      "schemaVersion": "2.0.0",
+      "updatedAt": "2026-12-27T06:22:10.426846+00:00",
+      "totalModels": 10,
+      "models": [
+        {
+          "modelId": "bbmp-ward-surge-v2",
+          "modelVersion": "2.0.0",
+          "task": "Ward-level weekly complaint surge (>=2) & demand forecasting",
+          "algorithm": "RandomForestClassifier (Calibrated Isotonic) + XGBRegressor",
+          "dataSource": "PUBLIC_HISTORICAL_BBMP",
+          "geographicScope": "Bengaluru BBMP (1,880 pre-cutoff ward-category pairs)",
+          "approvalStatus": "SHADOW_MODE_ELIGIBLE",
+          "productionEligible": false,
+          "artifactChecksumVerified": true,
+          "staleness": {
+            "stale": false,
+            "ageDays": 0,
+            "maxAgeDays": 180
+          },
+          "limitations": [
+            "Ward-level granularity only; cannot predict arbitrary GPS points or unmapped sub-ward locations.",
+            "Restricted to 1,880 ward-category pairs with >=10 pre-2024-07-01 complaints.",
+            "XGB regressor improves MAE over rolling-4w baseline modestly (1.6973 vs 1.7182); monitor seasonal shifts (Aug-Oct 2026).",
+            "Trained on historical BBMP records; ineligible for autonomous production execution without real CivicConnect field observation."
+          ],
+          "metrics": {
+            "rf_roc_auc": 0.9253,
+            "rf_pr_auc": 0.8809,
+            "rf_f1_tuned": 0.7925,
+            "rf_balanced_accuracy": 0.8469,
+            "rf_ece_calibrated": 0.02064,
+            "xgb_reg_mae": 1.6973,
+            "roll4_baseline_mae": 1.7182
+          }
+        },
+        {
+          "modelId": "nyc-grid-risk-v2",
+          "modelVersion": "2.0.0",
+          "task": "250m spatial grid complaint surge risk (>=2 in 7d)",
+          "algorithm": "XGBClassifier (Calibrated Isotonic)",
+          "dataSource": "PUBLIC_HISTORICAL_NYC311",
+          "geographicScope": "New York City 250m Grids Only (Out-of-domain for Bengaluru)",
+          "approvalStatus": "RESEARCH_VALIDATED",
+          "productionEligible": false,
+          "artifactChecksumVerified": true,
+          "staleness": {
+            "stale": false,
+            "ageDays": 0,
+            "maxAgeDays": 180
+          },
+          "limitations": [
+            "Strictly valid within NYC bounding box [40.48..40.92, -74.26..-73.70]; NEVER valid for Bengaluru.",
+            "Restricted to 4,548 pre-2024 grid-category pairs; regional accuracy drops in Staten Island (F1 0.2973 on v1 benchmark).",
+            "Cross-city research & shadow spatial reference only."
+          ],
+          "metrics": {
+            "xgb_roc_auc": 0.8535,
+            "xgb_pr_auc": 0.6443,
+            "xgb_f1_tuned": 0.6004,
+            "xgb_ece_calibrated": 0.0017
+          }
+        },
+        {
+          "modelId": "nyc-sla-72h-v2",
+          "modelVersion": "2.0.0",
+          "task": "72-hour municipal closure-delay risk classification (Censoring-Aware)",
+          "algorithm": "XGBClassifier (Calibrated Isotonic)",
+          "dataSource": "PUBLIC_HISTORICAL_NYC311",
+          "geographicScope": "New York City Agencies Only (NOT Bengaluru statutory SLAs)",
+          "approvalStatus": "RESEARCH_VALIDATED",
+          "productionEligible": false,
+          "artifactChecksumVerified": true,
+          "staleness": {
+            "stale": false,
+            "ageDays": 0,
+            "maxAgeDays": 180
+          },
+          "limitations": [
+            "72h is a uniform empirical benchmark threshold, not every municipal statutory SLA.",
+            "Ticket closure represents administrative closure, not verified field repair quality.",
+            "Exact duration hour regressor permanently rejected (RMSE 782.23h heavy tail).",
+            "Trained on NYC 311 data; out-of-domain for Bengaluru municipal SLA enforcement."
+          ],
+          "metrics": {
+            "xgb_roc_auc": 0.95,
+            "xgb_pr_auc": 0.8014,
+            "xgb_f1_tuned": 0.7378,
+            "xgb_ece_calibrated": 0.0054
+          }
+        },
+        {
+          "modelId": "nyc-structured-routing-v2",
+          "modelVersion": "2.0.0",
+          "task": "Structured 311 intake descriptor-to-agency routing (with OOV/margin abstention)",
+          "algorithm": "LinearSVC + Validation Margin Confidence Calibrator",
+          "dataSource": "PUBLIC_HISTORICAL_NYC311",
+          "geographicScope": "NYC 311 Structured Taxonomy Only",
+          "approvalStatus": "RESEARCH_VALIDATED",
+          "productionEligible": false,
+          "artifactChecksumVerified": true,
+          "staleness": {
+            "stale": false,
+            "ageDays": 0,
+            "maxAgeDays": 180
+          },
+          "limitations": [
+            "Classified strictly as STRUCTURED_INTAKE_ROUTING (98.58% 1-to-1 descriptor taxonomy purity in M4 ablation).",
+            "DO NOT claim 99.92% accuracy for arbitrary unstructured citizen complaints; unseen descriptors drop Macro-F1 to 0.8423.",
+            "Enforces OOV token gate & decision margin abstention (<0.15)."
+          ],
+          "metrics": {
+            "structured_test_accuracy": 0.9992,
+            "structured_test_macro_f1": 0.9977
+          }
+        },
+        {
+          "modelId": "bbmp-ward-surge-v1",
+          "modelVersion": "1.0.0-frozen",
+          "task": "BBMP v1 Frozen Baseline (Superseded by v2)",
+          "algorithm": "RandomForestClassifier / XGBRegressor",
+          "dataSource": "PUBLIC_HISTORICAL_BBMP",
+          "geographicScope": "Bengaluru BBMP (3,208 future-thresholded pairs)",
+          "approvalStatus": "REQUIRES_RETRAINING",
+          "productionEligible": false,
+          "artifactChecksumVerified": true,
+          "staleness": {
+            "stale": false,
+            "ageDays": 0,
+            "maxAgeDays": 180
+          },
+          "limitations": [
+            "41.4% of pairs selected using future test-era threshold >=20; raw probabilities uncalibrated (ECE 0.13445). Superseded by bbmp-ward-surge-v2."
+          ],
+          "metrics": {
+            "roc_auc": 0.9241,
+            "f1": 0.7622,
+            "raw_ece": 0.13445
+          }
+        },
+        {
+          "modelId": "nyc-grid-risk-v1",
+          "modelVersion": "1.0.0-frozen",
+          "task": "NYC 250m Grid v1 Frozen Baseline (Superseded by v2)",
+          "algorithm": "XGBClassifier",
+          "dataSource": "PUBLIC_HISTORICAL_NYC311",
+          "geographicScope": "NYC 250m Grids",
+          "approvalStatus": "REQUIRES_RETRAINING",
+          "productionEligible": false,
+          "artifactChecksumVerified": true,
+          "staleness": {
+            "stale": false,
+            "ageDays": 0,
+            "maxAgeDays": 180
+          },
+          "limitations": [
+            "9.04% future survivorship pairs; uncalibrated raw probabilities (ECE 0.20275). Superseded by nyc-grid-risk-v2."
+          ],
+          "metrics": {
+            "roc_auc": 0.855,
+            "pr_auc": 0.6401,
+            "raw_ece": 0.20275
+          }
+        },
+        {
+          "modelId": "nyc-sla-72h-v1",
+          "modelVersion": "1.0.0-frozen",
+          "task": "NYC SLA & Exact Duration v1 Frozen Baseline",
+          "algorithm": "XGBClassifier + XGBRegressor",
+          "dataSource": "PUBLIC_HISTORICAL_NYC311",
+          "geographicScope": "NYC Agencies",
+          "approvalStatus": "REQUIRES_RETRAINING",
+          "productionEligible": false,
+          "artifactChecksumVerified": true,
+          "staleness": {
+            "stale": false,
+            "ageDays": 0,
+            "maxAgeDays": 180
+          },
+          "limitations": [
+            "Exact duration regressor rejected (RMSE 782.23h); Train agency prior & right-censoring remediated in nyc-sla-72h-v2."
+          ],
+          "metrics": {
+            "xgb_roc_auc": 0.9496,
+            "dur_mae_hours": 170.75,
+            "dur_rmse_hours": 782.23
+          }
+        },
+        {
+          "modelId": "nyc-routing-svc-v1",
+          "modelVersion": "1.0.0-frozen",
+          "task": "NYC LinearSVC Intake Routing v1 Frozen Baseline",
+          "algorithm": "LinearSVC",
+          "dataSource": "PUBLIC_HISTORICAL_NYC311",
+          "geographicScope": "NYC Structured Taxonomy",
+          "approvalStatus": "LOW_CONFIDENCE",
+          "productionEligible": false,
+          "artifactChecksumVerified": true,
+          "staleness": {
+            "stale": false,
+            "ageDays": 0,
+            "maxAgeDays": 180
+          },
+          "limitations": [
+            "Replicates deterministic taxonomy mapping; lacks OOV/margin abstention added in nyc-structured-routing-v2."
+          ],
+          "metrics": {
+            "accuracy": 0.9992,
+            "macro_f1": 0.9976,
+            "taxonomy_1to1_purity_pct": 98.58
+          }
+        },
+        {
+          "modelId": "civicconnect-rf-local-v1",
+          "modelVersion": "1.0.0",
+          "task": "Local 250m grid risk prediction on CivicConnect local operational issues",
+          "algorithm": "ml-random-forest (Node.js)",
+          "dataSource": "CIVICCONNECT_LOCAL_PILOT",
+          "geographicScope": "Local CivicConnect Pilot Database",
+          "approvalStatus": "LOW_CONFIDENCE",
+          "productionEligible": false,
+          "artifactChecksumVerified": true,
+          "staleness": {
+            "stale": false,
+            "ageDays": 0,
+            "maxAgeDays": 180
+          },
+          "limitations": [
+            "Severe positive-class scarcity (5 positive windows total; 0 positive windows in chronological test split; F1=0.00).",
+            "Preserved strictly as LOW_CONFIDENCE per M4/Task4 rules."
+          ],
+          "metrics": {
+            "accuracy": 0.9677,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "specificity": 1,
+            "balancedAccuracy": 0.5,
+            "positiveSupport": 1,
+            "negativeSupport": 30,
+            "confusionMatrix": {
+              "tp": 0,
+              "tn": 30,
+              "fp": 0,
+              "fn": 1
+            }
+          }
+        },
+        {
+          "modelId": "civicconnect-dqn-v1",
+          "modelVersion": "dqn-v1",
+          "task": "Adaptive intervention action selection (Reinforcement Learning)",
+          "algorithm": "TensorFlow.js Deep Q-Network",
+          "dataSource": "LIVE_DATA_INTERVENTION_OUTCOMES",
+          "geographicScope": "CivicConnect Approved Municipal Interventions",
+          "approvalStatus": "NOT_APPLICABLE",
+          "productionEligible": false,
+          "artifactChecksumVerified": null,
+          "staleness": {
+            "stale": false,
+            "ageDays": 0,
+            "maxAgeDays": 180
+          },
+          "limitations": [
+            "Production RL readiness gate requires >=50 genuine non-seeded, human-approved LIVE_DATA transitions.",
+            "Currently 0/50 eligible transitions (INSUFFICIENT_DATA / NOT_TRAINED)."
+          ],
+          "metrics": {
+            "eligibleTransitions": 0,
+            "requiredMinimum": 50
+          }
+        }
+      ],
+      "recentAuditTrail": [
+        {
+          "timestamp": "2026-12-27T06:22:10.426846+00:00",
+          "action": "M4_M5_INITIAL_REGISTRY_BOOTSTRAP",
+          "actor": "ML_Validation_Auditor",
+          "reason": "Registered frozen v1 baselines (remediation flagged), leak-free calibrated v2 bundles (SHADOW_MODE_ELIGIBLE / RESEARCH_VALIDATED), and preserved local RF LOW_CONFIDENCE + DQN 0/50 safety gates."
+        }
+      ]
+    }
+  },
+  {
+    "step": "/api/predictions/model-status",
+    "method": "GET",
+    "status": 200,
+    "body": {
+      "status": "LOW_CONFIDENCE",
+      "modelVersion": "1.0.0",
+      "trainedAt": "2026-12-27T04:12:01.340Z",
+      "trainingStart": "2026-11-29T10:55:30.907Z",
+      "trainingEnd": "2026-12-13T10:55:30.907Z",
+      "testStart": "2026-12-13T10:55:30.907Z",
+      "testEnd": "2026-12-13T10:55:30.907Z",
+      "trainingSamples": 123,
+      "testSamples": 31,
+      "positiveSamples": 5,
+      "negativeSamples": 149,
+      "featureNames": [
+        "nearbyIssueCount",
+        "nearbyCategoryCount",
+        "issuesLast7Days",
+        "issuesLast30Days",
+        "issuesLast60Days",
+        "issuesLast90Days",
+        "categoryIssuesLast7Days",
+        "categoryIssuesLast30Days",
+        "recentGrowth",
+        "highSeverityCount",
+        "criticalSeverityCount",
+        "openIssuesAtCutoff",
+        "slaBreachesBeforeCutoff",
+        "dayOfWeek",
+        "month"
+      ],
+      "targetDefinition": "Activity >= 2 issues in horizon",
+      "predictionHorizon": 7,
+      "gridSize": 250,
+      "baselineMetrics": {
+        "accuracy": 0.7419,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "specificity": 0.7667,
+        "balancedAccuracy": 0.3833,
+        "positiveSupport": 1,
+        "negativeSupport": 30,
+        "confusionMatrix": {
+          "tp": 0,
+          "tn": 23,
+          "fp": 7,
+          "fn": 1
+        }
+      },
+      "metrics": {
+        "accuracy": 0.9677,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "specificity": 1,
+        "balancedAccuracy": 0.5,
+        "positiveSupport": 1,
+        "negativeSupport": 30,
+        "confusionMatrix": {
+          "tp": 0,
+          "tn": 30,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "rollingValidation": [
+        {
+          "splitFraction": 0.5,
+          "trainSamples": 77,
+          "testSamples": 77,
+          "trainPositives": 2,
+          "testPositives": 3,
+          "rfMetrics": {
+            "accuracy": 0.961,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "specificity": 1,
+            "balancedAccuracy": 0.5,
+            "positiveSupport": 3,
+            "negativeSupport": 74,
+            "confusionMatrix": {
+              "tp": 0,
+              "tn": 74,
+              "fp": 0,
+              "fn": 3
+            }
+          },
+          "baselineMetrics": {
+            "accuracy": 0.7532,
+            "precision": 0.0556,
+            "recall": 0.3333,
+            "f1": 0.0952,
+            "specificity": 0.7703,
+            "balancedAccuracy": 0.5518,
+            "positiveSupport": 3,
+            "negativeSupport": 74,
+            "confusionMatrix": {
+              "tp": 1,
+              "tn": 57,
+              "fp": 17,
+              "fn": 2
+            }
+          }
+        },
+        {
+          "splitFraction": 0.65,
+          "trainSamples": 100,
+          "testSamples": 54,
+          "trainPositives": 3,
+          "testPositives": 2,
+          "rfMetrics": {
+            "accuracy": 0.963,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "specificity": 1,
+            "balancedAccuracy": 0.5,
+            "positiveSupport": 2,
+            "negativeSupport": 52,
+            "confusionMatrix": {
+              "tp": 0,
+              "tn": 52,
+              "fp": 0,
+              "fn": 2
+            }
+          },
+          "baselineMetrics": {
+            "accuracy": 0.7778,
+            "precision": 0.0833,
+            "recall": 0.5,
+            "f1": 0.1429,
+            "specificity": 0.7885,
+            "balancedAccuracy": 0.6442,
+            "positiveSupport": 2,
+            "negativeSupport": 52,
+            "confusionMatrix": {
+              "tp": 1,
+              "tn": 41,
+              "fp": 11,
+              "fn": 1
+            }
+          }
+        },
+        {
+          "splitFraction": 0.8,
+          "trainSamples": 123,
+          "testSamples": 31,
+          "trainPositives": 4,
+          "testPositives": 1,
+          "rfMetrics": {
+            "accuracy": 0.9677,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "specificity": 1,
+            "balancedAccuracy": 0.5,
+            "positiveSupport": 1,
+            "negativeSupport": 30,
+            "confusionMatrix": {
+              "tp": 0,
+              "tn": 30,
+              "fp": 0,
+              "fn": 1
+            }
+          },
+          "baselineMetrics": {
+            "accuracy": 0.7419,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "specificity": 0.7667,
+            "balancedAccuracy": 0.3833,
+            "positiveSupport": 1,
+            "negativeSupport": 30,
+            "confusionMatrix": {
+              "tp": 0,
+              "tn": 23,
+              "fp": 7,
+              "fn": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "step": "/api/predictions/overview",
+    "method": "GET",
+    "status": 200,
+    "body": {
+      "highRiskAreas": 0,
+      "mediumRiskAreas": 0,
+      "highRiskCategories": 0,
+      "slaRiskIssues": 0,
+      "modelStatus": "LOW_CONFIDENCE",
+      "modelVersion": "1.0.0",
+      "trainingSamples": 123,
+      "trainedAt": "2026-12-27T04:12:01.340Z",
+      "registeredModelsCount": 10,
+      "provenance": {
+        "generatedAt": "2026-12-27T06:46:32.777Z",
+        "genuineOperational": 0,
+        "seededDemo": 0,
+        "automatedTest": 0,
+        "simulation": 0,
+        "unverifiedLegacy": 76,
+        "publicHistorical": 50,
+        "totalIssuesCollection": 76
+      }
+    }
+  },
+  {
+    "step": "/api/predictions/provenance",
+    "method": "GET",
+    "status": 200,
+    "body": {
+      "success": true,
+      "provenance": {
+        "generatedAt": "2026-12-27T06:46:32.787Z",
+        "genuineOperational": 0,
+        "seededDemo": 0,
+        "automatedTest": 0,
+        "simulation": 0,
+        "unverifiedLegacy": 76,
+        "publicHistorical": 50,
+        "totalIssuesCollection": 76
+      }
+    }
+  },
+  {
+    "step": "/api/predictions/shadow-summary",
+    "method": "GET",
+    "status": 200,
+    "body": {
+      "operationalMode": "SHADOW_MODE_READ_ONLY",
+      "autonomousExecutionEnabled": false,
+      "shadowLogs": {
+        "total": 0,
+        "abstained": 0,
+        "pendingOutcome": 0,
+        "insufficientData": 0,
+        "observedMatches": 0,
+        "observedMismatches": 0,
+        "realWorldAgreementRate": null
+      },
+      "fieldGroundTruthCheck": {
+        "totalDatabaseIssues": 76,
+        "authenticNonSeededVerifiedIssues": 0,
+        "seededIssuesExcluded": 0,
+        "provenanceBreakdown": {
+          "generatedAt": "2026-12-27T06:46:32.797Z",
+          "genuineOperational": 0,
+          "seededDemo": 0,
+          "automatedTest": 0,
+          "simulation": 0,
+          "unverifiedLegacy": 76,
+          "publicHistorical": 50,
+          "totalIssuesCollection": 76
+        },
+        "genuineFieldValidationReady": false,
+        "note": "Explicitly excludes SEEDED_DEMO, AUTOMATED_TEST, and SIMULATION records via schema provenance."
+      },
+      "dqnSafetyGate": {
+        "readiness": "INSUFFICIENT_DATA",
+        "eligibleTransitions": 0,
+        "minimumRequired": 50,
+        "productionModelStatus": "NOT_TRAINED"
+      }
+    }
+  },
+  {
+    "step": "/api/admin/command-center?period=30d",
+    "method": "GET",
+    "status": 200,
+    "body": {
+      "success": true,
+      "data": {
+        "serviceRegion": {
+          "lat": 12.9716,
+          "lng": 77.5946,
+          "name": "Bengaluru Municipal Service Region"
+        },
+        "kpis": {
+          "totalIssues": {
+            "value": 36,
+            "trend": -10
+          },
+          "highPriority": {
+            "value": 12,
+            "trend": 33
+          },
+          "resolved": {
+            "value": 14,
+            "trend": -46
+          },
+          "activeWorkers": {
+            "value": 6,
+            "totalWorkers": 6
+          },
+          "slaBreaches": {
+            "value": 24,
+            "atRisk": 0
+          },
+          "slaAtRisk": {
+            "value": 24,
+            "trend": 71
+          }
+        },
+        "issueOverview": {
+          "total": 36,
+          "categories": [
+            {
+              "name": "Potholes",
+              "count": 8,
+              "percentage": 22
+            },
+            {
+              "name": "Water leakage",
+              "count": 7,
+              "percentage": 19
+            },
+            {
+              "name": "Streetlight failures",
+              "count": 5,
+              "percentage": 14
+            },
+            {
+              "name": "Broken footpaths",
+              "count": 4,
+              "percentage": 11
+            },
+            {
+              "name": "Noise pollution",
+              "count": 4,
+              "percentage": 11
+            },
+            {
+              "name": "Garbage overflow",
+              "count": 3,
+              "percentage": 8
+            },
+            {
+              "name": "Illegal parking",
+              "count": 2,
+              "percentage": 6
+            },
+            {
+              "name": "Public safety issues",
+              "count": 2,
+              "percentage": 6
+            },
+            {
+              "name": "Drainage issues",
+              "count": 1,
+              "percentage": 3
+            }
+          ]
+        },
+        "slaCompliance": {
+          "overallPercentage": 33,
+          "withinSla": 12,
+          "atRisk": 0,
+          "breached": 24
+        },
+        "fieldOperations": {
+          "activeWorkers": 6,
+          "onBreak": 0,
+          "offDuty": 0,
+          "fieldVehicles": null,
+          "vehiclesAvailable": false
+        },
+        "requiresAttention": [
+          {
+            "id": "6b2f9d233e79009839e7e8ba",
+            "title": "Streetlight failures near Rajajinagar 1st Block, Ward 10",
+            "department": "Streetlight failures",
+            "priority": "high",
+            "status": "assigned",
+            "location": "Rajajinagar 1st Block, Ward 10",
+            "reason": "SLA Breached",
+            "isBreached": true,
+            "createdAt": "2026-10-30T10:55:30.907Z"
+          },
+          {
+            "id": "6b2f9d233e79009839e7e88c",
+            "title": "Public safety issues near BTM Layout 2nd Stage, Ward 176",
+            "department": "Public safety issues",
+            "priority": "high",
+            "status": "assigned",
+            "location": "BTM Layout 2nd Stage, Ward 176",
+            "reason": "SLA Breached",
+            "isBreached": true,
+            "createdAt": "2026-10-31T10:55:30.907Z"
+          },
+          {
+            "id": "6b2f9d223e79009839e7e830",
+            "title": "Streetlight failures near Koramangala 4th Block, Ward 151",
+            "department": "Streetlight failures",
+            "priority": "high",
+            "status": "assigned",
+            "location": "Koramangala 4th Block, Ward 151",
+            "reason": "SLA Breached",
+            "isBreached": true,
+            "createdAt": "2026-11-01T10:55:30.907Z"
+          },
+          {
+            "id": "6b2f9d233e79009839e7e879",
+            "title": "Water leakage near Indiranagar 100ft Road, Ward 85",
+            "department": "Water leakage",
+            "priority": "normal",
+            "status": "in_progress",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "reason": "SLA Breached",
+            "isBreached": true,
+            "createdAt": "2026-11-03T10:55:30.907Z"
+          },
+          {
+            "id": "6b2f9d223e79009839e7e85e",
+            "title": "Drainage issues near Jayanagar 4th T Block, Ward 153",
+            "department": "Drainage issues",
+            "priority": "high",
+            "status": "assigned",
+            "location": "Jayanagar 4th T Block, Ward 153",
+            "reason": "SLA Breached",
+            "isBreached": true,
+            "createdAt": "2026-11-05T10:55:30.907Z"
+          },
+          {
+            "id": "6b2f9d223e79009839e7e85b",
+            "title": "Illegal parking near Whitefield Main Road, Ward 84",
+            "department": "Illegal parking",
+            "priority": "normal",
+            "status": "verified",
+            "location": "Whitefield Main Road, Ward 84",
+            "reason": "SLA Breached",
+            "isBreached": true,
+            "createdAt": "2026-11-07T10:55:30.907Z"
+          },
+          {
+            "id": "6b2f9d223e79009839e7e870",
+            "title": "Potholes near Rajajinagar 1st Block, Ward 10",
+            "department": "Potholes",
+            "priority": "high",
+            "status": "reported",
+            "location": "Rajajinagar 1st Block, Ward 10",
+            "reason": "SLA Breached",
+            "isBreached": true,
+            "createdAt": "2026-11-07T10:55:30.907Z"
+          },
+          {
+            "id": "6b2f9d223e79009839e7e82b",
+            "title": "Potholes near MG Road Junction, Ward 112",
+            "department": "Potholes",
+            "priority": "low",
+            "status": "reported",
+            "location": "MG Road Junction, Ward 112",
+            "reason": "SLA Breached",
+            "isBreached": true,
+            "createdAt": "2026-11-08T10:55:30.907Z"
+          }
+        ],
+        "liveActivity": [
+          {
+            "id": "audit-6b307c1f189be3d8adddafa7",
+            "icon": "🔔",
+            "title": "AI DUPLICATE CHECK: Operational Log",
+            "subtitle": "By AR1 User",
+            "timestamp": "2026-12-27T02:46:55.903Z",
+            "entityType": "DUPLICATE_EVALUATION"
+          },
+          {
+            "id": "audit-6b307b96189be3d8addd881a",
+            "icon": "🔔",
+            "title": "AI DUPLICATE CHECK: Operational Log",
+            "subtitle": "By AR1 User",
+            "timestamp": "2026-12-27T02:44:38.065Z",
+            "entityType": "DUPLICATE_EVALUATION"
+          },
+          {
+            "id": "audit-6b307b94189be3d8addd8816",
+            "icon": "🔔",
+            "title": "AI DUPLICATE CHECK: Operational Log",
+            "subtitle": "By AR1 User",
+            "timestamp": "2026-12-27T02:44:36.794Z",
+            "entityType": "DUPLICATE_EVALUATION"
+          },
+          {
+            "id": "audit-6b2fae1a189be3d8addd7bb0",
+            "icon": "🔔",
+            "title": "task.completed: [KARE_E2E_FIXTURE] Broken streetlight pole near Koramangala 4th Block",
+            "subtitle": "By Rajesh Kumar",
+            "timestamp": "2026-12-26T12:07:54.102Z",
+            "entityId": "6b2fae19189be3d8addd7b27",
+            "entityType": "Issue"
+          },
+          {
+            "id": "audit-6b2fae1a189be3d8addd7b93",
+            "icon": "🔔",
+            "title": "task.started: [KARE_E2E_FIXTURE] Broken streetlight pole near Koramangala 4th Block",
+            "subtitle": "By Rajesh Kumar",
+            "timestamp": "2026-12-26T12:07:54.054Z",
+            "entityId": "6b2fae19189be3d8addd7b27",
+            "entityType": "Issue"
+          },
+          {
+            "id": "audit-6b2fae19189be3d8addd7b42",
+            "icon": "🔔",
+            "title": "issue.assigned: [KARE_E2E_FIXTURE] Broken streetlight pole near Koramangala 4th Block",
+            "subtitle": "By City Administrator",
+            "timestamp": "2026-12-26T12:07:53.980Z",
+            "entityId": "6b2fae19189be3d8addd7b27",
+            "entityType": "Issue"
+          },
+          {
+            "id": "audit-6b2fae19189be3d8addd7b3e",
+            "icon": "👤",
+            "title": "WORKER ASSIGNMENT: [KARE_E2E_FIXTURE] Broken streetlight pole near Koramangala 4th Block",
+            "subtitle": "By City Administrator",
+            "timestamp": "2026-12-26T12:07:53.976Z",
+            "entityId": "6b2fae19189be3d8addd7b27",
+            "entityType": "Issue"
+          },
+          {
+            "id": "audit-6b2fae19189be3d8addd7b2d",
+            "icon": "🔔",
+            "title": "issue.created: [KARE_E2E_FIXTURE] Broken streetlight pole near Koramangala 4th Block",
+            "subtitle": "By AR1 User",
+            "timestamp": "2026-12-26T12:07:53.920Z",
+            "entityId": "6b2fae19189be3d8addd7b27",
+            "entityType": "System"
+          }
+        ],
+        "weather": {
+          "available": true,
+          "status": "LIVE",
+          "source": "Open-Meteo",
+          "temp": "26°C",
+          "condition": "Partly Cloudy",
+          "humidity": "42%",
+          "wind": "10 km/h",
+          "airQuality": "Moderate",
+          "rainChance": "0%",
+          "city": "Bengaluru",
+          "updatedAt": "2026-12-27T06:46:33.811Z"
+        },
+        "recentIssues": [
+          {
+            "id": "#E7E847",
+            "rawId": "6b2f9d223e79009839e7e847",
+            "title": "Public safety issues near Rajajinagar 1st Block, Ward 10",
+            "category": "Public safety issues",
+            "location": "Rajajinagar 1st Block, Ward 10",
+            "priority": "low",
+            "status": "assigned",
+            "createdAt": "2026-12-25T10:55:30.907Z",
+            "assignedTo": "Rajesh Kumar"
+          },
+          {
+            "id": "#E7E859",
+            "rawId": "6b2f9d223e79009839e7e859",
+            "title": "Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "location": "Koramangala 4th Block, Ward 151",
+            "priority": "low",
+            "status": "reported",
+            "createdAt": "2026-12-25T10:55:30.907Z",
+            "assignedTo": "Unassigned"
+          },
+          {
+            "id": "#E7E8CC",
+            "rawId": "6b2f9d233e79009839e7e8cc",
+            "title": "Broken footpaths near Koramangala 4th Block, Ward 151",
+            "category": "Broken footpaths",
+            "location": "Koramangala 4th Block, Ward 151",
+            "priority": "high",
+            "status": "reported",
+            "createdAt": "2026-12-25T10:55:30.907Z",
+            "assignedTo": "Unassigned"
+          },
+          {
+            "id": "#E7E875",
+            "rawId": "6b2f9d233e79009839e7e875",
+            "title": "Streetlight failures near MG Road Junction, Ward 112",
+            "category": "Streetlight failures",
+            "location": "MG Road Junction, Ward 112",
+            "priority": "low",
+            "status": "assigned",
+            "createdAt": "2026-12-24T10:55:30.907Z",
+            "assignedTo": "Rajesh Kumar"
+          },
+          {
+            "id": "#E7E8A3",
+            "rawId": "6b2f9d233e79009839e7e8a3",
+            "title": "Drainage issues near Koramangala 4th Block, Ward 151",
+            "category": "Drainage issues",
+            "location": "Koramangala 4th Block, Ward 151",
+            "priority": "low",
+            "status": "assigned",
+            "createdAt": "2026-12-24T10:55:30.907Z",
+            "assignedTo": "Rajesh Kumar"
+          },
+          {
+            "id": "#E7E8CE",
+            "rawId": "6b2f9d233e79009839e7e8ce",
+            "title": "Noise pollution near Whitefield Main Road, Ward 84",
+            "category": "Noise pollution",
+            "location": "Whitefield Main Road, Ward 84",
+            "priority": "urgent",
+            "status": "verified",
+            "createdAt": "2026-12-24T10:55:30.907Z",
+            "assignedTo": "Unassigned"
+          },
+          {
+            "id": "#E7E834",
+            "rawId": "6b2f9d223e79009839e7e834",
+            "title": "Water leakage near Whitefield Main Road, Ward 84",
+            "category": "Water leakage",
+            "location": "Whitefield Main Road, Ward 84",
+            "priority": "urgent",
+            "status": "in_progress",
+            "createdAt": "2026-12-23T10:55:30.907Z",
+            "assignedTo": "Suresh Patil"
+          },
+          {
+            "id": "#E7E899",
+            "rawId": "6b2f9d233e79009839e7e899",
+            "title": "Streetlight failures near Electronic City Phase 1, Ward 192",
+            "category": "Streetlight failures",
+            "location": "Electronic City Phase 1, Ward 192",
+            "priority": "normal",
+            "status": "closed",
+            "createdAt": "2026-12-22T10:55:30.907Z",
+            "assignedTo": "Anil Sharma"
+          },
+          {
+            "id": "#E7E889",
+            "rawId": "6b2f9d233e79009839e7e889",
+            "title": "Noise pollution near Malleshwaram 8th Cross, Ward 45",
+            "category": "Noise pollution",
+            "location": "Malleshwaram 8th Cross, Ward 45",
+            "priority": "normal",
+            "status": "verified",
+            "createdAt": "2026-12-20T10:55:30.907Z",
+            "assignedTo": "Unassigned"
+          },
+          {
+            "id": "#E7E842",
+            "rawId": "6b2f9d223e79009839e7e842",
+            "title": "Broken footpaths near BTM Layout 2nd Stage, Ward 176",
+            "category": "Broken footpaths",
+            "location": "BTM Layout 2nd Stage, Ward 176",
+            "priority": "high",
+            "status": "reported",
+            "createdAt": "2026-12-18T10:55:30.907Z",
+            "assignedTo": "Unassigned"
+          }
+        ],
+        "activeWorkers": [
+          {
+            "id": "6ac7cf8a1b448da4b7d54ad1",
+            "name": "Rajesh Kumar",
+            "role": "Roads & Infrastructure Specialist",
+            "status": "On Duty",
+            "rawStatus": "on_duty",
+            "location": "Location Unavailable",
+            "phone": "+91 98765 43210"
+          },
+          {
+            "id": "6ac7cf8a1b448da4b7d54ad4",
+            "name": "Anil Sharma",
+            "role": "Sanitation Specialist",
+            "status": "On Duty",
+            "rawStatus": "on_duty",
+            "location": "Location Unavailable",
+            "phone": "+91 98765 43211"
+          },
+          {
+            "id": "6ac7cf8a1b448da4b7d54ad7",
+            "name": "Priya Verma",
+            "role": "Electrical Specialist",
+            "status": "On Duty",
+            "rawStatus": "on_duty",
+            "location": "Location Unavailable",
+            "phone": "+91 98765 43212"
+          },
+          {
+            "id": "6ac7cf8a1b448da4b7d54ada",
+            "name": "Suresh Patil",
+            "role": "Water Supply Specialist",
+            "status": "On Duty",
+            "rawStatus": "on_duty",
+            "location": "Location Unavailable",
+            "phone": "+91 98765 43213"
+          },
+          {
+            "id": "6ac83941e19c49f822394bca",
+            "name": "AR1 AR1",
+            "role": "Sanitation Specialist",
+            "status": "On Duty",
+            "rawStatus": "on_duty",
+            "location": "Location Unavailable",
+            "phone": "Unavailable"
+          },
+          {
+            "id": "6ac84c367acef796236a2a6a",
+            "name": "AR1 AR1",
+            "role": "Sanitation Specialist",
+            "status": "On Duty",
+            "rawStatus": "on_duty",
+            "location": "Location Unavailable",
+            "phone": "Unavailable"
+          }
+        ],
+        "mapMarkers": [
+          {
+            "id": "6b2f9d223e79009839e7e82b",
+            "title": "Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "low",
+            "status": "reported",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9399,
+            "lng": 77.5757,
+            "createdAt": "2026-11-08T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e82d",
+            "title": "Garbage overflow near Indiranagar 100ft Road, Ward 85",
+            "category": "Garbage overflow",
+            "priority": "normal",
+            "status": "verified",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 12.9764,
+            "lng": 77.5613,
+            "createdAt": "2026-11-17T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e830",
+            "title": "Streetlight failures near Koramangala 4th Block, Ward 151",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "assigned",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9464,
+            "lng": 77.6256,
+            "createdAt": "2026-11-01T10:55:30.907Z",
+            "assignedToName": "Priya Verma",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e834",
+            "title": "Water leakage near Whitefield Main Road, Ward 84",
+            "category": "Water leakage",
+            "priority": "urgent",
+            "status": "in_progress",
+            "location": "Whitefield Main Road, Ward 84",
+            "lat": 12.9404,
+            "lng": 77.6055,
+            "createdAt": "2026-12-23T10:55:30.907Z",
+            "assignedToName": "Suresh Patil",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e838",
+            "title": "Illegal parking near Jayanagar 4th T Block, Ward 153",
+            "category": "Illegal parking",
+            "priority": "low",
+            "status": "resolved",
+            "location": "Jayanagar 4th T Block, Ward 153",
+            "lat": 13.0007,
+            "lng": 77.5924,
+            "createdAt": "2026-12-10T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e83d",
+            "title": "Drainage issues near Malleshwaram 8th Cross, Ward 45",
+            "category": "Drainage issues",
+            "priority": "normal",
+            "status": "closed",
+            "location": "Malleshwaram 8th Cross, Ward 45",
+            "lat": 12.9924,
+            "lng": 77.5864,
+            "createdAt": "2026-11-04T10:55:30.907Z",
+            "assignedToName": "Anil Sharma",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e842",
+            "title": "Broken footpaths near BTM Layout 2nd Stage, Ward 176",
+            "category": "Broken footpaths",
+            "priority": "high",
+            "status": "reported",
+            "location": "BTM Layout 2nd Stage, Ward 176",
+            "lat": 12.9721,
+            "lng": 77.5613,
+            "createdAt": "2026-12-18T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e844",
+            "title": "Noise pollution near HSR Layout Sector 2, Ward 174",
+            "category": "Noise pollution",
+            "priority": "urgent",
+            "status": "verified",
+            "location": "HSR Layout Sector 2, Ward 174",
+            "lat": 12.9847,
+            "lng": 77.6069,
+            "createdAt": "2026-11-17T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e847",
+            "title": "Public safety issues near Rajajinagar 1st Block, Ward 10",
+            "category": "Public safety issues",
+            "priority": "low",
+            "status": "assigned",
+            "location": "Rajajinagar 1st Block, Ward 10",
+            "lat": 12.9857,
+            "lng": 77.6143,
+            "createdAt": "2026-12-25T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": false
+          },
+          {
+            "id": "6b2f9d223e79009839e7e84b",
+            "title": "Potholes near Electronic City Phase 1, Ward 192",
+            "category": "Potholes",
+            "priority": "normal",
+            "status": "in_progress",
+            "location": "Electronic City Phase 1, Ward 192",
+            "lat": 12.9332,
+            "lng": 77.5747,
+            "createdAt": "2026-12-10T10:55:30.907Z",
+            "assignedToName": "Anil Sharma",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e84f",
+            "title": "Garbage overflow near MG Road Junction, Ward 112",
+            "category": "Garbage overflow",
+            "priority": "high",
+            "status": "resolved",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9997,
+            "lng": 77.626,
+            "createdAt": "2026-11-16T10:55:30.907Z",
+            "assignedToName": "Priya Verma",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e854",
+            "title": "Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "urgent",
+            "status": "closed",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 12.9385,
+            "lng": 77.5783,
+            "createdAt": "2026-11-08T10:55:30.907Z",
+            "assignedToName": "Suresh Patil",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e859",
+            "title": "Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "low",
+            "status": "reported",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9457,
+            "lng": 77.5609,
+            "createdAt": "2026-12-25T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": false
+          },
+          {
+            "id": "6b2f9d223e79009839e7e85b",
+            "title": "Illegal parking near Whitefield Main Road, Ward 84",
+            "category": "Illegal parking",
+            "priority": "normal",
+            "status": "verified",
+            "location": "Whitefield Main Road, Ward 84",
+            "lat": 12.9766,
+            "lng": 77.5659,
+            "createdAt": "2026-11-07T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e85e",
+            "title": "Drainage issues near Jayanagar 4th T Block, Ward 153",
+            "category": "Drainage issues",
+            "priority": "high",
+            "status": "assigned",
+            "location": "Jayanagar 4th T Block, Ward 153",
+            "lat": 12.9565,
+            "lng": 77.5672,
+            "createdAt": "2026-11-05T10:55:30.907Z",
+            "assignedToName": "Priya Verma",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e862",
+            "title": "Broken footpaths near Malleshwaram 8th Cross, Ward 45",
+            "category": "Broken footpaths",
+            "priority": "urgent",
+            "status": "in_progress",
+            "location": "Malleshwaram 8th Cross, Ward 45",
+            "lat": 13.0037,
+            "lng": 77.6018,
+            "createdAt": "2026-11-27T10:55:30.907Z",
+            "assignedToName": "Suresh Patil",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e866",
+            "title": "Noise pollution near BTM Layout 2nd Stage, Ward 176",
+            "category": "Noise pollution",
+            "priority": "low",
+            "status": "resolved",
+            "location": "BTM Layout 2nd Stage, Ward 176",
+            "lat": 12.9355,
+            "lng": 77.611,
+            "createdAt": "2026-12-02T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e86b",
+            "title": "Public safety issues near HSR Layout Sector 2, Ward 174",
+            "category": "Public safety issues",
+            "priority": "normal",
+            "status": "closed",
+            "location": "HSR Layout Sector 2, Ward 174",
+            "lat": 12.9985,
+            "lng": 77.5725,
+            "createdAt": "2026-11-08T10:55:30.907Z",
+            "assignedToName": "Anil Sharma",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d223e79009839e7e870",
+            "title": "Potholes near Rajajinagar 1st Block, Ward 10",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "reported",
+            "location": "Rajajinagar 1st Block, Ward 10",
+            "lat": 12.9683,
+            "lng": 77.5716,
+            "createdAt": "2026-11-07T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e872",
+            "title": "Garbage overflow near Electronic City Phase 1, Ward 192",
+            "category": "Garbage overflow",
+            "priority": "urgent",
+            "status": "verified",
+            "location": "Electronic City Phase 1, Ward 192",
+            "lat": 12.9769,
+            "lng": 77.6285,
+            "createdAt": "2026-12-06T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e875",
+            "title": "Streetlight failures near MG Road Junction, Ward 112",
+            "category": "Streetlight failures",
+            "priority": "low",
+            "status": "assigned",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9623,
+            "lng": 77.5944,
+            "createdAt": "2026-12-24T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": false
+          },
+          {
+            "id": "6b2f9d233e79009839e7e879",
+            "title": "Water leakage near Indiranagar 100ft Road, Ward 85",
+            "category": "Water leakage",
+            "priority": "normal",
+            "status": "in_progress",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 12.9349,
+            "lng": 77.6331,
+            "createdAt": "2026-11-03T10:55:30.907Z",
+            "assignedToName": "Anil Sharma",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e87d",
+            "title": "Illegal parking near Koramangala 4th Block, Ward 151",
+            "category": "Illegal parking",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 13.0035,
+            "lng": 77.5808,
+            "createdAt": "2026-11-27T10:55:30.907Z",
+            "assignedToName": "Priya Verma",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e882",
+            "title": "Drainage issues near Whitefield Main Road, Ward 84",
+            "category": "Drainage issues",
+            "priority": "urgent",
+            "status": "closed",
+            "location": "Whitefield Main Road, Ward 84",
+            "lat": 13.0093,
+            "lng": 77.5798,
+            "createdAt": "2026-11-09T10:55:30.907Z",
+            "assignedToName": "Suresh Patil",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e887",
+            "title": "Broken footpaths near Jayanagar 4th T Block, Ward 153",
+            "category": "Broken footpaths",
+            "priority": "low",
+            "status": "reported",
+            "location": "Jayanagar 4th T Block, Ward 153",
+            "lat": 12.9443,
+            "lng": 77.6302,
+            "createdAt": "2026-12-14T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e889",
+            "title": "Noise pollution near Malleshwaram 8th Cross, Ward 45",
+            "category": "Noise pollution",
+            "priority": "normal",
+            "status": "verified",
+            "location": "Malleshwaram 8th Cross, Ward 45",
+            "lat": 13.0001,
+            "lng": 77.6318,
+            "createdAt": "2026-12-20T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e88c",
+            "title": "Public safety issues near BTM Layout 2nd Stage, Ward 176",
+            "category": "Public safety issues",
+            "priority": "high",
+            "status": "assigned",
+            "location": "BTM Layout 2nd Stage, Ward 176",
+            "lat": 12.9871,
+            "lng": 77.618,
+            "createdAt": "2026-10-31T10:55:30.907Z",
+            "assignedToName": "Priya Verma",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e890",
+            "title": "Potholes near HSR Layout Sector 2, Ward 174",
+            "category": "Potholes",
+            "priority": "urgent",
+            "status": "in_progress",
+            "location": "HSR Layout Sector 2, Ward 174",
+            "lat": 12.978,
+            "lng": 77.5814,
+            "createdAt": "2026-11-17T10:55:30.907Z",
+            "assignedToName": "Suresh Patil",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e894",
+            "title": "Garbage overflow near Rajajinagar 1st Block, Ward 10",
+            "category": "Garbage overflow",
+            "priority": "low",
+            "status": "resolved",
+            "location": "Rajajinagar 1st Block, Ward 10",
+            "lat": 12.9988,
+            "lng": 77.5712,
+            "createdAt": "2026-12-10T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e899",
+            "title": "Streetlight failures near Electronic City Phase 1, Ward 192",
+            "category": "Streetlight failures",
+            "priority": "normal",
+            "status": "closed",
+            "location": "Electronic City Phase 1, Ward 192",
+            "lat": 13.0101,
+            "lng": 77.6024,
+            "createdAt": "2026-12-22T10:55:30.907Z",
+            "assignedToName": "Anil Sharma",
+            "isSlaRisk": false
+          },
+          {
+            "id": "6b2f9d233e79009839e7e89e",
+            "title": "Water leakage near MG Road Junction, Ward 112",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "reported",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9382,
+            "lng": 77.6113,
+            "createdAt": "2026-11-23T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8a0",
+            "title": "Illegal parking near Indiranagar 100ft Road, Ward 85",
+            "category": "Illegal parking",
+            "priority": "urgent",
+            "status": "verified",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 13.0032,
+            "lng": 77.6115,
+            "createdAt": "2026-11-09T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8a3",
+            "title": "Drainage issues near Koramangala 4th Block, Ward 151",
+            "category": "Drainage issues",
+            "priority": "low",
+            "status": "assigned",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9615,
+            "lng": 77.6138,
+            "createdAt": "2026-12-24T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": false
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8a7",
+            "title": "Broken footpaths near Whitefield Main Road, Ward 84",
+            "category": "Broken footpaths",
+            "priority": "normal",
+            "status": "in_progress",
+            "location": "Whitefield Main Road, Ward 84",
+            "lat": 12.9769,
+            "lng": 77.6248,
+            "createdAt": "2026-11-12T10:55:30.907Z",
+            "assignedToName": "Anil Sharma",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8ab",
+            "title": "Noise pollution near Jayanagar 4th T Block, Ward 153",
+            "category": "Noise pollution",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Jayanagar 4th T Block, Ward 153",
+            "lat": 12.9663,
+            "lng": 77.6101,
+            "createdAt": "2026-12-14T10:55:30.907Z",
+            "assignedToName": "Priya Verma",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8b0",
+            "title": "Public safety issues near Malleshwaram 8th Cross, Ward 45",
+            "category": "Public safety issues",
+            "priority": "urgent",
+            "status": "closed",
+            "location": "Malleshwaram 8th Cross, Ward 45",
+            "lat": 12.9474,
+            "lng": 77.5999,
+            "createdAt": "2026-11-07T10:55:30.907Z",
+            "assignedToName": "Suresh Patil",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8b5",
+            "title": "Potholes near BTM Layout 2nd Stage, Ward 176",
+            "category": "Potholes",
+            "priority": "low",
+            "status": "reported",
+            "location": "BTM Layout 2nd Stage, Ward 176",
+            "lat": 12.9664,
+            "lng": 77.6032,
+            "createdAt": "2026-11-30T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8b7",
+            "title": "Garbage overflow near HSR Layout Sector 2, Ward 174",
+            "category": "Garbage overflow",
+            "priority": "normal",
+            "status": "verified",
+            "location": "HSR Layout Sector 2, Ward 174",
+            "lat": 13.0036,
+            "lng": 77.5604,
+            "createdAt": "2026-11-30T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8ba",
+            "title": "Streetlight failures near Rajajinagar 1st Block, Ward 10",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "assigned",
+            "location": "Rajajinagar 1st Block, Ward 10",
+            "lat": 12.9536,
+            "lng": 77.578,
+            "createdAt": "2026-10-30T10:55:30.907Z",
+            "assignedToName": "Priya Verma",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8be",
+            "title": "Water leakage near Electronic City Phase 1, Ward 192",
+            "category": "Water leakage",
+            "priority": "urgent",
+            "status": "in_progress",
+            "location": "Electronic City Phase 1, Ward 192",
+            "lat": 12.9447,
+            "lng": 77.5639,
+            "createdAt": "2026-12-11T10:55:30.907Z",
+            "assignedToName": "Suresh Patil",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8c2",
+            "title": "Illegal parking near MG Road Junction, Ward 112",
+            "category": "Illegal parking",
+            "priority": "low",
+            "status": "resolved",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.989,
+            "lng": 77.5876,
+            "createdAt": "2026-10-30T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8c7",
+            "title": "Drainage issues near Indiranagar 100ft Road, Ward 85",
+            "category": "Drainage issues",
+            "priority": "normal",
+            "status": "closed",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 12.9871,
+            "lng": 77.556,
+            "createdAt": "2026-11-03T10:55:30.907Z",
+            "assignedToName": "Anil Sharma",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8cc",
+            "title": "Broken footpaths near Koramangala 4th Block, Ward 151",
+            "category": "Broken footpaths",
+            "priority": "high",
+            "status": "reported",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9501,
+            "lng": 77.6062,
+            "createdAt": "2026-12-25T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": false
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8ce",
+            "title": "Noise pollution near Whitefield Main Road, Ward 84",
+            "category": "Noise pollution",
+            "priority": "urgent",
+            "status": "verified",
+            "location": "Whitefield Main Road, Ward 84",
+            "lat": 12.957,
+            "lng": 77.5859,
+            "createdAt": "2026-12-24T10:55:30.907Z",
+            "assignedToName": "Unassigned",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8d1",
+            "title": "Public safety issues near Jayanagar 4th T Block, Ward 153",
+            "category": "Public safety issues",
+            "priority": "low",
+            "status": "assigned",
+            "location": "Jayanagar 4th T Block, Ward 153",
+            "lat": 12.9534,
+            "lng": 77.6274,
+            "createdAt": "2026-12-02T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8d5",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9726,
+            "lng": 77.5956,
+            "createdAt": "2026-11-06T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8d7",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9726,
+            "lng": 77.5956,
+            "createdAt": "2026-11-07T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8d9",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9726,
+            "lng": 77.5956,
+            "createdAt": "2026-11-08T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8db",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9726,
+            "lng": 77.5956,
+            "createdAt": "2026-11-21T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8dd",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9726,
+            "lng": 77.5956,
+            "createdAt": "2026-11-22T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8df",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9726,
+            "lng": 77.5956,
+            "createdAt": "2026-11-23T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8e1",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9726,
+            "lng": 77.5956,
+            "createdAt": "2026-12-04T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8e3",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9726,
+            "lng": 77.5956,
+            "createdAt": "2026-12-05T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8e5",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9726,
+            "lng": 77.5956,
+            "createdAt": "2026-12-06T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8e7",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "in_progress",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9726,
+            "lng": 77.5956,
+            "createdAt": "2026-12-16T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8e9",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "in_progress",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9726,
+            "lng": 77.5956,
+            "createdAt": "2026-12-17T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8eb",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "in_progress",
+            "location": "MG Road Junction, Ward 112",
+            "lat": 12.9726,
+            "lng": 77.5956,
+            "createdAt": "2026-12-18T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8ed",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 12.9696,
+            "lng": 77.5976,
+            "createdAt": "2026-11-08T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8ef",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 12.9696,
+            "lng": 77.5976,
+            "createdAt": "2026-11-09T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8f1",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 12.9696,
+            "lng": 77.5976,
+            "createdAt": "2026-11-10T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8f3",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 12.9696,
+            "lng": 77.5976,
+            "createdAt": "2026-11-23T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8f5",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 12.9696,
+            "lng": 77.5976,
+            "createdAt": "2026-11-24T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8f7",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 12.9696,
+            "lng": 77.5976,
+            "createdAt": "2026-11-25T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8f9",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 12.9696,
+            "lng": 77.5976,
+            "createdAt": "2026-12-08T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8fb",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 12.9696,
+            "lng": 77.5976,
+            "createdAt": "2026-12-09T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8fd",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Indiranagar 100ft Road, Ward 85",
+            "lat": 12.9696,
+            "lng": 77.5976,
+            "createdAt": "2026-12-10T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e8ff",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9746,
+            "lng": 77.5926,
+            "createdAt": "2026-11-04T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e901",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9746,
+            "lng": 77.5926,
+            "createdAt": "2026-11-05T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e903",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9746,
+            "lng": 77.5926,
+            "createdAt": "2026-11-06T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e905",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9746,
+            "lng": 77.5926,
+            "createdAt": "2026-11-18T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e907",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9746,
+            "lng": 77.5926,
+            "createdAt": "2026-11-19T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e909",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9746,
+            "lng": 77.5926,
+            "createdAt": "2026-11-20T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e90b",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9746,
+            "lng": 77.5926,
+            "createdAt": "2026-12-02T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e90d",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9746,
+            "lng": 77.5926,
+            "createdAt": "2026-12-03T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e90f",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "in_progress",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9746,
+            "lng": 77.5926,
+            "createdAt": "2026-12-15T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          },
+          {
+            "id": "6b2f9d233e79009839e7e911",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "in_progress",
+            "location": "Koramangala 4th Block, Ward 151",
+            "lat": 12.9746,
+            "lng": 77.5926,
+            "createdAt": "2026-12-16T10:55:30.907Z",
+            "assignedToName": "Rajesh Kumar",
+            "isSlaRisk": true
+          }
+        ]
+      },
+      "meta": {
+        "generatedAt": "2026-12-27T06:46:33.811Z",
+        "period": "30d"
+      }
+    }
+  },
+  {
+    "step": "/api/admin/intelligence/dashboard?range=30d",
+    "method": "GET",
+    "status": 200,
+    "body": {
+      "freshness": "2026-12-27T06:46:33.925Z",
+      "summary": {
+        "issuesAnalyzed": 76,
+        "highPriorityIssues": 53,
+        "detectedHotspots": 3,
+        "slaRiskIssues": 31
+      },
+      "trends": [
+        {
+          "date": "Nov 27",
+          "fullDate": "2026-11-27",
+          "reported": 2,
+          "resolved": 1
+        },
+        {
+          "date": "Nov 30",
+          "fullDate": "2026-11-30",
+          "reported": 2,
+          "resolved": 0
+        },
+        {
+          "date": "Dec 2",
+          "fullDate": "2026-12-02",
+          "reported": 3,
+          "resolved": 2
+        },
+        {
+          "date": "Dec 3",
+          "fullDate": "2026-12-03",
+          "reported": 1,
+          "resolved": 1
+        },
+        {
+          "date": "Dec 4",
+          "fullDate": "2026-12-04",
+          "reported": 1,
+          "resolved": 1
+        },
+        {
+          "date": "Dec 5",
+          "fullDate": "2026-12-05",
+          "reported": 1,
+          "resolved": 1
+        },
+        {
+          "date": "Dec 6",
+          "fullDate": "2026-12-06",
+          "reported": 2,
+          "resolved": 1
+        },
+        {
+          "date": "Dec 8",
+          "fullDate": "2026-12-08",
+          "reported": 1,
+          "resolved": 1
+        },
+        {
+          "date": "Dec 9",
+          "fullDate": "2026-12-09",
+          "reported": 1,
+          "resolved": 1
+        },
+        {
+          "date": "Dec 10",
+          "fullDate": "2026-12-10",
+          "reported": 4,
+          "resolved": 3
+        },
+        {
+          "date": "Dec 11",
+          "fullDate": "2026-12-11",
+          "reported": 1,
+          "resolved": 0
+        },
+        {
+          "date": "Dec 14",
+          "fullDate": "2026-12-14",
+          "reported": 2,
+          "resolved": 1
+        },
+        {
+          "date": "Dec 15",
+          "fullDate": "2026-12-15",
+          "reported": 1,
+          "resolved": 0
+        },
+        {
+          "date": "Dec 16",
+          "fullDate": "2026-12-16",
+          "reported": 2,
+          "resolved": 0
+        },
+        {
+          "date": "Dec 17",
+          "fullDate": "2026-12-17",
+          "reported": 1,
+          "resolved": 0
+        },
+        {
+          "date": "Dec 18",
+          "fullDate": "2026-12-18",
+          "reported": 2,
+          "resolved": 0
+        },
+        {
+          "date": "Dec 20",
+          "fullDate": "2026-12-20",
+          "reported": 1,
+          "resolved": 0
+        },
+        {
+          "date": "Dec 22",
+          "fullDate": "2026-12-22",
+          "reported": 1,
+          "resolved": 1
+        },
+        {
+          "date": "Dec 23",
+          "fullDate": "2026-12-23",
+          "reported": 1,
+          "resolved": 0
+        },
+        {
+          "date": "Dec 24",
+          "fullDate": "2026-12-24",
+          "reported": 3,
+          "resolved": 0
+        },
+        {
+          "date": "Dec 25",
+          "fullDate": "2026-12-25",
+          "reported": 3,
+          "resolved": 0
+        }
+      ],
+      "categories": [
+        {
+          "category": "Potholes",
+          "count": 17,
+          "percentage": 22,
+          "color": "#64748b"
+        },
+        {
+          "category": "Water leakage",
+          "count": 15,
+          "percentage": 20,
+          "color": "#64748b"
+        },
+        {
+          "category": "Streetlight failures",
+          "count": 14,
+          "percentage": 18,
+          "color": "#64748b"
+        },
+        {
+          "category": "Noise pollution",
+          "count": 5,
+          "percentage": 7,
+          "color": "#64748b"
+        },
+        {
+          "category": "Illegal parking",
+          "count": 5,
+          "percentage": 7,
+          "color": "#64748b"
+        },
+        {
+          "category": "Garbage overflow",
+          "count": 5,
+          "percentage": 7,
+          "color": "#64748b"
+        },
+        {
+          "category": "Drainage issues",
+          "count": 5,
+          "percentage": 7,
+          "color": "#64748b"
+        },
+        {
+          "category": "Broken footpaths",
+          "count": 5,
+          "percentage": 7,
+          "color": "#64748b"
+        },
+        {
+          "category": "Public safety issues",
+          "count": 5,
+          "percentage": 7,
+          "color": "#64748b"
+        }
+      ],
+      "geographic": {
+        "markerCount": 76,
+        "markers": [
+          {
+            "issueId": "6b2f9d223e79009839e7e82b",
+            "title": "Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "low",
+            "status": "reported",
+            "longitude": 77.5757,
+            "latitude": 12.9399,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-11-08T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e82d",
+            "title": "Garbage overflow near Indiranagar 100ft Road, Ward 85",
+            "category": "Garbage overflow",
+            "priority": "normal",
+            "status": "verified",
+            "longitude": 77.5613,
+            "latitude": 12.9764,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-11-17T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e830",
+            "title": "Streetlight failures near Koramangala 4th Block, Ward 151",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "assigned",
+            "longitude": 77.6256,
+            "latitude": 12.9464,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-11-01T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e834",
+            "title": "Water leakage near Whitefield Main Road, Ward 84",
+            "category": "Water leakage",
+            "priority": "urgent",
+            "status": "in_progress",
+            "longitude": 77.6055,
+            "latitude": 12.9404,
+            "locationName": "Whitefield Main Road, Ward 84",
+            "createdAt": "2026-12-23T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e838",
+            "title": "Illegal parking near Jayanagar 4th T Block, Ward 153",
+            "category": "Illegal parking",
+            "priority": "low",
+            "status": "resolved",
+            "longitude": 77.5924,
+            "latitude": 13.0007,
+            "locationName": "Jayanagar 4th T Block, Ward 153",
+            "createdAt": "2026-12-10T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e83d",
+            "title": "Drainage issues near Malleshwaram 8th Cross, Ward 45",
+            "category": "Drainage issues",
+            "priority": "normal",
+            "status": "closed",
+            "longitude": 77.5864,
+            "latitude": 12.9924,
+            "locationName": "Malleshwaram 8th Cross, Ward 45",
+            "createdAt": "2026-11-04T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e842",
+            "title": "Broken footpaths near BTM Layout 2nd Stage, Ward 176",
+            "category": "Broken footpaths",
+            "priority": "high",
+            "status": "reported",
+            "longitude": 77.5613,
+            "latitude": 12.9721,
+            "locationName": "BTM Layout 2nd Stage, Ward 176",
+            "createdAt": "2026-12-18T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e844",
+            "title": "Noise pollution near HSR Layout Sector 2, Ward 174",
+            "category": "Noise pollution",
+            "priority": "urgent",
+            "status": "verified",
+            "longitude": 77.6069,
+            "latitude": 12.9847,
+            "locationName": "HSR Layout Sector 2, Ward 174",
+            "createdAt": "2026-11-17T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e847",
+            "title": "Public safety issues near Rajajinagar 1st Block, Ward 10",
+            "category": "Public safety issues",
+            "priority": "low",
+            "status": "assigned",
+            "longitude": 77.6143,
+            "latitude": 12.9857,
+            "locationName": "Rajajinagar 1st Block, Ward 10",
+            "createdAt": "2026-12-25T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e84b",
+            "title": "Potholes near Electronic City Phase 1, Ward 192",
+            "category": "Potholes",
+            "priority": "normal",
+            "status": "in_progress",
+            "longitude": 77.5747,
+            "latitude": 12.9332,
+            "locationName": "Electronic City Phase 1, Ward 192",
+            "createdAt": "2026-12-10T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e84f",
+            "title": "Garbage overflow near MG Road Junction, Ward 112",
+            "category": "Garbage overflow",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.626,
+            "latitude": 12.9997,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-11-16T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e854",
+            "title": "Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "urgent",
+            "status": "closed",
+            "longitude": 77.5783,
+            "latitude": 12.9385,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-11-08T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e859",
+            "title": "Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "low",
+            "status": "reported",
+            "longitude": 77.5609,
+            "latitude": 12.9457,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-12-25T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e85b",
+            "title": "Illegal parking near Whitefield Main Road, Ward 84",
+            "category": "Illegal parking",
+            "priority": "normal",
+            "status": "verified",
+            "longitude": 77.5659,
+            "latitude": 12.9766,
+            "locationName": "Whitefield Main Road, Ward 84",
+            "createdAt": "2026-11-07T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e85e",
+            "title": "Drainage issues near Jayanagar 4th T Block, Ward 153",
+            "category": "Drainage issues",
+            "priority": "high",
+            "status": "assigned",
+            "longitude": 77.5672,
+            "latitude": 12.9565,
+            "locationName": "Jayanagar 4th T Block, Ward 153",
+            "createdAt": "2026-11-05T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e862",
+            "title": "Broken footpaths near Malleshwaram 8th Cross, Ward 45",
+            "category": "Broken footpaths",
+            "priority": "urgent",
+            "status": "in_progress",
+            "longitude": 77.6018,
+            "latitude": 13.0037,
+            "locationName": "Malleshwaram 8th Cross, Ward 45",
+            "createdAt": "2026-11-27T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e866",
+            "title": "Noise pollution near BTM Layout 2nd Stage, Ward 176",
+            "category": "Noise pollution",
+            "priority": "low",
+            "status": "resolved",
+            "longitude": 77.611,
+            "latitude": 12.9355,
+            "locationName": "BTM Layout 2nd Stage, Ward 176",
+            "createdAt": "2026-12-02T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e86b",
+            "title": "Public safety issues near HSR Layout Sector 2, Ward 174",
+            "category": "Public safety issues",
+            "priority": "normal",
+            "status": "closed",
+            "longitude": 77.5725,
+            "latitude": 12.9985,
+            "locationName": "HSR Layout Sector 2, Ward 174",
+            "createdAt": "2026-11-08T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d223e79009839e7e870",
+            "title": "Potholes near Rajajinagar 1st Block, Ward 10",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "reported",
+            "longitude": 77.5716,
+            "latitude": 12.9683,
+            "locationName": "Rajajinagar 1st Block, Ward 10",
+            "createdAt": "2026-11-07T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e872",
+            "title": "Garbage overflow near Electronic City Phase 1, Ward 192",
+            "category": "Garbage overflow",
+            "priority": "urgent",
+            "status": "verified",
+            "longitude": 77.6285,
+            "latitude": 12.9769,
+            "locationName": "Electronic City Phase 1, Ward 192",
+            "createdAt": "2026-12-06T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e875",
+            "title": "Streetlight failures near MG Road Junction, Ward 112",
+            "category": "Streetlight failures",
+            "priority": "low",
+            "status": "assigned",
+            "longitude": 77.5944,
+            "latitude": 12.9623,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-12-24T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e879",
+            "title": "Water leakage near Indiranagar 100ft Road, Ward 85",
+            "category": "Water leakage",
+            "priority": "normal",
+            "status": "in_progress",
+            "longitude": 77.6331,
+            "latitude": 12.9349,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-11-03T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e87d",
+            "title": "Illegal parking near Koramangala 4th Block, Ward 151",
+            "category": "Illegal parking",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5808,
+            "latitude": 13.0035,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-11-27T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e882",
+            "title": "Drainage issues near Whitefield Main Road, Ward 84",
+            "category": "Drainage issues",
+            "priority": "urgent",
+            "status": "closed",
+            "longitude": 77.5798,
+            "latitude": 13.0093,
+            "locationName": "Whitefield Main Road, Ward 84",
+            "createdAt": "2026-11-09T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e887",
+            "title": "Broken footpaths near Jayanagar 4th T Block, Ward 153",
+            "category": "Broken footpaths",
+            "priority": "low",
+            "status": "reported",
+            "longitude": 77.6302,
+            "latitude": 12.9443,
+            "locationName": "Jayanagar 4th T Block, Ward 153",
+            "createdAt": "2026-12-14T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e889",
+            "title": "Noise pollution near Malleshwaram 8th Cross, Ward 45",
+            "category": "Noise pollution",
+            "priority": "normal",
+            "status": "verified",
+            "longitude": 77.6318,
+            "latitude": 13.0001,
+            "locationName": "Malleshwaram 8th Cross, Ward 45",
+            "createdAt": "2026-12-20T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e88c",
+            "title": "Public safety issues near BTM Layout 2nd Stage, Ward 176",
+            "category": "Public safety issues",
+            "priority": "high",
+            "status": "assigned",
+            "longitude": 77.618,
+            "latitude": 12.9871,
+            "locationName": "BTM Layout 2nd Stage, Ward 176",
+            "createdAt": "2026-10-31T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e890",
+            "title": "Potholes near HSR Layout Sector 2, Ward 174",
+            "category": "Potholes",
+            "priority": "urgent",
+            "status": "in_progress",
+            "longitude": 77.5814,
+            "latitude": 12.978,
+            "locationName": "HSR Layout Sector 2, Ward 174",
+            "createdAt": "2026-11-17T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e894",
+            "title": "Garbage overflow near Rajajinagar 1st Block, Ward 10",
+            "category": "Garbage overflow",
+            "priority": "low",
+            "status": "resolved",
+            "longitude": 77.5712,
+            "latitude": 12.9988,
+            "locationName": "Rajajinagar 1st Block, Ward 10",
+            "createdAt": "2026-12-10T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e899",
+            "title": "Streetlight failures near Electronic City Phase 1, Ward 192",
+            "category": "Streetlight failures",
+            "priority": "normal",
+            "status": "closed",
+            "longitude": 77.6024,
+            "latitude": 13.0101,
+            "locationName": "Electronic City Phase 1, Ward 192",
+            "createdAt": "2026-12-22T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e89e",
+            "title": "Water leakage near MG Road Junction, Ward 112",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "reported",
+            "longitude": 77.6113,
+            "latitude": 12.9382,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-11-23T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8a0",
+            "title": "Illegal parking near Indiranagar 100ft Road, Ward 85",
+            "category": "Illegal parking",
+            "priority": "urgent",
+            "status": "verified",
+            "longitude": 77.6115,
+            "latitude": 13.0032,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-11-09T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8a3",
+            "title": "Drainage issues near Koramangala 4th Block, Ward 151",
+            "category": "Drainage issues",
+            "priority": "low",
+            "status": "assigned",
+            "longitude": 77.6138,
+            "latitude": 12.9615,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-12-24T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8a7",
+            "title": "Broken footpaths near Whitefield Main Road, Ward 84",
+            "category": "Broken footpaths",
+            "priority": "normal",
+            "status": "in_progress",
+            "longitude": 77.6248,
+            "latitude": 12.9769,
+            "locationName": "Whitefield Main Road, Ward 84",
+            "createdAt": "2026-11-12T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8ab",
+            "title": "Noise pollution near Jayanagar 4th T Block, Ward 153",
+            "category": "Noise pollution",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.6101,
+            "latitude": 12.9663,
+            "locationName": "Jayanagar 4th T Block, Ward 153",
+            "createdAt": "2026-12-14T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8b0",
+            "title": "Public safety issues near Malleshwaram 8th Cross, Ward 45",
+            "category": "Public safety issues",
+            "priority": "urgent",
+            "status": "closed",
+            "longitude": 77.5999,
+            "latitude": 12.9474,
+            "locationName": "Malleshwaram 8th Cross, Ward 45",
+            "createdAt": "2026-11-07T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8b5",
+            "title": "Potholes near BTM Layout 2nd Stage, Ward 176",
+            "category": "Potholes",
+            "priority": "low",
+            "status": "reported",
+            "longitude": 77.6032,
+            "latitude": 12.9664,
+            "locationName": "BTM Layout 2nd Stage, Ward 176",
+            "createdAt": "2026-11-30T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8b7",
+            "title": "Garbage overflow near HSR Layout Sector 2, Ward 174",
+            "category": "Garbage overflow",
+            "priority": "normal",
+            "status": "verified",
+            "longitude": 77.5604,
+            "latitude": 13.0036,
+            "locationName": "HSR Layout Sector 2, Ward 174",
+            "createdAt": "2026-11-30T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8ba",
+            "title": "Streetlight failures near Rajajinagar 1st Block, Ward 10",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "assigned",
+            "longitude": 77.578,
+            "latitude": 12.9536,
+            "locationName": "Rajajinagar 1st Block, Ward 10",
+            "createdAt": "2026-10-30T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8be",
+            "title": "Water leakage near Electronic City Phase 1, Ward 192",
+            "category": "Water leakage",
+            "priority": "urgent",
+            "status": "in_progress",
+            "longitude": 77.5639,
+            "latitude": 12.9447,
+            "locationName": "Electronic City Phase 1, Ward 192",
+            "createdAt": "2026-12-11T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8c2",
+            "title": "Illegal parking near MG Road Junction, Ward 112",
+            "category": "Illegal parking",
+            "priority": "low",
+            "status": "resolved",
+            "longitude": 77.5876,
+            "latitude": 12.989,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-10-30T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8c7",
+            "title": "Drainage issues near Indiranagar 100ft Road, Ward 85",
+            "category": "Drainage issues",
+            "priority": "normal",
+            "status": "closed",
+            "longitude": 77.556,
+            "latitude": 12.9871,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-11-03T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8cc",
+            "title": "Broken footpaths near Koramangala 4th Block, Ward 151",
+            "category": "Broken footpaths",
+            "priority": "high",
+            "status": "reported",
+            "longitude": 77.6062,
+            "latitude": 12.9501,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-12-25T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8ce",
+            "title": "Noise pollution near Whitefield Main Road, Ward 84",
+            "category": "Noise pollution",
+            "priority": "urgent",
+            "status": "verified",
+            "longitude": 77.5859,
+            "latitude": 12.957,
+            "locationName": "Whitefield Main Road, Ward 84",
+            "createdAt": "2026-12-24T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8d1",
+            "title": "Public safety issues near Jayanagar 4th T Block, Ward 153",
+            "category": "Public safety issues",
+            "priority": "low",
+            "status": "assigned",
+            "longitude": 77.6274,
+            "latitude": 12.9534,
+            "locationName": "Jayanagar 4th T Block, Ward 153",
+            "createdAt": "2026-12-02T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8d5",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5956,
+            "latitude": 12.9726,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-11-06T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8d7",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5956,
+            "latitude": 12.9726,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-11-07T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8d9",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5956,
+            "latitude": 12.9726,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-11-08T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8db",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5956,
+            "latitude": 12.9726,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-11-21T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8dd",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5956,
+            "latitude": 12.9726,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-11-22T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8df",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5956,
+            "latitude": 12.9726,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-11-23T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8e1",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5956,
+            "latitude": 12.9726,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-12-04T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8e3",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5956,
+            "latitude": 12.9726,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-12-05T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8e5",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5956,
+            "latitude": 12.9726,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-12-06T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8e7",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "in_progress",
+            "longitude": 77.5956,
+            "latitude": 12.9726,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-12-16T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8e9",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "in_progress",
+            "longitude": 77.5956,
+            "latitude": 12.9726,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-12-17T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8eb",
+            "title": "Critical Potholes near MG Road Junction, Ward 112",
+            "category": "Potholes",
+            "priority": "high",
+            "status": "in_progress",
+            "longitude": 77.5956,
+            "latitude": 12.9726,
+            "locationName": "MG Road Junction, Ward 112",
+            "createdAt": "2026-12-18T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8ed",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5976,
+            "latitude": 12.9696,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-11-08T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8ef",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5976,
+            "latitude": 12.9696,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-11-09T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8f1",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5976,
+            "latitude": 12.9696,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-11-10T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8f3",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5976,
+            "latitude": 12.9696,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-11-23T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8f5",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5976,
+            "latitude": 12.9696,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-11-24T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8f7",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5976,
+            "latitude": 12.9696,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-11-25T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8f9",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5976,
+            "latitude": 12.9696,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-12-08T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8fb",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5976,
+            "latitude": 12.9696,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-12-09T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8fd",
+            "title": "Critical Streetlight failures near Indiranagar 100ft Road, Ward 85",
+            "category": "Streetlight failures",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5976,
+            "latitude": 12.9696,
+            "locationName": "Indiranagar 100ft Road, Ward 85",
+            "createdAt": "2026-12-10T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e8ff",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5926,
+            "latitude": 12.9746,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-11-04T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e901",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5926,
+            "latitude": 12.9746,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-11-05T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e903",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5926,
+            "latitude": 12.9746,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-11-06T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e905",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5926,
+            "latitude": 12.9746,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-11-18T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e907",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5926,
+            "latitude": 12.9746,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-11-19T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e909",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5926,
+            "latitude": 12.9746,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-11-20T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e90b",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5926,
+            "latitude": 12.9746,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-12-02T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e90d",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "resolved",
+            "longitude": 77.5926,
+            "latitude": 12.9746,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-12-03T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e90f",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "in_progress",
+            "longitude": 77.5926,
+            "latitude": 12.9746,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-12-15T10:55:30.907Z"
+          },
+          {
+            "issueId": "6b2f9d233e79009839e7e911",
+            "title": "Critical Water leakage near Koramangala 4th Block, Ward 151",
+            "category": "Water leakage",
+            "priority": "high",
+            "status": "in_progress",
+            "longitude": 77.5926,
+            "latitude": 12.9746,
+            "locationName": "Koramangala 4th Block, Ward 151",
+            "createdAt": "2026-12-16T10:55:30.907Z"
+          }
+        ],
+        "hotspots": [
+          {
+            "id": "hotspot-1-129726_775956",
+            "name": "Potholes Cluster",
+            "issueCount": 12,
+            "riskLevel": "HIGH",
+            "latitude": 12.9726,
+            "longitude": 77.5956
+          },
+          {
+            "id": "hotspot-2-129746_775926",
+            "name": "Water leakage Cluster",
+            "issueCount": 10,
+            "riskLevel": "HIGH",
+            "latitude": 12.9746,
+            "longitude": 77.5926
+          },
+          {
+            "id": "hotspot-3-129696_775976",
+            "name": "Streetlight failures Cluster",
+            "issueCount": 9,
+            "riskLevel": "HIGH",
+            "latitude": 12.9696,
+            "longitude": 77.5976
+          }
+        ]
+      },
+      "priorityDistribution": {
+        "critical": {
+          "count": 11,
+          "percentage": 14
+        },
+        "high": {
+          "count": 42,
+          "percentage": 55
+        },
+        "medium": {
+          "count": 11,
+          "percentage": 14
+        },
+        "low": {
+          "count": 12,
+          "percentage": 16
+        }
+      },
+      "aiAnalysis": {
+        "backendAi": true,
+        "status": "AVAILABLE",
+        "classification": "Potholes - Potholes",
+        "priorityReasoning": "Vehicle safety risk, high public impact score (81), 12 recurring reports in zone.",
+        "duplicateDetection": "3 potential duplicate clusters detected",
+        "departmentRecommendation": "Potholes Department",
+        "aiExplanation": "Analysis synthesized from live issue descriptions, geospatial clustering, and historical resolution SLA data."
+      },
+      "predictiveIntelligence": {
+        "status": "LOW_CONFIDENCE",
+        "timeframe": "Next 7 Days (250m Grid Activity Prediction)",
+        "modelMetadata": {
+          "status": "LOW_CONFIDENCE",
+          "modelVersion": "1.0.0",
+          "trainedAt": "2026-12-27T04:12:01.340Z",
+          "trainingStart": "2026-11-29T10:55:30.907Z",
+          "trainingEnd": "2026-12-13T10:55:30.907Z",
+          "testStart": "2026-12-13T10:55:30.907Z",
+          "testEnd": "2026-12-13T10:55:30.907Z",
+          "trainingSamples": 123,
+          "testSamples": 31,
+          "positiveSamples": 5,
+          "negativeSamples": 149,
+          "featureNames": [
+            "nearbyIssueCount",
+            "nearbyCategoryCount",
+            "issuesLast7Days",
+            "issuesLast30Days",
+            "issuesLast60Days",
+            "issuesLast90Days",
+            "categoryIssuesLast7Days",
+            "categoryIssuesLast30Days",
+            "recentGrowth",
+            "highSeverityCount",
+            "criticalSeverityCount",
+            "openIssuesAtCutoff",
+            "slaBreachesBeforeCutoff",
+            "dayOfWeek",
+            "month"
+          ],
+          "targetDefinition": "Activity >= 2 issues in horizon",
+          "predictionHorizon": 7,
+          "gridSize": 250,
+          "baselineMetrics": {
+            "accuracy": 0.7419,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "specificity": 0.7667,
+            "balancedAccuracy": 0.3833,
+            "positiveSupport": 1,
+            "negativeSupport": 30,
+            "confusionMatrix": {
+              "tp": 0,
+              "tn": 23,
+              "fp": 7,
+              "fn": 1
+            }
+          },
+          "metrics": {
+            "accuracy": 0.9677,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "specificity": 1,
+            "balancedAccuracy": 0.5,
+            "positiveSupport": 1,
+            "negativeSupport": 30,
+            "confusionMatrix": {
+              "tp": 0,
+              "tn": 30,
+              "fp": 0,
+              "fn": 1
+            }
+          },
+          "rollingValidation": [
+            {
+              "splitFraction": 0.5,
+              "trainSamples": 77,
+              "testSamples": 77,
+              "trainPositives": 2,
+              "testPositives": 3,
+              "rfMetrics": {
+                "accuracy": 0.961,
+                "precision": 0,
+                "recall": 0,
+                "f1": 0,
+                "specificity": 1,
+                "balancedAccuracy": 0.5,
+                "positiveSupport": 3,
+                "negativeSupport": 74,
+                "confusionMatrix": {
+                  "tp": 0,
+                  "tn": 74,
+                  "fp": 0,
+                  "fn": 3
+                }
+              },
+              "baselineMetrics": {
+                "accuracy": 0.7532,
+                "precision": 0.0556,
+                "recall": 0.3333,
+                "f1": 0.0952,
+                "specificity": 0.7703,
+                "balancedAccuracy": 0.5518,
+                "positiveSupport": 3,
+                "negativeSupport": 74,
+                "confusionMatrix": {
+                  "tp": 1,
+                  "tn": 57,
+                  "fp": 17,
+                  "fn": 2
+                }
+              }
+            },
+            {
+              "splitFraction": 0.65,
+              "trainSamples": 100,
+              "testSamples": 54,
+              "trainPositives": 3,
+              "testPositives": 2,
+              "rfMetrics": {
+                "accuracy": 0.963,
+                "precision": 0,
+                "recall": 0,
+                "f1": 0,
+                "specificity": 1,
+                "balancedAccuracy": 0.5,
+                "positiveSupport": 2,
+                "negativeSupport": 52,
+                "confusionMatrix": {
+                  "tp": 0,
+                  "tn": 52,
+                  "fp": 0,
+                  "fn": 2
+                }
+              },
+              "baselineMetrics": {
+                "accuracy": 0.7778,
+                "precision": 0.0833,
+                "recall": 0.5,
+                "f1": 0.1429,
+                "specificity": 0.7885,
+                "balancedAccuracy": 0.6442,
+                "positiveSupport": 2,
+                "negativeSupport": 52,
+                "confusionMatrix": {
+                  "tp": 1,
+                  "tn": 41,
+                  "fp": 11,
+                  "fn": 1
+                }
+              }
+            },
+            {
+              "splitFraction": 0.8,
+              "trainSamples": 123,
+              "testSamples": 31,
+              "trainPositives": 4,
+              "testPositives": 1,
+              "rfMetrics": {
+                "accuracy": 0.9677,
+                "precision": 0,
+                "recall": 0,
+                "f1": 0,
+                "specificity": 1,
+                "balancedAccuracy": 0.5,
+                "positiveSupport": 1,
+                "negativeSupport": 30,
+                "confusionMatrix": {
+                  "tp": 0,
+                  "tn": 30,
+                  "fp": 0,
+                  "fn": 1
+                }
+              },
+              "baselineMetrics": {
+                "accuracy": 0.7419,
+                "precision": 0,
+                "recall": 0,
+                "f1": 0,
+                "specificity": 0.7667,
+                "balancedAccuracy": 0.3833,
+                "positiveSupport": 1,
+                "negativeSupport": 30,
+                "confusionMatrix": {
+                  "tp": 0,
+                  "tn": 23,
+                  "fp": 7,
+                  "fn": 1
+                }
+              }
+            }
+          ]
+        },
+        "predictions": []
+      }
+    }
+  },
+  {
+    "step": "/api/reinforcement-learning/data-health",
+    "method": "GET",
+    "status": 200,
+    "body": {
+      "status": "INSUFFICIENT_DATA",
+      "trainingEligibleTransitions": 0,
+      "totalTransitions": 0,
+      "requiredTransitions": 50,
+      "modelAvailable": false,
+      "trainingAllowed": false,
+      "inferenceAllowed": false,
+      "dataHealthReport": {
+        "success": true,
+        "readiness": "INSUFFICIENT_DATA",
+        "summary": {
+          "totalRecords": 2,
+          "evaluatedRecords": 2,
+          "liveDataRecords": 2,
+          "trainingEligibleRecords": 2,
+          "eligibleTransitions": 0
+        },
+        "actionDiversity": {
+          "uniqueActions": 0,
+          "actionCounts": {}
+        },
+        "rewardDistribution": {
+          "total": 0,
+          "positive": 0,
+          "negative": 0,
+          "zero": 0
+        },
+        "categoryDiversity": {
+          "uniqueCategories": 0
+        },
+        "departmentDiversity": {
+          "uniqueDepartments": 0
+        },
+        "temporalCoverage": {
+          "earliest": null,
+          "latest": null,
+          "coverageDays": 0,
+          "activeDays": 0
+        },
+        "missingValues": {
+          "missingCriticalValues": 0,
+          "missingFeaturesVsZero": 0
+        },
+        "duplicates": {
+          "exactDuplicates": 0,
+          "nearDuplicates": 0
+        },
+        "leakageAudit": {
+          "leakageDetected": false,
+          "features": [
+            {
+              "name": "priorityScore",
+              "preAction": true,
+              "leaked": false
+            },
+            {
+              "name": "riskScore",
+              "preAction": true,
+              "leaked": false
+            },
+            {
+              "name": "slaRisk",
+              "preAction": true,
+              "leaked": false
+            },
+            {
+              "name": "openIssues",
+              "preAction": true,
+              "leaked": false
+            },
+            {
+              "name": "recurringCount",
+              "preAction": true,
+              "leaked": false
+            },
+            {
+              "name": "hotspotLevel",
+              "preAction": true,
+              "leaked": false
+            },
+            {
+              "name": "departmentWorkload",
+              "preAction": true,
+              "leaked": false
+            }
+          ]
+        },
+        "resourceQuality": {
+          "resourceViolations": 0,
+          "resourceAvailabilityUnknown": 0
+        },
+        "consistency": {
+          "consistentTransitions": 0,
+          "passed": true
+        },
+        "thresholds": {
+          "minimumEligibleTransitions": 50,
+          "minimumUniqueActions": 2,
+          "minimumPositiveRewards": 5,
+          "minimumNegativeRewards": 2,
+          "minimumCategories": 2,
+          "minimumDepartments": 2,
+          "minimumTemporalCoverageDays": 7
+        },
+        "reasons": [
+          "Only 0 eligible transitions (requires 50).",
+          "Only 0 unique actions (requires 2).",
+          "Only 0 positive rewards (requires 5).",
+          "Only 0 negative rewards (requires 2).",
+          "Only 0 categories covered (requires 2).",
+          "Only 0 departments covered (requires 2).",
+          "Only 0 days of coverage (requires 7)."
+        ],
+        "recommendation": "Do not build/train DQN yet. Collect additional real Sprint 7 intervention outcomes."
+      }
+    }
+  },
+  {
+    "step": "citizen_rbac_block_registry",
+    "status": 403,
+    "body": {
+      "message": "Admin authorization denied"
+    }
+  },
+  {
+    "step": "live_bbmp_validated_predict",
+    "status": 200,
+    "body": {
+      "success": true,
+      "available": true,
+      "requestId": "m10-d64c6722-561e-4b1e-9376-3059a894935c",
+      "predictionAvailable": true,
+      "status": "OK",
+      "resultStatus": "SUCCESS",
+      "abstain": false,
+      "abstainReason": null,
+      "predictionMode": "SHADOW_MODE",
+      "prediction": {
+        "abstain": false,
+        "ward": "Koramangala",
+        "category": "Solid Waste (Garbage) Related",
+        "rawProbability": 0.919,
+        "calibratedProbability": 0.7809,
+        "calibratorType": "isotonic",
+        "decisionThreshold": 0.375,
+        "predictedSurge": true,
+        "riskLevel": "HIGH",
+        "expectedWeeklyDemand": 4.08,
+        "horizonDays": 7,
+        "modelId": "bbmp-ward-surge-v2",
+        "modelVersion": "2.0.0",
+        "artifactChecksum": "f98a1ad32d7f921aed00f179c70697731f591796f86cde9ec97e6dafd74a3486",
+        "limitations": [
+          "Ward-level granularity only; cannot predict arbitrary GPS points or unmapped sub-ward locations.",
+          "Restricted to 1,880 ward-category pairs with >=10 pre-2024-07-01 complaints.",
+          "XGB regressor improves MAE over rolling-4w baseline modestly (1.6973 vs 1.7182); monitor seasonal shifts (Aug-Oct 2026).",
+          "Trained on historical BBMP records; ineligible for autonomous production execution without real CivicConnect field observation."
+        ],
+        "inferenceLatencyMs": 135.21
+      },
+      "calibratedProbability": 0.7809,
+      "rawProbability": 0.919,
+      "riskLevel": "HIGH",
+      "confidenceStatus": "SHADOW_MODE_ELIGIBLE",
+      "threshold": 0.375,
+      "modelId": "bbmp-ward-surge-v2",
+      "modelVersion": "2.0.0",
+      "model": {
+        "id": "bbmp-ward-surge-v2",
+        "version": "2.0.0",
+        "approvalStatus": "SHADOW_MODE_ELIGIBLE",
+        "productionEligible": false
+      },
+      "artifactChecksum": "f98a1ad32d7f921aed00f179c70697731f591796f86cde9ec97e6dafd74a3486",
+      "calibrationType": "isotonic",
+      "dataSource": "PUBLIC_HISTORICAL_BBMP",
+      "geographicScope": "Bengaluru BBMP (1,880 pre-cutoff ward-category pairs)",
+      "fallbackUsed": false,
+      "uncertaintyNotes": [
+        "Ward-level granularity only; cannot predict arbitrary GPS points or unmapped sub-ward locations.",
+        "Restricted to 1,880 ward-category pairs with >=10 pre-2024-07-01 complaints.",
+        "XGB regressor improves MAE over rolling-4w baseline modestly (1.6973 vs 1.7182); monitor seasonal shifts (Aug-Oct 2026).",
+        "Trained on historical BBMP records; ineligible for autonomous production execution without real CivicConnect field observation."
+      ],
+      "limitations": [
+        "Ward-level granularity only; cannot predict arbitrary GPS points or unmapped sub-ward locations.",
+        "Restricted to 1,880 ward-category pairs with >=10 pre-2024-07-01 complaints.",
+        "XGB regressor improves MAE over rolling-4w baseline modestly (1.6973 vs 1.7182); monitor seasonal shifts (Aug-Oct 2026).",
+        "Trained on historical BBMP records; ineligible for autonomous production execution without real CivicConnect field observation."
+      ],
+      "operationalMode": "SHADOW_MODE",
+      "inferenceLatencyMs": 135.21,
+      "generatedAt": "2026-12-27T06:46:34.170Z",
+      "trace": {
+        "requestId": "m10-d64c6722-561e-4b1e-9376-3059a894935c",
+        "startedAt": "2026-12-27T06:46:33.958Z",
+        "totalLatencyMs": 212,
+        "actorRole": "admin",
+        "task": "surge_risk",
+        "selectedModelId": "bbmp-ward-surge-v2",
+        "selectedModelVersion": "2.0.0",
+        "dataSource": "PUBLIC_HISTORICAL_BBMP",
+        "featureSchemaVersion": "bbmp_ward_v2",
+        "observationCutoff": null,
+        "registryDecision": "SHADOW_MODE_ELIGIBLE",
+        "inferenceStatus": "OK",
+        "outputValidationStatus": "VALID",
+        "geminiExplanationStatus": "SKIPPED",
+        "finalStatus": "SUCCESS",
+        "stages": [
+          {
+            "stage": "inputValidation",
+            "status": "PASS",
+            "durationMs": 0,
+            "meta": {
+              "city": "BENGALURU",
+              "task": "surge_risk"
+            }
+          },
+          {
+            "stage": "pythonInference",
+            "status": "OK",
+            "durationMs": 141,
+            "meta": {}
+          }
+        ]
+      }
+    }
+  },
+  {
+    "step": "live_diagnostics_traces",
+    "status": 200,
+    "count": 1,
+    "latest": {
+      "requestId": "m10-d64c6722-561e-4b1e-9376-3059a894935c",
+      "startedAt": "2026-12-27T06:46:33.958Z",
+      "totalLatencyMs": 212,
+      "actorRole": "admin",
+      "task": "surge_risk",
+      "selectedModelId": "bbmp-ward-surge-v2",
+      "selectedModelVersion": "2.0.0",
+      "dataSource": "PUBLIC_HISTORICAL_BBMP",
+      "featureSchemaVersion": "bbmp_ward_v2",
+      "observationCutoff": null,
+      "registryDecision": "SHADOW_MODE_ELIGIBLE",
+      "inferenceStatus": "OK",
+      "outputValidationStatus": "VALID",
+      "geminiExplanationStatus": "SKIPPED",
+      "finalStatus": "SUCCESS",
+      "stages": [
+        {
+          "stage": "inputValidation",
+          "status": "PASS",
+          "durationMs": 0,
+          "meta": {
+            "city": "BENGALURU",
+            "task": "surge_risk"
+          }
+        },
+        {
+          "stage": "pythonInference",
+          "status": "OK",
+          "durationMs": 141,
+          "meta": {}
+        }
+      ]
+    }
+  },
+  {
+    "step": "live_worker_assistant",
+    "status": 200,
+    "ok": true
+  }
+]

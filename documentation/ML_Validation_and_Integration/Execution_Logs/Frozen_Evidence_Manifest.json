@@ -1,0 +1,72 @@
+{
+  "frozen_at": "2026-12-27T11:38:49.588642",
+  "files": {
+    "05_Processed_Datasets\\bbmp_ward_category_weekly.csv.gz": {
+      "bytes": 8235499,
+      "sha256": "ad04556d27936b9f8c5dc96ebc60b7753f615672e0615630059f967071c344bc"
+    },
+    "05_Processed_Datasets\\nyc_grid_category_weekly.csv.gz": {
+      "bytes": 12058269,
+      "sha256": "cbfe2ec3184767157dd5976644ed4021b5aab56215bfb03ec7c6844df621a538"
+    },
+    "05_Processed_Datasets\\nyc_spatial_hotspot_persistence.csv.gz": {
+      "bytes": 121133,
+      "sha256": "60280eb444e569c46572d9aba8a964c53744e4392210d0550df262a15fe7e159"
+    },
+    "05_Processed_Datasets\\nyc_sla_duration_clean.csv.gz": {
+      "bytes": 4263248,
+      "sha256": "11f369e4922d235d865dedebd6d850fb5276670ebb9bdf3172d8c65b6162e793"
+    },
+    "05_Processed_Datasets\\nyc_intake_routing_clean.csv.gz": {
+      "bytes": 1247381,
+      "sha256": "b815f566bfd824dbe6fa543567f4ee88a1a16517441371598ac36af0dfd9ef8d"
+    },
+    "08_Trained_Models\\bbmp_ward_demand_and_surge_bundle.joblib": {
+      "bytes": 20980338,
+      "sha256": "34dff9199ebbc205b60509683079274622b90e42ed8ef5121a4cb5e96c028d66",
+      "keys": [
+        "encoder",
+        "scaler",
+        "xgb_reg",
+        "xgb_cls",
+        "rf_cls",
+        "features"
+      ]
+    },
+    "08_Trained_Models\\nyc_250m_grid_risk_bundle.joblib": {
+      "bytes": 19225043,
+      "sha256": "ca41a8ba577bc9d3f77715574b02693ed12646b19144c0bad2827086476554a7",
+      "keys": [
+        "encoder",
+        "scaler",
+        "xgb_cls",
+        "rf_cls",
+        "features"
+      ]
+    },
+    "08_Trained_Models\\nyc_sla_and_duration_bundle.joblib": {
+      "bytes": 474651,
+      "sha256": "3f864598de187665cba4473c5508ed23ffb98fe2d01be31f9fc875e877ad02c3",
+      "keys": [
+        "encoder",
+        "scaler",
+        "xgb_sla",
+        "xgb_dur",
+        "agency_prior"
+      ]
+    },
+    "08_Trained_Models\\nyc_intake_routing_svc.joblib": {
+      "bytes": 129708,
+      "sha256": "de7f6c5224ef5a56b2980fc102ace9954be47a5cc906bd8ae214449653db74f2",
+      "keys": [
+        "vectorizer",
+        "classifier",
+        "agencies"
+      ]
+    },
+    "08_Trained_Models\\Training_Benchmark_Results.json": {
+      "bytes": 23728,
+      "sha256": "09d164e96ebd37daf11055b636c53ad18ce803c66b6a11be477223f86d027614"
+    }
+  }
+}

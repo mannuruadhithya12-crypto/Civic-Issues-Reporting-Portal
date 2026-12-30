@@ -1,0 +1,46 @@
+{
+  "migrationVersion": "m12-migration-dryrun-v1",
+  "mode": "DRY_RUN_READ_ONLY",
+  "executedAt": "2026-12-27T07:32:16.086Z",
+  "sourceClassification": "LOCAL_PERSISTENT_OR_MEMORY_DB",
+  "collectionCounts": {
+    "usersTotal": 14,
+    "usersNonSeedEligible": 7,
+    "usersSeedExcluded": 7,
+    "issuesTotal": 76,
+    "issuesGenuineEligible": 0,
+    "issuesExcludedByProvenance": {
+      "SEEDED_DEMO": 76,
+      "AUTOMATED_TEST": 0,
+      "SIMULATION": 0
+    },
+    "notifications": 61,
+    "auditLogs": 131,
+    "publicHistoricalIncidentsSeparate": 50,
+    "interventionOutcomes": 2,
+    "shadowPredictionLogs": 1,
+    "systemSettings": 1,
+    "rlModels": 0
+  },
+  "integrityChecks": {
+    "duplicateEmails": 0,
+    "orphanCreatedBy": 0,
+    "orphanAssignedTo": 0,
+    "historicalRecordsExcludedFromLiveIssues": true,
+    "allRequiredIndexesPresent": true
+  },
+  "indexesVerified": {
+    "usersEmailUnique": true,
+    "issuesGeo2dsphere": true,
+    "issuesStatusCreated": true,
+    "issuesAssignedStatus": true,
+    "notificationsUserCreated": true,
+    "notificationsUserReadCreated": true,
+    "auditLogsCreated": true,
+    "shadowLogsModelId": true,
+    "historicalCompositeUnique": true
+  },
+  "recommendation": "ZERO_GENUINE_ISSUES_READY: Initialize clean production Atlas schema & structures without importing seeded demo accounts.",
+  "targetActionTaken": "NONE (Dry-run strictly read-only; awaiting Atlas provisioning & admin approval)",
+  "manifestSha256": "067886b2d5b4d571e030b208356bfa0ccd7ccdece51093ccb0391ef667c9706a"
+}

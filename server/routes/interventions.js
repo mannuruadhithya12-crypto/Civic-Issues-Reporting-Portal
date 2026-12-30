@@ -19,9 +19,6 @@ router.post('/:id/execute', interventionController.executeIntervention);
 router.post('/:id/evaluate', interventionController.evaluateIntervention);
 
 router.get('/outcomes', interventionController.getOutcomes);
-router.get('/:id/outcome', interventionController.getOutcomeById);
-router.get('/:id', interventionController.getOutcomeById);
-
 router.get('/kpis', interventionController.getKPIs);
 router.get('/campaigns', interventionController.getCampaigns);
 router.post('/campaigns', interventionController.createCampaign);
@@ -31,5 +28,7 @@ router.put('/campaigns/:id', interventionController.updateCampaign);
 router.delete('/campaigns/:id', interventionController.deleteCampaign);
 router.get('/impact', interventionController.getImpactAnalysis);
 router.get('/reports', interventionController.getReports);
+router.get('/:id/outcome', interventionController.getOutcomeById);
+router.get('/:id', interventionController.getOutcomeById);
 
 module.exports = router;

@@ -1,8 +1,74 @@
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
 const tf = require('@tensorflow/tfjs');
 const DQN_CONFIG = require('./dqnConfig');
 const ReplayBuffer = require('./replayBuffer');
 const { createQNetwork, copyWeights } = require('./qNetwork');
 const { selectAction, applyMaskToBatch } = require('./actionSelector');
+
+function computeBufferSha256(buf) {
+    return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+async function saveLayersModelToFs(model, dirPath) {
+    fs.mkdirSync(dirPath, { recursive: true });
+    let capturedArtifacts = null;
+    await model.save(tf.io.withSaveHandler(async (artifacts) => {
+        capturedArtifacts = artifacts;
+        return { modelArtifactsInfo: { dateSaved: new Date(), modelTopologyType: 'JSON' } };
+    }));
+    const weightDataBuf = Buffer.from(capturedArtifacts.weightData || new ArrayBuffer(0));
+    const weightsFile = 'weights.bin';
+    fs.writeFileSync(path.join(dirPath, weightsFile), weightDataBuf);
+
+    const modelJson = {
+        format: 'layers-model',
+        generatedBy: 'CivicConnect-TFJS-NodeFS-v1',
+        modelTopology: capturedArtifacts.modelTopology,
+        weightsManifest: [{
+            paths: [weightsFile],
+            weights: capturedArtifacts.weightSpecs || []
+        }]
+    };
+    const modelJsonStr = JSON.stringify(modelJson, null, 2);
+    fs.writeFileSync(path.join(dirPath, 'model.json'), modelJsonStr, 'utf8');
+
+    const checksumPayload = JSON.stringify({
+        modelJsonSha256: computeBufferSha256(Buffer.from(modelJsonStr, 'utf8')),
+        weightsSha256: computeBufferSha256(weightDataBuf)
+    }, null, 2);
+    fs.writeFileSync(path.join(dirPath, 'checkpoint.sha256'), checksumPayload, 'utf8');
+    return { modelJsonSha256: computeBufferSha256(Buffer.from(modelJsonStr, 'utf8')), weightsSha256: computeBufferSha256(weightDataBuf) };
+}
+
+async function loadLayersModelFromFs(dirPath) {
+    const jsonPath = path.join(dirPath, 'model.json');
+    const weightsPath = path.join(dirPath, 'weights.bin');
+    const shaPath = path.join(dirPath, 'checkpoint.sha256');
+    if (!fs.existsSync(jsonPath) || !fs.existsSync(weightsPath)) {
+        throw new Error(`CHECKPOINT_MISSING: Missing model artifacts in ${dirPath}`);
+    }
+    const jsonBuf = fs.readFileSync(jsonPath);
+    const weightsBuf = fs.readFileSync(weightsPath);
+
+    if (fs.existsSync(shaPath)) {
+        const expected = JSON.parse(fs.readFileSync(shaPath, 'utf8'));
+        if (expected.modelJsonSha256 !== computeBufferSha256(jsonBuf) ||
+            expected.weightsSha256 !== computeBufferSha256(weightsBuf)) {
+            throw new Error(`CHECKPOINT_CORRUPTED: SHA-256 checksum mismatch in ${dirPath}`);
+        }
+    }
+
+    const parsed = JSON.parse(jsonBuf.toString('utf8'));
+    const weightSpecs = parsed.weightsManifest?.[0]?.weights || [];
+    const ab = weightsBuf.buffer.slice(weightsBuf.byteOffset, weightsBuf.byteOffset + weightsBuf.byteLength);
+    return tf.loadLayersModel(tf.io.fromMemory({
+        modelTopology: parsed.modelTopology,
+        weightSpecs,
+        weightData: ab
+    }));
+}
 
 class DQNAgent {
     constructor(stateDim, actionDim) {
@@ -100,15 +166,16 @@ class DQNAgent {
     }
     
     async save(modelPath) {
-        // TFJS allows saving to file:// in node.js, but standard CivicConnect seems to prefer memory/database
-        // For local filesystem save, assuming modelPath is a valid directory
-        await this.onlineNetwork.save(`file://${modelPath}`);
+        return saveLayersModelToFs(this.onlineNetwork, modelPath);
     }
     
     async load(modelPath) {
-        this.onlineNetwork = await tf.loadLayersModel(`file://${modelPath}/model.json`);
+        this.onlineNetwork = await loadLayersModelFromFs(modelPath);
         await copyWeights(this.onlineNetwork, this.targetNetwork);
     }
 }
+
+DQNAgent.saveLayersModelToFs = saveLayersModelToFs;
+DQNAgent.loadLayersModelFromFs = loadLayersModelFromFs;
 
 module.exports = DQNAgent;

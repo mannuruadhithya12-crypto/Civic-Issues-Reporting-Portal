@@ -1,0 +1,3 @@
+# 04. Public Landing Page Implementation (`PublicLandingPage.js`, `landing.css`)
+- Accessible at `/` when unauthenticated; preserves directCitizen/Admin/Worker routing when signed in.
+- Features headline **"Building Smarter Cities, Together."**, primary CTA **Report an Issue**, secondary CTA **Explore CivicConnect**, interactive Indian urban portal preview card, explicit 3-tier governance matrix (**Verified Software**, **Research-Validated / Shadow Mode**, **Production-Gated 0/50 DQN**), interactive FAQ accordion, zero fake testimonials/adoption numbers, and `0px` horizontal overflow across all 7 viewports.

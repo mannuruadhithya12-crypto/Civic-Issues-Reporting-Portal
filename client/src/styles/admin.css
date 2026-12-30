@@ -2,14 +2,14 @@
 
 :root {
   /* Colors */
-  --admin-bg: #f8fafc;
+  --admin-bg: #F5F7FA;
   --admin-surface: #ffffff;
   --admin-sidebar-bg: #ffffff;
   --admin-sidebar-text: #475569;
   --admin-sidebar-text-active: #ffffff;
-  --admin-sidebar-active-bg: #2563eb;
-  --admin-primary: #2563eb;
-  --admin-primary-hover: #1d4ed8;
+  --admin-sidebar-active-bg: #2563EB;
+  --admin-primary: #2563EB;
+  --admin-primary-hover: #1D4ED8;
   
   --admin-border: #e2e8f0;
   --admin-text-main: #0f172a;
@@ -112,18 +112,18 @@
 
 .admin-nav-item:hover {
   background-color: #f1f5f9;
-  color: #0066ff;
+  color: #2563EB;
 }
 
 .admin-nav-item:hover svg {
-  stroke: #0066ff;
+  stroke: #2563EB;
 }
 
 .admin-nav-item.active {
-  background-color: #0066ff !important;
+  background-color: #2563EB !important;
   color: #ffffff !important;
   font-weight: 700;
-  box-shadow: 0 4px 14px rgba(0, 102, 255, 0.25);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
 }
 
 .admin-nav-item.active svg {
@@ -243,8 +243,9 @@
 }
 
 .admin-card-title {
+  font-family: var(--ui-font-heading, 'Manrope', 'Inter', sans-serif);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--admin-text-main);
   margin: 0;
 }

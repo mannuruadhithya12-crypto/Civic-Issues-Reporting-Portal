@@ -1,0 +1,2 @@
+PROTOTYPE_ONLY - SIMULATION_TRAINED - NOT_PRODUCTION_APPROVED
+Do not promote without >=50 genuine live eligible transitions and human review.

@@ -1,0 +1,86 @@
+--- server/index.js (working source)
++++ server/index.js (private snapshot)
+@@ -53,9 +53,26 @@
+ app.use(express.json({ limit: '50mb' }));
+ app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+ 
++// M15 restricted cloud academic demonstration: text-only forms remain supported.
++// Parse bounded multipart fields in memory; reject any file before route disk storage.
++const stagingFieldsOnly = multer({ limits: { files: 0, fields: 25, parts: 26, fieldSize: 64 * 1024 } }).none();
++app.use((req, res, next) => {
++  if (!req.is('multipart/form-data')) return next();
++  stagingFieldsOnly(req, res, err => {
++    if (err) return res.status(415).json({ message: 'Staging supports text-only submissions. File attachments are disabled.' });
++    req.headers['content-type'] = 'application/json';
++    return next();
++  });
++});
++// Database import remains disabled even for authenticated administrators in this public staging snapshot.
++app.use('/api/dataset-import', (req, res) => res.status(403).json({ message: 'Dataset imports are disabled in academic staging.' }));
++// Secure email delivery is not configured; prevent issuing reset credentials to logs.
++app.use(['/api/auth/forgot-password', '/api/auth/reset-password'], (req, res) => res.status(403).json({ message: 'Password reset is unavailable in academic staging.' }));
++
++
+ // Global logging middleware
+ app.use((req, res, next) => {
+-  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
++  console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
+   next();
+ });
+ 
+@@ -68,7 +85,7 @@
+ }
+ 
+ // Serve static files from uploads directory
+-app.use('/uploads', express.static(uploadDir));
++app.use('/uploads', (req, res) => res.status(404).json({ message: 'File media is disabled in academic staging.' }));
+ 
+ // Configure multer for file uploads
+ const storage = multer.diskStorage({
+@@ -220,7 +237,8 @@
+ connectDB();
+ 
+ // Health check endpoints
+-app.get("/", (req, res) => {
++app.get("/", (req, res, next) => {
++  if (fs.existsSync(path.join(__dirname, '..', 'client', 'build', 'index.html'))) return next();
+   res.json({ message: "Civic Issues API running!" });
+ });
+ 
+--- server/controllers/issueController.js (working source)
++++ server/controllers/issueController.js (private snapshot)
+@@ -184,7 +184,7 @@
+ };
+ 
+ exports.createIssue = async (req, res) => {
+-  console.log('Received issue submission:', req.body);
++  console.log('[M15 STAGING] Issue submission received (body omitted).');
+   const { title, description, location, coordinates, department, priority, aiAnalysis, citizenConfirmedCategory, citizenConfirmedSeverity, duplicateCandidates } = req.body;
+   try {
+     if (!title || !description) {
+@@ -262,8 +262,9 @@
+       createdBy: userId,
+       slaDeadline,
+       status: 'reported',
+-      isDemo: Boolean(req.isDemo || req.body.isDemo),
+-      provenance: Boolean(req.isDemo || req.body.isDemo) ? 'SEEDED_DEMO' : 'GENUINE_OPERATIONAL',
++      // M15 academic staging: never permit staged complaints into genuine operational cohorts.
++      isDemo: true,
++      provenance: 'SEEDED_DEMO',
+       ...(req.body.observationId ? { observationId: String(req.body.observationId).trim() } : {}),
+       timeline: [{
+         who: userName,
+--- server/controllers/adminLiveOperationsController.js (working source)
++++ server/controllers/adminLiveOperationsController.js (private snapshot)
+@@ -273,7 +273,10 @@
+             status: assignedTo ? 'assigned' : 'reported',
+             createdBy: req.user._id,
+             createdAt: new Date(),
+-            coordinates: pointCoords
++            coordinates: pointCoords,
++            // M15 academic staging: admin-created operations are non-operational demonstration records.
++            isDemo: true,
++            provenance: 'SEEDED_DEMO'
+         });
+ 
+         await newIssue.save();

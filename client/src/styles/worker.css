@@ -1,9 +1,9 @@
 /* Worker Dashboard Scoped Styles */
 .worker-app {
-  --w-primary: #1976d2;
-  --w-primary-dark: #115293;
-  --w-primary-light: #4791db;
-  --w-primary-bg: #e3f2fd;
+  --w-primary: #2563EB;
+  --w-primary-dark: #1D4ED8;
+  --w-primary-light: #3B82F6;
+  --w-primary-bg: #EFF6FF;
   
   --w-secondary: #0f172a; /* Sidebar color */
   --w-secondary-light: #1e293b;
@@ -101,19 +101,19 @@
 
 .w-nav-item:hover {
   background-color: #f1f5f9;
-  color: #0066ff;
+  color: #2563EB;
 }
 
 .w-nav-item:hover svg {
-  stroke: #0066ff;
+  stroke: #2563EB;
 }
 
 .w-nav-item.active {
-  background-color: #0066ff !important;
+  background-color: #2563EB !important;
   color: #ffffff !important;
   font-weight: 700;
   border-radius: 12px;
-  box-shadow: 0 4px 14px rgba(0, 102, 255, 0.25);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
 }
 
 .w-nav-item.active svg {
@@ -135,7 +135,7 @@
   height: 100vh;
   overflow-y: auto;
   overflow-x: hidden;
-  background-color: #f8fafc;
+  background-color: #F5F7FA;
   min-width: 0;
 }
 

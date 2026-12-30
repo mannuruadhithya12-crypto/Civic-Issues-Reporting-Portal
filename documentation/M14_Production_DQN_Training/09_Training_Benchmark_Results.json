@@ -1,0 +1,1570 @@
+{
+  "experimentId": "M14_SIM_BENCHMARK_20261227",
+  "classification": "PROTOTYPE_ONLY — SIMULATION_TRAINED — NOT_PRODUCTION_APPROVED",
+  "productionEligible": false,
+  "seed": 20261227,
+  "executedAt": "2026-12-27T07:54:04.379Z",
+  "runtimeMs": 943,
+  "config": {
+    "stateDim": 7,
+    "actionDim": 12,
+    "trainScenarios": 86,
+    "evalScenarios": 50,
+    "episodes": 150,
+    "batchSize": 32,
+    "minReplaySize": 32,
+    "gamma": 0.95
+  },
+  "checkpointArtifact": {
+    "directory": "server/ml/models/prototype_sim_dqn_v1",
+    "modelJsonSha256": "be880011e77d75a23b8eaa0d13d5ff6149c44c8d7bf016c13eca7d9c2269a89c",
+    "weightsSha256": "f97a47aad00b9bbea5f727158eedef8fbb43ed73079a8f985afc9589b21881ff",
+    "status": "PROTOTYPE_ONLY"
+  },
+  "trainingSummary": {
+    "bufferUtilizationPct": 1.5,
+    "finalEpsilon": 0.4715,
+    "initial10EpAvgReward": 30.7481,
+    "final10EpAvgReward": 29.424599999999998,
+    "validLossesCount": 119,
+    "finalLoss": 6.7162
+  },
+  "evaluationComparison": [
+    {
+      "policy": "DQN_PROTOTYPE_SIMULATION",
+      "evalScenarios": 50,
+      "meanReturn": 27.423,
+      "totalReturn": 1371.17,
+      "invalidActionRate": 0,
+      "constraintViolationRate": 0,
+      "actionDistribution": {
+        "inspection": 50
+      }
+    },
+    {
+      "policy": "RULE_BASED_IMPACT_PER_COST_BASELINE",
+      "evalScenarios": 50,
+      "meanReturn": 27.423,
+      "totalReturn": 1371.17,
+      "invalidActionRate": 0,
+      "constraintViolationRate": 0,
+      "actionDistribution": {
+        "inspection": 50
+      }
+    },
+    {
+      "policy": "RANDOM_VALID_ACTION_BASELINE",
+      "evalScenarios": 50,
+      "meanReturn": 26.757,
+      "totalReturn": 1337.84,
+      "invalidActionRate": 0,
+      "constraintViolationRate": 0,
+      "actionDistribution": {
+        "inspection": 49,
+        "bulb_replacement": 1
+      }
+    }
+  ],
+  "episodeHistory": [
+    {
+      "episode": 1,
+      "reward": 37.504,
+      "movingAvg10Reward": 37.504,
+      "loss": null,
+      "meanMaxQ": 0.032,
+      "epsilon": 0.995,
+      "bufferSize": 1,
+      "invalidAction": 0
+    },
+    {
+      "episode": 2,
+      "reward": 30.805,
+      "movingAvg10Reward": 34.154,
+      "loss": null,
+      "meanMaxQ": 0.021,
+      "epsilon": 0.99,
+      "bufferSize": 2,
+      "invalidAction": 0
+    },
+    {
+      "episode": 3,
+      "reward": 29.64,
+      "movingAvg10Reward": 32.65,
+      "loss": null,
+      "meanMaxQ": 0.038,
+      "epsilon": 0.9851,
+      "bufferSize": 3,
+      "invalidAction": 0
+    },
+    {
+      "episode": 4,
+      "reward": 38.559,
+      "movingAvg10Reward": 34.127,
+      "loss": null,
+      "meanMaxQ": 0.02,
+      "epsilon": 0.9801,
+      "bufferSize": 4,
+      "invalidAction": 0
+    },
+    {
+      "episode": 5,
+      "reward": 37.615,
+      "movingAvg10Reward": 34.825,
+      "loss": null,
+      "meanMaxQ": 0.049,
+      "epsilon": 0.9752,
+      "bufferSize": 5,
+      "invalidAction": 0
+    },
+    {
+      "episode": 6,
+      "reward": 28.384,
+      "movingAvg10Reward": 33.751,
+      "loss": null,
+      "meanMaxQ": 0.056,
+      "epsilon": 0.9704,
+      "bufferSize": 6,
+      "invalidAction": 0
+    },
+    {
+      "episode": 7,
+      "reward": 30.298,
+      "movingAvg10Reward": 33.258,
+      "loss": null,
+      "meanMaxQ": 0.072,
+      "epsilon": 0.9655,
+      "bufferSize": 7,
+      "invalidAction": 0
+    },
+    {
+      "episode": 8,
+      "reward": 28.701,
+      "movingAvg10Reward": 32.688,
+      "loss": null,
+      "meanMaxQ": 0.132,
+      "epsilon": 0.9607,
+      "bufferSize": 8,
+      "invalidAction": 0
+    },
+    {
+      "episode": 9,
+      "reward": 35.582,
+      "movingAvg10Reward": 33.01,
+      "loss": null,
+      "meanMaxQ": 0.051,
+      "epsilon": 0.9559,
+      "bufferSize": 9,
+      "invalidAction": 0
+    },
+    {
+      "episode": 10,
+      "reward": 10.393,
+      "movingAvg10Reward": 30.748,
+      "loss": null,
+      "meanMaxQ": 0.079,
+      "epsilon": 0.9511,
+      "bufferSize": 10,
+      "invalidAction": 0
+    },
+    {
+      "episode": 11,
+      "reward": 38.335,
+      "movingAvg10Reward": 30.831,
+      "loss": null,
+      "meanMaxQ": 0.024,
+      "epsilon": 0.9464,
+      "bufferSize": 11,
+      "invalidAction": 0
+    },
+    {
+      "episode": 12,
+      "reward": 38.412,
+      "movingAvg10Reward": 31.592,
+      "loss": null,
+      "meanMaxQ": 0.02,
+      "epsilon": 0.9416,
+      "bufferSize": 12,
+      "invalidAction": 0
+    },
+    {
+      "episode": 13,
+      "reward": 8.034,
+      "movingAvg10Reward": 29.431,
+      "loss": null,
+      "meanMaxQ": 0.103,
+      "epsilon": 0.9369,
+      "bufferSize": 13,
+      "invalidAction": 0
+    },
+    {
+      "episode": 14,
+      "reward": -15.225,
+      "movingAvg10Reward": 24.053,
+      "loss": null,
+      "meanMaxQ": 0.088,
+      "epsilon": 0.9322,
+      "bufferSize": 14,
+      "invalidAction": 0
+    },
+    {
+      "episode": 15,
+      "reward": 30.368,
+      "movingAvg10Reward": 23.328,
+      "loss": null,
+      "meanMaxQ": 0.141,
+      "epsilon": 0.9276,
+      "bufferSize": 15,
+      "invalidAction": 0
+    },
+    {
+      "episode": 16,
+      "reward": 17.162,
+      "movingAvg10Reward": 22.206,
+      "loss": null,
+      "meanMaxQ": 0.048,
+      "epsilon": 0.9229,
+      "bufferSize": 16,
+      "invalidAction": 0
+    },
+    {
+      "episode": 17,
+      "reward": 8.121,
+      "movingAvg10Reward": 19.988,
+      "loss": null,
+      "meanMaxQ": 0.101,
+      "epsilon": 0.9183,
+      "bufferSize": 17,
+      "invalidAction": 0
+    },
+    {
+      "episode": 18,
+      "reward": 29.046,
+      "movingAvg10Reward": 20.023,
+      "loss": null,
+      "meanMaxQ": 0.044,
+      "epsilon": 0.9137,
+      "bufferSize": 18,
+      "invalidAction": 0
+    },
+    {
+      "episode": 19,
+      "reward": 31.3,
+      "movingAvg10Reward": 19.595,
+      "loss": null,
+      "meanMaxQ": 0.039,
+      "epsilon": 0.9092,
+      "bufferSize": 19,
+      "invalidAction": 0
+    },
+    {
+      "episode": 20,
+      "reward": 16.076,
+      "movingAvg10Reward": 20.163,
+      "loss": null,
+      "meanMaxQ": 0.05,
+      "epsilon": 0.9046,
+      "bufferSize": 20,
+      "invalidAction": 0
+    },
+    {
+      "episode": 21,
+      "reward": 36.765,
+      "movingAvg10Reward": 20.006,
+      "loss": null,
+      "meanMaxQ": 0.052,
+      "epsilon": 0.9001,
+      "bufferSize": 21,
+      "invalidAction": 0
+    },
+    {
+      "episode": 22,
+      "reward": 9.27,
+      "movingAvg10Reward": 17.092,
+      "loss": null,
+      "meanMaxQ": 0.078,
+      "epsilon": 0.8956,
+      "bufferSize": 22,
+      "invalidAction": 0
+    },
+    {
+      "episode": 23,
+      "reward": 29.744,
+      "movingAvg10Reward": 19.263,
+      "loss": null,
+      "meanMaxQ": 0.073,
+      "epsilon": 0.8911,
+      "bufferSize": 23,
+      "invalidAction": 0
+    },
+    {
+      "episode": 24,
+      "reward": 39.092,
+      "movingAvg10Reward": 24.694,
+      "loss": null,
+      "meanMaxQ": 0.126,
+      "epsilon": 0.8867,
+      "bufferSize": 24,
+      "invalidAction": 0
+    },
+    {
+      "episode": 25,
+      "reward": 7.741,
+      "movingAvg10Reward": 22.432,
+      "loss": null,
+      "meanMaxQ": 0.033,
+      "epsilon": 0.8822,
+      "bufferSize": 25,
+      "invalidAction": 0
+    },
+    {
+      "episode": 26,
+      "reward": 17.165,
+      "movingAvg10Reward": 22.432,
+      "loss": null,
+      "meanMaxQ": 0.043,
+      "epsilon": 0.8778,
+      "bufferSize": 26,
+      "invalidAction": 0
+    },
+    {
+      "episode": 27,
+      "reward": 35.873,
+      "movingAvg10Reward": 25.207,
+      "loss": null,
+      "meanMaxQ": 0.048,
+      "epsilon": 0.8734,
+      "bufferSize": 27,
+      "invalidAction": 0
+    },
+    {
+      "episode": 28,
+      "reward": 28.978,
+      "movingAvg10Reward": 25.2,
+      "loss": null,
+      "meanMaxQ": 0.112,
+      "epsilon": 0.8691,
+      "bufferSize": 28,
+      "invalidAction": 0
+    },
+    {
+      "episode": 29,
+      "reward": 9.499,
+      "movingAvg10Reward": 23.02,
+      "loss": null,
+      "meanMaxQ": 0.12,
+      "epsilon": 0.8647,
+      "bufferSize": 29,
+      "invalidAction": 0
+    },
+    {
+      "episode": 30,
+      "reward": 10.094,
+      "movingAvg10Reward": 22.422,
+      "loss": null,
+      "meanMaxQ": 0.077,
+      "epsilon": 0.8604,
+      "bufferSize": 30,
+      "invalidAction": 0
+    },
+    {
+      "episode": 31,
+      "reward": 36.588,
+      "movingAvg10Reward": 22.404,
+      "loss": null,
+      "meanMaxQ": 0.037,
+      "epsilon": 0.8561,
+      "bufferSize": 31,
+      "invalidAction": 0
+    },
+    {
+      "episode": 32,
+      "reward": 27.705,
+      "movingAvg10Reward": 24.248,
+      "loss": 25.0405,
+      "meanMaxQ": 0.094,
+      "epsilon": 0.8518,
+      "bufferSize": 32,
+      "invalidAction": 0
+    },
+    {
+      "episode": 33,
+      "reward": 27.693,
+      "movingAvg10Reward": 24.043,
+      "loss": 25.8702,
+      "meanMaxQ": 0.191,
+      "epsilon": 0.8475,
+      "bufferSize": 33,
+      "invalidAction": 0
+    },
+    {
+      "episode": 34,
+      "reward": 30.472,
+      "movingAvg10Reward": 23.181,
+      "loss": 25.0269,
+      "meanMaxQ": 0.18,
+      "epsilon": 0.8433,
+      "bufferSize": 34,
+      "invalidAction": 0
+    },
+    {
+      "episode": 35,
+      "reward": 36.345,
+      "movingAvg10Reward": 26.041,
+      "loss": 23.046,
+      "meanMaxQ": 0.312,
+      "epsilon": 0.8391,
+      "bufferSize": 35,
+      "invalidAction": 0
+    },
+    {
+      "episode": 36,
+      "reward": 28.783,
+      "movingAvg10Reward": 27.203,
+      "loss": 22.4704,
+      "meanMaxQ": 0.284,
+      "epsilon": 0.8349,
+      "bufferSize": 36,
+      "invalidAction": 0
+    },
+    {
+      "episode": 37,
+      "reward": 39.265,
+      "movingAvg10Reward": 27.542,
+      "loss": 23.6902,
+      "meanMaxQ": 0.38,
+      "epsilon": 0.8307,
+      "bufferSize": 37,
+      "invalidAction": 0
+    },
+    {
+      "episode": 38,
+      "reward": 30.906,
+      "movingAvg10Reward": 27.735,
+      "loss": 27.0833,
+      "meanMaxQ": 0.292,
+      "epsilon": 0.8266,
+      "bufferSize": 38,
+      "invalidAction": 0
+    },
+    {
+      "episode": 39,
+      "reward": 28.745,
+      "movingAvg10Reward": 29.66,
+      "loss": 24.0622,
+      "meanMaxQ": 0.19,
+      "epsilon": 0.8224,
+      "bufferSize": 39,
+      "invalidAction": 0
+    },
+    {
+      "episode": 40,
+      "reward": 37.021,
+      "movingAvg10Reward": 32.352,
+      "loss": 24.3587,
+      "meanMaxQ": 0.321,
+      "epsilon": 0.8183,
+      "bufferSize": 40,
+      "invalidAction": 0
+    },
+    {
+      "episode": 41,
+      "reward": 30.195,
+      "movingAvg10Reward": 31.713,
+      "loss": 26.8749,
+      "meanMaxQ": 0.384,
+      "epsilon": 0.8142,
+      "bufferSize": 41,
+      "invalidAction": 0
+    },
+    {
+      "episode": 42,
+      "reward": 38.964,
+      "movingAvg10Reward": 32.839,
+      "loss": 26.9938,
+      "meanMaxQ": 0.436,
+      "epsilon": 0.8102,
+      "bufferSize": 42,
+      "invalidAction": 0
+    },
+    {
+      "episode": 43,
+      "reward": 35.396,
+      "movingAvg10Reward": 33.609,
+      "loss": 25.7064,
+      "meanMaxQ": 0.547,
+      "epsilon": 0.8061,
+      "bufferSize": 43,
+      "invalidAction": 0
+    },
+    {
+      "episode": 44,
+      "reward": 38.301,
+      "movingAvg10Reward": 34.392,
+      "loss": 26.9155,
+      "meanMaxQ": 0.545,
+      "epsilon": 0.8021,
+      "bufferSize": 44,
+      "invalidAction": 0
+    },
+    {
+      "episode": 45,
+      "reward": 16.833,
+      "movingAvg10Reward": 32.441,
+      "loss": 26.897,
+      "meanMaxQ": 0.64,
+      "epsilon": 0.7981,
+      "bufferSize": 45,
+      "invalidAction": 0
+    },
+    {
+      "episode": 46,
+      "reward": 16.709,
+      "movingAvg10Reward": 31.233,
+      "loss": 28.8785,
+      "meanMaxQ": 0.609,
+      "epsilon": 0.7941,
+      "bufferSize": 46,
+      "invalidAction": 0
+    },
+    {
+      "episode": 47,
+      "reward": 28.655,
+      "movingAvg10Reward": 30.173,
+      "loss": 27.4173,
+      "meanMaxQ": 1.029,
+      "epsilon": 0.7901,
+      "bufferSize": 47,
+      "invalidAction": 0
+    },
+    {
+      "episode": 48,
+      "reward": 36.447,
+      "movingAvg10Reward": 30.727,
+      "loss": 28.5683,
+      "meanMaxQ": 0.93,
+      "epsilon": 0.7862,
+      "bufferSize": 48,
+      "invalidAction": 0
+    },
+    {
+      "episode": 49,
+      "reward": 39.233,
+      "movingAvg10Reward": 31.775,
+      "loss": 28.026,
+      "meanMaxQ": 1.056,
+      "epsilon": 0.7822,
+      "bufferSize": 49,
+      "invalidAction": 0
+    },
+    {
+      "episode": 50,
+      "reward": 15.642,
+      "movingAvg10Reward": 29.637,
+      "loss": 26.9275,
+      "meanMaxQ": 0.964,
+      "epsilon": 0.7783,
+      "bufferSize": 50,
+      "invalidAction": 0
+    },
+    {
+      "episode": 51,
+      "reward": 28.077,
+      "movingAvg10Reward": 29.426,
+      "loss": 28.0144,
+      "meanMaxQ": 1.358,
+      "epsilon": 0.7744,
+      "bufferSize": 51,
+      "invalidAction": 0
+    },
+    {
+      "episode": 52,
+      "reward": 36.089,
+      "movingAvg10Reward": 29.138,
+      "loss": 27.5053,
+      "meanMaxQ": 1.303,
+      "epsilon": 0.7705,
+      "bufferSize": 52,
+      "invalidAction": 0
+    },
+    {
+      "episode": 53,
+      "reward": 29.18,
+      "movingAvg10Reward": 28.517,
+      "loss": 27.8874,
+      "meanMaxQ": 0.907,
+      "epsilon": 0.7667,
+      "bufferSize": 53,
+      "invalidAction": 0
+    },
+    {
+      "episode": 54,
+      "reward": 38.097,
+      "movingAvg10Reward": 28.496,
+      "loss": 25.3754,
+      "meanMaxQ": 1.1,
+      "epsilon": 0.7629,
+      "bufferSize": 54,
+      "invalidAction": 0
+    },
+    {
+      "episode": 55,
+      "reward": 28.417,
+      "movingAvg10Reward": 29.655,
+      "loss": 25.32,
+      "meanMaxQ": 1.135,
+      "epsilon": 0.759,
+      "bufferSize": 55,
+      "invalidAction": 0
+    },
+    {
+      "episode": 56,
+      "reward": 9.083,
+      "movingAvg10Reward": 28.892,
+      "loss": 26.9249,
+      "meanMaxQ": 1.703,
+      "epsilon": 0.7553,
+      "bufferSize": 56,
+      "invalidAction": 0
+    },
+    {
+      "episode": 57,
+      "reward": 36.175,
+      "movingAvg10Reward": 29.644,
+      "loss": 24.3508,
+      "meanMaxQ": 1.28,
+      "epsilon": 0.7515,
+      "bufferSize": 57,
+      "invalidAction": 0
+    },
+    {
+      "episode": 58,
+      "reward": 36.289,
+      "movingAvg10Reward": 29.628,
+      "loss": 29.1819,
+      "meanMaxQ": 1.665,
+      "epsilon": 0.7477,
+      "bufferSize": 58,
+      "invalidAction": 0
+    },
+    {
+      "episode": 59,
+      "reward": 29.385,
+      "movingAvg10Reward": 28.643,
+      "loss": 27.1819,
+      "meanMaxQ": 1.479,
+      "epsilon": 0.744,
+      "bufferSize": 59,
+      "invalidAction": 0
+    },
+    {
+      "episode": 60,
+      "reward": 36.072,
+      "movingAvg10Reward": 30.686,
+      "loss": 24.4609,
+      "meanMaxQ": 1.589,
+      "epsilon": 0.7403,
+      "bufferSize": 60,
+      "invalidAction": 0
+    },
+    {
+      "episode": 61,
+      "reward": 36.051,
+      "movingAvg10Reward": 31.484,
+      "loss": 23.8949,
+      "meanMaxQ": 1.766,
+      "epsilon": 0.7366,
+      "bufferSize": 61,
+      "invalidAction": 0
+    },
+    {
+      "episode": 62,
+      "reward": 8.508,
+      "movingAvg10Reward": 28.726,
+      "loss": 26.4425,
+      "meanMaxQ": 1.46,
+      "epsilon": 0.7329,
+      "bufferSize": 62,
+      "invalidAction": 0
+    },
+    {
+      "episode": 63,
+      "reward": 29.444,
+      "movingAvg10Reward": 28.752,
+      "loss": 23.1617,
+      "meanMaxQ": 1.577,
+      "epsilon": 0.7292,
+      "bufferSize": 63,
+      "invalidAction": 0
+    },
+    {
+      "episode": 64,
+      "reward": 35.897,
+      "movingAvg10Reward": 28.532,
+      "loss": 25.6614,
+      "meanMaxQ": 1.899,
+      "epsilon": 0.7256,
+      "bufferSize": 64,
+      "invalidAction": 0
+    },
+    {
+      "episode": 65,
+      "reward": 10.682,
+      "movingAvg10Reward": 26.759,
+      "loss": 29.1929,
+      "meanMaxQ": 2.385,
+      "epsilon": 0.7219,
+      "bufferSize": 65,
+      "invalidAction": 0
+    },
+    {
+      "episode": 66,
+      "reward": 36.879,
+      "movingAvg10Reward": 29.538,
+      "loss": 23.4143,
+      "meanMaxQ": 3.122,
+      "epsilon": 0.7183,
+      "bufferSize": 66,
+      "invalidAction": 0
+    },
+    {
+      "episode": 67,
+      "reward": 39.048,
+      "movingAvg10Reward": 29.825,
+      "loss": 24.3708,
+      "meanMaxQ": 2.183,
+      "epsilon": 0.7147,
+      "bufferSize": 67,
+      "invalidAction": 0
+    },
+    {
+      "episode": 68,
+      "reward": -3.137,
+      "movingAvg10Reward": 25.883,
+      "loss": 25.5291,
+      "meanMaxQ": 2.718,
+      "epsilon": 0.7112,
+      "bufferSize": 68,
+      "invalidAction": 0
+    },
+    {
+      "episode": 69,
+      "reward": 29.316,
+      "movingAvg10Reward": 25.876,
+      "loss": 26.2457,
+      "meanMaxQ": 2.661,
+      "epsilon": 0.7076,
+      "bufferSize": 69,
+      "invalidAction": 0
+    },
+    {
+      "episode": 70,
+      "reward": 31.026,
+      "movingAvg10Reward": 25.371,
+      "loss": 27.8754,
+      "meanMaxQ": 3.053,
+      "epsilon": 0.7041,
+      "bufferSize": 70,
+      "invalidAction": 0
+    },
+    {
+      "episode": 71,
+      "reward": 9.152,
+      "movingAvg10Reward": 22.681,
+      "loss": 23.0673,
+      "meanMaxQ": 1.774,
+      "epsilon": 0.7005,
+      "bufferSize": 71,
+      "invalidAction": 0
+    },
+    {
+      "episode": 72,
+      "reward": 37.678,
+      "movingAvg10Reward": 25.598,
+      "loss": 24.7659,
+      "meanMaxQ": 3.364,
+      "epsilon": 0.697,
+      "bufferSize": 72,
+      "invalidAction": 0
+    },
+    {
+      "episode": 73,
+      "reward": 17.948,
+      "movingAvg10Reward": 24.449,
+      "loss": 26.8187,
+      "meanMaxQ": 4.064,
+      "epsilon": 0.6936,
+      "bufferSize": 73,
+      "invalidAction": 0
+    },
+    {
+      "episode": 74,
+      "reward": 37.003,
+      "movingAvg10Reward": 24.56,
+      "loss": 22.9132,
+      "meanMaxQ": 3.24,
+      "epsilon": 0.6901,
+      "bufferSize": 74,
+      "invalidAction": 0
+    },
+    {
+      "episode": 75,
+      "reward": 31.072,
+      "movingAvg10Reward": 26.599,
+      "loss": 25.1264,
+      "meanMaxQ": 4.214,
+      "epsilon": 0.6866,
+      "bufferSize": 75,
+      "invalidAction": 0
+    },
+    {
+      "episode": 76,
+      "reward": 31.017,
+      "movingAvg10Reward": 26.012,
+      "loss": 24.7499,
+      "meanMaxQ": 4.228,
+      "epsilon": 0.6832,
+      "bufferSize": 76,
+      "invalidAction": 0
+    },
+    {
+      "episode": 77,
+      "reward": 38.942,
+      "movingAvg10Reward": 26.002,
+      "loss": 24.3084,
+      "meanMaxQ": 4.939,
+      "epsilon": 0.6798,
+      "bufferSize": 77,
+      "invalidAction": 0
+    },
+    {
+      "episode": 78,
+      "reward": 38.055,
+      "movingAvg10Reward": 30.121,
+      "loss": 21.6249,
+      "meanMaxQ": 4.062,
+      "epsilon": 0.6764,
+      "bufferSize": 78,
+      "invalidAction": 0
+    },
+    {
+      "episode": 79,
+      "reward": 38.545,
+      "movingAvg10Reward": 31.044,
+      "loss": 23.9984,
+      "meanMaxQ": 4.7,
+      "epsilon": 0.673,
+      "bufferSize": 79,
+      "invalidAction": 0
+    },
+    {
+      "episode": 80,
+      "reward": 28.807,
+      "movingAvg10Reward": 30.822,
+      "loss": 22.9313,
+      "meanMaxQ": 4.107,
+      "epsilon": 0.6696,
+      "bufferSize": 80,
+      "invalidAction": 0
+    },
+    {
+      "episode": 81,
+      "reward": 38.586,
+      "movingAvg10Reward": 33.765,
+      "loss": 25.057,
+      "meanMaxQ": 5.726,
+      "epsilon": 0.6663,
+      "bufferSize": 81,
+      "invalidAction": 0
+    },
+    {
+      "episode": 82,
+      "reward": 29.743,
+      "movingAvg10Reward": 32.972,
+      "loss": 21.0204,
+      "meanMaxQ": 3.399,
+      "epsilon": 0.663,
+      "bufferSize": 82,
+      "invalidAction": 0
+    },
+    {
+      "episode": 83,
+      "reward": 35.393,
+      "movingAvg10Reward": 34.716,
+      "loss": 21.6359,
+      "meanMaxQ": 5.951,
+      "epsilon": 0.6597,
+      "bufferSize": 83,
+      "invalidAction": 0
+    },
+    {
+      "episode": 84,
+      "reward": 37.943,
+      "movingAvg10Reward": 34.81,
+      "loss": 22.501,
+      "meanMaxQ": 4.465,
+      "epsilon": 0.6564,
+      "bufferSize": 84,
+      "invalidAction": 0
+    },
+    {
+      "episode": 85,
+      "reward": 37.466,
+      "movingAvg10Reward": 35.45,
+      "loss": 22.7923,
+      "meanMaxQ": 5.414,
+      "epsilon": 0.6531,
+      "bufferSize": 85,
+      "invalidAction": 0
+    },
+    {
+      "episode": 86,
+      "reward": 29.055,
+      "movingAvg10Reward": 35.254,
+      "loss": 22.9395,
+      "meanMaxQ": 6.274,
+      "epsilon": 0.6498,
+      "bufferSize": 86,
+      "invalidAction": 0
+    },
+    {
+      "episode": 87,
+      "reward": 37.037,
+      "movingAvg10Reward": 35.063,
+      "loss": 23.856,
+      "meanMaxQ": 5.731,
+      "epsilon": 0.6466,
+      "bufferSize": 87,
+      "invalidAction": 0
+    },
+    {
+      "episode": 88,
+      "reward": 28.027,
+      "movingAvg10Reward": 34.06,
+      "loss": 21.0698,
+      "meanMaxQ": 4.603,
+      "epsilon": 0.6433,
+      "bufferSize": 88,
+      "invalidAction": 0
+    },
+    {
+      "episode": 89,
+      "reward": 30.891,
+      "movingAvg10Reward": 33.295,
+      "loss": 22.7616,
+      "meanMaxQ": 5.421,
+      "epsilon": 0.6401,
+      "bufferSize": 89,
+      "invalidAction": 0
+    },
+    {
+      "episode": 90,
+      "reward": 36.26,
+      "movingAvg10Reward": 34.04,
+      "loss": 19.886,
+      "meanMaxQ": 5.311,
+      "epsilon": 0.6369,
+      "bufferSize": 90,
+      "invalidAction": 0
+    },
+    {
+      "episode": 91,
+      "reward": 37.894,
+      "movingAvg10Reward": 33.971,
+      "loss": 21.0244,
+      "meanMaxQ": 7.586,
+      "epsilon": 0.6337,
+      "bufferSize": 91,
+      "invalidAction": 0
+    },
+    {
+      "episode": 92,
+      "reward": 28.434,
+      "movingAvg10Reward": 33.84,
+      "loss": 20.5334,
+      "meanMaxQ": 7.843,
+      "epsilon": 0.6306,
+      "bufferSize": 92,
+      "invalidAction": 0
+    },
+    {
+      "episode": 93,
+      "reward": 28.425,
+      "movingAvg10Reward": 33.143,
+      "loss": 21.6425,
+      "meanMaxQ": 8.723,
+      "epsilon": 0.6274,
+      "bufferSize": 93,
+      "invalidAction": 0
+    },
+    {
+      "episode": 94,
+      "reward": 30.512,
+      "movingAvg10Reward": 32.4,
+      "loss": 21.3129,
+      "meanMaxQ": 7.289,
+      "epsilon": 0.6243,
+      "bufferSize": 94,
+      "invalidAction": 0
+    },
+    {
+      "episode": 95,
+      "reward": 36.66,
+      "movingAvg10Reward": 32.319,
+      "loss": 20.5629,
+      "meanMaxQ": 8.954,
+      "epsilon": 0.6211,
+      "bufferSize": 95,
+      "invalidAction": 0
+    },
+    {
+      "episode": 96,
+      "reward": 10.636,
+      "movingAvg10Reward": 30.478,
+      "loss": 19.2184,
+      "meanMaxQ": 9.463,
+      "epsilon": 0.618,
+      "bufferSize": 96,
+      "invalidAction": 0
+    },
+    {
+      "episode": 97,
+      "reward": 37.999,
+      "movingAvg10Reward": 30.574,
+      "loss": 21.4452,
+      "meanMaxQ": 7.378,
+      "epsilon": 0.6149,
+      "bufferSize": 97,
+      "invalidAction": 0
+    },
+    {
+      "episode": 98,
+      "reward": 36.146,
+      "movingAvg10Reward": 31.386,
+      "loss": 19.5624,
+      "meanMaxQ": 7.503,
+      "epsilon": 0.6119,
+      "bufferSize": 98,
+      "invalidAction": 0
+    },
+    {
+      "episode": 99,
+      "reward": 8.234,
+      "movingAvg10Reward": 29.12,
+      "loss": 21.2987,
+      "meanMaxQ": 8.761,
+      "epsilon": 0.6088,
+      "bufferSize": 99,
+      "invalidAction": 0
+    },
+    {
+      "episode": 100,
+      "reward": -16.112,
+      "movingAvg10Reward": 23.883,
+      "loss": 20.3082,
+      "meanMaxQ": 7.747,
+      "epsilon": 0.6058,
+      "bufferSize": 100,
+      "invalidAction": 0
+    },
+    {
+      "episode": 101,
+      "reward": 30.015,
+      "movingAvg10Reward": 23.095,
+      "loss": 18.0923,
+      "meanMaxQ": 11.388,
+      "epsilon": 0.6027,
+      "bufferSize": 101,
+      "invalidAction": 0
+    },
+    {
+      "episode": 102,
+      "reward": 16.43,
+      "movingAvg10Reward": 21.895,
+      "loss": 16.3925,
+      "meanMaxQ": 8.481,
+      "epsilon": 0.5997,
+      "bufferSize": 102,
+      "invalidAction": 0
+    },
+    {
+      "episode": 103,
+      "reward": 7.938,
+      "movingAvg10Reward": 19.846,
+      "loss": 18.5659,
+      "meanMaxQ": 11.065,
+      "epsilon": 0.5967,
+      "bufferSize": 103,
+      "invalidAction": 0
+    },
+    {
+      "episode": 104,
+      "reward": 28.471,
+      "movingAvg10Reward": 19.642,
+      "loss": 19.0084,
+      "meanMaxQ": 11.194,
+      "epsilon": 0.5937,
+      "bufferSize": 104,
+      "invalidAction": 0
+    },
+    {
+      "episode": 105,
+      "reward": 31.214,
+      "movingAvg10Reward": 19.097,
+      "loss": 17.3518,
+      "meanMaxQ": 12.242,
+      "epsilon": 0.5908,
+      "bufferSize": 105,
+      "invalidAction": 0
+    },
+    {
+      "episode": 106,
+      "reward": 18.571,
+      "movingAvg10Reward": 19.891,
+      "loss": 17.2348,
+      "meanMaxQ": 13.938,
+      "epsilon": 0.5878,
+      "bufferSize": 106,
+      "invalidAction": 0
+    },
+    {
+      "episode": 107,
+      "reward": 37.245,
+      "movingAvg10Reward": 19.815,
+      "loss": 16.1826,
+      "meanMaxQ": 15.464,
+      "epsilon": 0.5849,
+      "bufferSize": 107,
+      "invalidAction": 0
+    },
+    {
+      "episode": 108,
+      "reward": 9.182,
+      "movingAvg10Reward": 17.119,
+      "loss": 14.0928,
+      "meanMaxQ": 12.88,
+      "epsilon": 0.582,
+      "bufferSize": 108,
+      "invalidAction": 0
+    },
+    {
+      "episode": 109,
+      "reward": 27.702,
+      "movingAvg10Reward": 19.066,
+      "loss": 15.6522,
+      "meanMaxQ": 13.153,
+      "epsilon": 0.579,
+      "bufferSize": 109,
+      "invalidAction": 0
+    },
+    {
+      "episode": 110,
+      "reward": 37.326,
+      "movingAvg10Reward": 24.409,
+      "loss": 17.4408,
+      "meanMaxQ": 14.557,
+      "epsilon": 0.5762,
+      "bufferSize": 110,
+      "invalidAction": 0
+    },
+    {
+      "episode": 111,
+      "reward": 10.854,
+      "movingAvg10Reward": 22.493,
+      "loss": 13.5811,
+      "meanMaxQ": 11.14,
+      "epsilon": 0.5733,
+      "bufferSize": 111,
+      "invalidAction": 0
+    },
+    {
+      "episode": 112,
+      "reward": 15.332,
+      "movingAvg10Reward": 22.383,
+      "loss": 12.5151,
+      "meanMaxQ": 12.846,
+      "epsilon": 0.5704,
+      "bufferSize": 112,
+      "invalidAction": 0
+    },
+    {
+      "episode": 113,
+      "reward": 37.4,
+      "movingAvg10Reward": 25.33,
+      "loss": 11.6492,
+      "meanMaxQ": 16.868,
+      "epsilon": 0.5676,
+      "bufferSize": 113,
+      "invalidAction": 0
+    },
+    {
+      "episode": 114,
+      "reward": 27.927,
+      "movingAvg10Reward": 25.275,
+      "loss": 12.1247,
+      "meanMaxQ": 18.297,
+      "epsilon": 0.5647,
+      "bufferSize": 114,
+      "invalidAction": 0
+    },
+    {
+      "episode": 115,
+      "reward": -23.163,
+      "movingAvg10Reward": 19.838,
+      "loss": 16.0932,
+      "meanMaxQ": 13.587,
+      "epsilon": 0.5619,
+      "bufferSize": 115,
+      "invalidAction": 0
+    },
+    {
+      "episode": 116,
+      "reward": 8.994,
+      "movingAvg10Reward": 18.88,
+      "loss": 12.8839,
+      "meanMaxQ": 16.449,
+      "epsilon": 0.5591,
+      "bufferSize": 116,
+      "invalidAction": 0
+    },
+    {
+      "episode": 117,
+      "reward": 37.712,
+      "movingAvg10Reward": 18.927,
+      "loss": 13.9793,
+      "meanMaxQ": 16.966,
+      "epsilon": 0.5563,
+      "bufferSize": 117,
+      "invalidAction": 0
+    },
+    {
+      "episode": 118,
+      "reward": 29.865,
+      "movingAvg10Reward": 20.995,
+      "loss": 13.8526,
+      "meanMaxQ": 20.443,
+      "epsilon": 0.5535,
+      "bufferSize": 118,
+      "invalidAction": 0
+    },
+    {
+      "episode": 119,
+      "reward": 29.898,
+      "movingAvg10Reward": 21.215,
+      "loss": 11.4955,
+      "meanMaxQ": 21.992,
+      "epsilon": 0.5507,
+      "bufferSize": 119,
+      "invalidAction": 0
+    },
+    {
+      "episode": 120,
+      "reward": 27.623,
+      "movingAvg10Reward": 20.244,
+      "loss": 10.7135,
+      "meanMaxQ": 17.699,
+      "epsilon": 0.548,
+      "bufferSize": 120,
+      "invalidAction": 0
+    },
+    {
+      "episode": 121,
+      "reward": 35.585,
+      "movingAvg10Reward": 22.717,
+      "loss": 10.4526,
+      "meanMaxQ": 27.872,
+      "epsilon": 0.5452,
+      "bufferSize": 121,
+      "invalidAction": 0
+    },
+    {
+      "episode": 122,
+      "reward": 30.984,
+      "movingAvg10Reward": 24.283,
+      "loss": 9.8979,
+      "meanMaxQ": 18.639,
+      "epsilon": 0.5425,
+      "bufferSize": 122,
+      "invalidAction": 0
+    },
+    {
+      "episode": 123,
+      "reward": 3.114,
+      "movingAvg10Reward": 20.854,
+      "loss": 11.1442,
+      "meanMaxQ": 26.947,
+      "epsilon": 0.5398,
+      "bufferSize": 123,
+      "invalidAction": 0
+    },
+    {
+      "episode": 124,
+      "reward": 28.635,
+      "movingAvg10Reward": 20.925,
+      "loss": 9.6809,
+      "meanMaxQ": 18.69,
+      "epsilon": 0.5371,
+      "bufferSize": 124,
+      "invalidAction": 0
+    },
+    {
+      "episode": 125,
+      "reward": 31.278,
+      "movingAvg10Reward": 26.369,
+      "loss": 11.3249,
+      "meanMaxQ": 16.001,
+      "epsilon": 0.5344,
+      "bufferSize": 125,
+      "invalidAction": 0
+    },
+    {
+      "episode": 126,
+      "reward": 38.525,
+      "movingAvg10Reward": 29.322,
+      "loss": 9.4604,
+      "meanMaxQ": 21.17,
+      "epsilon": 0.5318,
+      "bufferSize": 126,
+      "invalidAction": 0
+    },
+    {
+      "episode": 127,
+      "reward": 27.959,
+      "movingAvg10Reward": 28.347,
+      "loss": 9.4344,
+      "meanMaxQ": 19.311,
+      "epsilon": 0.5291,
+      "bufferSize": 127,
+      "invalidAction": 0
+    },
+    {
+      "episode": 128,
+      "reward": 36.074,
+      "movingAvg10Reward": 28.968,
+      "loss": 9.2389,
+      "meanMaxQ": 22.569,
+      "epsilon": 0.5264,
+      "bufferSize": 128,
+      "invalidAction": 0
+    },
+    {
+      "episode": 129,
+      "reward": 38.423,
+      "movingAvg10Reward": 29.82,
+      "loss": 8.8076,
+      "meanMaxQ": 25.321,
+      "epsilon": 0.5238,
+      "bufferSize": 129,
+      "invalidAction": 0
+    },
+    {
+      "episode": 130,
+      "reward": 36.74,
+      "movingAvg10Reward": 30.732,
+      "loss": 7.7654,
+      "meanMaxQ": 25.382,
+      "epsilon": 0.5212,
+      "bufferSize": 130,
+      "invalidAction": 0
+    },
+    {
+      "episode": 131,
+      "reward": 16.187,
+      "movingAvg10Reward": 28.792,
+      "loss": 10.0108,
+      "meanMaxQ": 24.925,
+      "epsilon": 0.5186,
+      "bufferSize": 131,
+      "invalidAction": 0
+    },
+    {
+      "episode": 132,
+      "reward": 16.97,
+      "movingAvg10Reward": 27.39,
+      "loss": 8.3984,
+      "meanMaxQ": 23.252,
+      "epsilon": 0.516,
+      "bufferSize": 132,
+      "invalidAction": 0
+    },
+    {
+      "episode": 133,
+      "reward": 27.515,
+      "movingAvg10Reward": 29.831,
+      "loss": 8.2395,
+      "meanMaxQ": 34.227,
+      "epsilon": 0.5134,
+      "bufferSize": 133,
+      "invalidAction": 0
+    },
+    {
+      "episode": 134,
+      "reward": 36.4,
+      "movingAvg10Reward": 30.607,
+      "loss": 6.8534,
+      "meanMaxQ": 32.034,
+      "epsilon": 0.5108,
+      "bufferSize": 134,
+      "invalidAction": 0
+    },
+    {
+      "episode": 135,
+      "reward": 37.076,
+      "movingAvg10Reward": 31.187,
+      "loss": 7.0633,
+      "meanMaxQ": 32.074,
+      "epsilon": 0.5083,
+      "bufferSize": 135,
+      "invalidAction": 0
+    },
+    {
+      "episode": 136,
+      "reward": 17.198,
+      "movingAvg10Reward": 29.054,
+      "loss": 6.1628,
+      "meanMaxQ": 29.278,
+      "epsilon": 0.5058,
+      "bufferSize": 136,
+      "invalidAction": 0
+    },
+    {
+      "episode": 137,
+      "reward": 29.288,
+      "movingAvg10Reward": 29.187,
+      "loss": 6.199,
+      "meanMaxQ": 37.641,
+      "epsilon": 0.5032,
+      "bufferSize": 137,
+      "invalidAction": 0
+    },
+    {
+      "episode": 138,
+      "reward": 36.315,
+      "movingAvg10Reward": 29.211,
+      "loss": 8.159,
+      "meanMaxQ": 36.076,
+      "epsilon": 0.5007,
+      "bufferSize": 138,
+      "invalidAction": 0
+    },
+    {
+      "episode": 139,
+      "reward": 31.003,
+      "movingAvg10Reward": 28.469,
+      "loss": 7.428,
+      "meanMaxQ": 25.979,
+      "epsilon": 0.4982,
+      "bufferSize": 139,
+      "invalidAction": 0
+    },
+    {
+      "episode": 140,
+      "reward": 39.29,
+      "movingAvg10Reward": 28.724,
+      "loss": 5.8196,
+      "meanMaxQ": 29.013,
+      "epsilon": 0.4957,
+      "bufferSize": 140,
+      "invalidAction": 0
+    },
+    {
+      "episode": 141,
+      "reward": 28.536,
+      "movingAvg10Reward": 29.959,
+      "loss": 7.1314,
+      "meanMaxQ": 29.113,
+      "epsilon": 0.4932,
+      "bufferSize": 141,
+      "invalidAction": 0
+    },
+    {
+      "episode": 142,
+      "reward": 8.988,
+      "movingAvg10Reward": 29.161,
+      "loss": 6.5203,
+      "meanMaxQ": 35.679,
+      "epsilon": 0.4908,
+      "bufferSize": 142,
+      "invalidAction": 0
+    },
+    {
+      "episode": 143,
+      "reward": 35.698,
+      "movingAvg10Reward": 29.979,
+      "loss": 7.4088,
+      "meanMaxQ": 30.259,
+      "epsilon": 0.4883,
+      "bufferSize": 143,
+      "invalidAction": 0
+    },
+    {
+      "episode": 144,
+      "reward": 37.965,
+      "movingAvg10Reward": 30.136,
+      "loss": 6.37,
+      "meanMaxQ": 36.863,
+      "epsilon": 0.4859,
+      "bufferSize": 144,
+      "invalidAction": 0
+    },
+    {
+      "episode": 145,
+      "reward": 30.525,
+      "movingAvg10Reward": 29.481,
+      "loss": 7.985,
+      "meanMaxQ": 32.092,
+      "epsilon": 0.4834,
+      "bufferSize": 145,
+      "invalidAction": 0
+    },
+    {
+      "episode": 146,
+      "reward": 38.284,
+      "movingAvg10Reward": 31.589,
+      "loss": 7.7693,
+      "meanMaxQ": 34.606,
+      "epsilon": 0.481,
+      "bufferSize": 146,
+      "invalidAction": 0
+    },
+    {
+      "episode": 147,
+      "reward": 37.481,
+      "movingAvg10Reward": 32.409,
+      "loss": 6.2246,
+      "meanMaxQ": 34.442,
+      "epsilon": 0.4786,
+      "bufferSize": 147,
+      "invalidAction": 0
+    },
+    {
+      "episode": 148,
+      "reward": 9.732,
+      "movingAvg10Reward": 29.75,
+      "loss": 7.2261,
+      "meanMaxQ": 24.026,
+      "epsilon": 0.4762,
+      "bufferSize": 148,
+      "invalidAction": 0
+    },
+    {
+      "episode": 149,
+      "reward": 29.762,
+      "movingAvg10Reward": 29.626,
+      "loss": 9.5666,
+      "meanMaxQ": 27.003,
+      "epsilon": 0.4738,
+      "bufferSize": 149,
+      "invalidAction": 0
+    },
+    {
+      "episode": 150,
+      "reward": 37.275,
+      "movingAvg10Reward": 29.425,
+      "loss": 6.7162,
+      "meanMaxQ": 32.41,
+      "epsilon": 0.4715,
+      "bufferSize": 150,
+      "invalidAction": 0
+    }
+  ]
+}

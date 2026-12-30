@@ -1,0 +1,85 @@
+Route,Route Label,Viewport,Width (px),Height (px),Document scrollWidth (px),Window innerWidth (px),Overflow (px),Status
+/,Public Landing Page,Desktop 1920,1920,1080,1920,1920,0,PASS
+/,Public Landing Page,Laptop 1440,1440,900,1440,1440,0,PASS
+/,Public Landing Page,Compact Laptop 1280,1280,800,1280,1280,0,PASS
+/,Public Landing Page,Small Laptop 1024,1024,768,1024,1024,0,PASS
+/,Public Landing Page,Tablet 768,768,1024,768,768,0,PASS
+/,Public Landing Page,Mobile 390,390,844,390,390,0,PASS
+/,Public Landing Page,Small Mobile 360,360,800,360,360,0,PASS
+/login,Login Page,Desktop 1920,1920,1080,1920,1920,0,PASS
+/login,Login Page,Laptop 1440,1440,900,1440,1440,0,PASS
+/login,Login Page,Compact Laptop 1280,1280,800,1280,1280,0,PASS
+/login,Login Page,Small Laptop 1024,1024,768,1024,1024,0,PASS
+/login,Login Page,Tablet 768,768,1024,768,768,0,PASS
+/login,Login Page,Mobile 390,390,844,390,390,0,PASS
+/login,Login Page,Small Mobile 360,360,800,360,360,0,PASS
+/register,Register Page,Desktop 1920,1920,1080,1920,1920,0,PASS
+/register,Register Page,Laptop 1440,1440,900,1440,1440,0,PASS
+/register,Register Page,Compact Laptop 1280,1280,800,1280,1280,0,PASS
+/register,Register Page,Small Laptop 1024,1024,768,1024,1024,0,PASS
+/register,Register Page,Tablet 768,768,1024,768,768,0,PASS
+/register,Register Page,Mobile 390,390,844,390,390,0,PASS
+/register,Register Page,Small Mobile 360,360,800,360,360,0,PASS
+/,Citizen Home,Desktop 1920,1920,1080,1920,1920,0,PASS
+/,Citizen Home,Laptop 1440,1440,900,1440,1440,0,PASS
+/,Citizen Home,Compact Laptop 1280,1280,800,1280,1280,0,PASS
+/,Citizen Home,Small Laptop 1024,1024,768,1024,1024,0,PASS
+/,Citizen Home,Tablet 768,768,1024,768,768,0,PASS
+/,Citizen Home,Mobile 390,390,844,390,390,0,PASS
+/,Citizen Home,Small Mobile 360,360,800,360,360,0,PASS
+/issues,Citizen My Issues,Desktop 1920,1920,1080,1920,1920,0,PASS
+/issues,Citizen My Issues,Laptop 1440,1440,900,1440,1440,0,PASS
+/issues,Citizen My Issues,Compact Laptop 1280,1280,800,1280,1280,0,PASS
+/issues,Citizen My Issues,Small Laptop 1024,1024,768,1024,1024,0,PASS
+/issues,Citizen My Issues,Tablet 768,768,1024,768,768,0,PASS
+/issues,Citizen My Issues,Mobile 390,390,844,390,390,0,PASS
+/issues,Citizen My Issues,Small Mobile 360,360,800,360,360,0,PASS
+/notifications,Citizen Notifications,Desktop 1920,1920,1080,1920,1920,0,PASS
+/notifications,Citizen Notifications,Laptop 1440,1440,900,1440,1440,0,PASS
+/notifications,Citizen Notifications,Compact Laptop 1280,1280,800,1280,1280,0,PASS
+/notifications,Citizen Notifications,Small Laptop 1024,1024,768,1024,1024,0,PASS
+/notifications,Citizen Notifications,Tablet 768,768,1024,768,768,0,PASS
+/notifications,Citizen Notifications,Mobile 390,390,844,390,390,0,PASS
+/notifications,Citizen Notifications,Small Mobile 360,360,800,360,360,0,PASS
+/admin,Admin Command Center,Desktop 1920,1920,1080,1920,1920,0,PASS
+/admin,Admin Command Center,Laptop 1440,1440,900,1440,1440,0,PASS
+/admin,Admin Command Center,Compact Laptop 1280,1280,800,1280,1280,0,PASS
+/admin,Admin Command Center,Small Laptop 1024,1024,768,1024,1024,0,PASS
+/admin,Admin Command Center,Tablet 768,768,1024,768,768,0,PASS
+/admin,Admin Command Center,Mobile 390,390,844,390,390,0,PASS
+/admin,Admin Command Center,Small Mobile 360,360,800,360,360,0,PASS
+/admin/intelligence,Admin Intelligence Center,Desktop 1920,1920,1080,1920,1920,0,PASS
+/admin/intelligence,Admin Intelligence Center,Laptop 1440,1440,900,1440,1440,0,PASS
+/admin/intelligence,Admin Intelligence Center,Compact Laptop 1280,1280,800,1280,1280,0,PASS
+/admin/intelligence,Admin Intelligence Center,Small Laptop 1024,1024,768,1024,1024,0,PASS
+/admin/intelligence,Admin Intelligence Center,Tablet 768,768,1024,768,768,0,PASS
+/admin/intelligence,Admin Intelligence Center,Mobile 390,390,844,390,390,0,PASS
+/admin/intelligence,Admin Intelligence Center,Small Mobile 360,360,800,360,360,0,PASS
+/admin/ai-analyst,Admin AI Analyst,Desktop 1920,1920,1080,1920,1920,0,PASS
+/admin/ai-analyst,Admin AI Analyst,Laptop 1440,1440,900,1440,1440,0,PASS
+/admin/ai-analyst,Admin AI Analyst,Compact Laptop 1280,1280,800,1280,1280,0,PASS
+/admin/ai-analyst,Admin AI Analyst,Small Laptop 1024,1024,768,1024,1024,0,PASS
+/admin/ai-analyst,Admin AI Analyst,Tablet 768,768,1024,768,768,0,PASS
+/admin/ai-analyst,Admin AI Analyst,Mobile 390,390,844,390,390,0,PASS
+/admin/ai-analyst,Admin AI Analyst,Small Mobile 360,360,800,360,360,0,PASS
+/worker,Worker Dashboard,Desktop 1920,1920,1080,1920,1920,0,PASS
+/worker,Worker Dashboard,Laptop 1440,1440,900,1440,1440,0,PASS
+/worker,Worker Dashboard,Compact Laptop 1280,1280,800,1280,1280,0,PASS
+/worker,Worker Dashboard,Small Laptop 1024,1024,768,1024,1024,0,PASS
+/worker,Worker Dashboard,Tablet 768,768,1024,768,768,0,PASS
+/worker,Worker Dashboard,Mobile 390,390,844,390,390,0,PASS
+/worker,Worker Dashboard,Small Mobile 360,360,800,360,360,0,PASS
+/worker/tasks,Worker My Tasks,Desktop 1920,1920,1080,1920,1920,0,PASS
+/worker/tasks,Worker My Tasks,Laptop 1440,1440,900,1440,1440,0,PASS
+/worker/tasks,Worker My Tasks,Compact Laptop 1280,1280,800,1280,1280,0,PASS
+/worker/tasks,Worker My Tasks,Small Laptop 1024,1024,768,1024,1024,0,PASS
+/worker/tasks,Worker My Tasks,Tablet 768,768,1024,768,768,0,PASS
+/worker/tasks,Worker My Tasks,Mobile 390,390,844,390,390,0,PASS
+/worker/tasks,Worker My Tasks,Small Mobile 360,360,800,360,360,0,PASS
+/worker/assistant,Worker AI Assistant,Desktop 1920,1920,1080,1920,1920,0,PASS
+/worker/assistant,Worker AI Assistant,Laptop 1440,1440,900,1440,1440,0,PASS
+/worker/assistant,Worker AI Assistant,Compact Laptop 1280,1280,800,1280,1280,0,PASS
+/worker/assistant,Worker AI Assistant,Small Laptop 1024,1024,768,1024,1024,0,PASS
+/worker/assistant,Worker AI Assistant,Tablet 768,768,1024,768,768,0,PASS
+/worker/assistant,Worker AI Assistant,Mobile 390,390,844,390,390,0,PASS
+/worker/assistant,Worker AI Assistant,Small Mobile 360,360,800,360,360,0,PASS

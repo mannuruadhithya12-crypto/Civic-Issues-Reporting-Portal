@@ -1,0 +1,21 @@
+name,statusCode,latencyMs,passed
+Root serves CRA bundle,200,30,True
+Direct SPA route works,200,12,True
+Liveness production,200,8,True
+Readiness DB + cloud-like missing model artifacts + disabled Gemini,200,34,True
+Unauthorized admin API rejected,401,5,True
+Unapproved cross-origin denied,500,5,True
+Public upload/media route disabled,404,4,True
+Dataset import route denied,403,3,True
+Password reset request disabled,403,31,True
+Password reset completion disabled,403,5,True
+Fixture registration cannot escalate citizen role,201,134,True
+Authenticated text-only multipart complaint preserved,201,34,True
+Issue image rejected before route/disk,415,6,True
+Support attachment rejected before route/disk,415,4,True
+Profile photo rejected before route/disk,415,9,True
+Worker proof rejected before route/disk,415,11,True
+Dataset upload rejected before route/disk,415,9,True
+Isolated authorized admin login,200,152,True
+Admin operation forced non-operational provenance,200,29,True
+Exactly two isolated demo fixtures and no media on disk,,,True

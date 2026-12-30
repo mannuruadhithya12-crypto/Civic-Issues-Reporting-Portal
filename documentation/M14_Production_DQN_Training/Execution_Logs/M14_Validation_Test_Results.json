@@ -1,0 +1,57 @@
+{
+  "executedAt": "2026-12-27T16:25:47.856Z",
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "id": "M14-AUTH-01",
+      "category": "SecurityRBAC",
+      "desc": "Unauthenticated (401) & Citizen/Worker (403) blocked on /api/admin/rl/train & /api/admin/interventions",
+      "status": "PASS",
+      "detail": "401 unauth, 403 non-admin enforced"
+    },
+    {
+      "id": "M14-GATE-01",
+      "category": "ProductionGate",
+      "desc": "Production DQN training remains strictly blocked (400 INSUFFICIENT_DATA) at 0 and 49 eligible transitions",
+      "status": "PASS",
+      "detail": "Blocked cleanly at both 0/50 and 49/50 transitions"
+    },
+    {
+      "id": "M14-LIFE-01",
+      "category": "LifecycleValidation",
+      "desc": "Invalid state transitions (unapproved execute, unexecuted evaluate, premature <1h, missing afterMetrics) rejected 400",
+      "status": "PASS",
+      "detail": "Lifecycle locks, negative resource guard, premature block, and no-fake-metrics guard verified"
+    },
+    {
+      "id": "M14-ISOL-01",
+      "category": "SourceIsolation",
+      "desc": "Simulation, manual admin entries & PublicHistoricalIncident excluded from extractRealTransitions()",
+      "status": "PASS",
+      "detail": "0 synthetic/manual/historical records leaked into replay buffer"
+    },
+    {
+      "id": "M14-MASK-01",
+      "category": "ActionMasking",
+      "desc": "Unknown action throws; tight budget masks unaffordable actions & selectAction rejects all-zero masks",
+      "status": "PASS",
+      "detail": "Zero-mask & unknown-action protections verified"
+    },
+    {
+      "id": "M14-CKPT-01",
+      "category": "CheckpointIntegrity",
+      "desc": "Pure-JS Node checkpoint save/load matches Q-values & detects SHA-256 weight tampering",
+      "status": "PASS",
+      "detail": "Pure-JS save/load parity <1e-6 & SHA-256 tamper rejection verified"
+    },
+    {
+      "id": "M14-SHADOW-01",
+      "category": "ShadowAndApproval",
+      "desc": "Shadow endpoint preserves executionAllowed=false & AdaptiveEngine refuses unvalidated DQN",
+      "status": "PASS",
+      "detail": "Shadow executionAllowed=false & manual approvalRequired=true verified"
+    }
+  ]
+}

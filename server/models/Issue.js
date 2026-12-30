@@ -30,6 +30,8 @@ const issueSchema = new mongoose.Schema({
     closedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     verifiedAt: { type: Date },
     verifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    verificationEvidence: { type: String },
+    observationId: { type: String, index: true },
     assignedAt: { type: Date },
     assignedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
 
@@ -107,7 +109,13 @@ const issueSchema = new mongoose.Schema({
     citizenConfirmedCategory: { type: String },
     citizenConfirmedSeverity: { type: String },
     duplicateCandidates: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Issue' }],
-    isDemo: { type: Boolean, default: false }
+    isDemo: { type: Boolean, default: false },
+    provenance: {
+        type: String,
+        enum: ['GENUINE_OPERATIONAL', 'SEEDED_DEMO', 'AUTOMATED_TEST', 'SIMULATION'],
+        default: 'GENUINE_OPERATIONAL',
+        index: true
+    }
 });
 
 // Geospatial index for geographic cluster & hotspot queries

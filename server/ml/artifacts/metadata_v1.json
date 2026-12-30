@@ -1,15 +1,15 @@
 {
   "status": "LOW_CONFIDENCE",
   "modelVersion": "1.0.0",
-  "trainedAt": "2026-10-18T05:00:55.127Z",
-  "trainingStart": "2026-09-20T05:00:43.108Z",
-  "trainingEnd": "2026-10-04T05:00:43.108Z",
-  "testStart": "2026-10-04T05:00:43.108Z",
-  "testEnd": "2026-10-04T05:00:43.108Z",
-  "trainingSamples": 126,
-  "testSamples": 32,
+  "trainedAt": "2026-12-27T04:12:01.340Z",
+  "trainingStart": "2026-11-29T10:55:30.907Z",
+  "trainingEnd": "2026-12-13T10:55:30.907Z",
+  "testStart": "2026-12-13T10:55:30.907Z",
+  "testEnd": "2026-12-13T10:55:30.907Z",
+  "trainingSamples": 123,
+  "testSamples": 31,
   "positiveSamples": 5,
-  "negativeSamples": 153,
+  "negativeSamples": 149,
   "featureNames": [
     "nearbyIssueCount",
     "nearbyCategoryCount",
@@ -31,27 +31,154 @@
   "predictionHorizon": 7,
   "gridSize": 250,
   "baselineMetrics": {
-    "accuracy": 0.7813,
+    "accuracy": 0.7419,
     "precision": 0,
     "recall": 0,
     "f1": 0,
+    "specificity": 0.7667,
+    "balancedAccuracy": 0.3833,
+    "positiveSupport": 1,
+    "negativeSupport": 30,
     "confusionMatrix": {
       "tp": 0,
-      "tn": 25,
+      "tn": 23,
       "fp": 7,
-      "fn": 0
+      "fn": 1
     }
   },
   "metrics": {
-    "accuracy": 1,
+    "accuracy": 0.9677,
     "precision": 0,
     "recall": 0,
     "f1": 0,
+    "specificity": 1,
+    "balancedAccuracy": 0.5,
+    "positiveSupport": 1,
+    "negativeSupport": 30,
     "confusionMatrix": {
       "tp": 0,
-      "tn": 32,
+      "tn": 30,
       "fp": 0,
-      "fn": 0
+      "fn": 1
     }
-  }
+  },
+  "rollingValidation": [
+    {
+      "splitFraction": 0.5,
+      "trainSamples": 77,
+      "testSamples": 77,
+      "trainPositives": 2,
+      "testPositives": 3,
+      "rfMetrics": {
+        "accuracy": 0.961,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "specificity": 1,
+        "balancedAccuracy": 0.5,
+        "positiveSupport": 3,
+        "negativeSupport": 74,
+        "confusionMatrix": {
+          "tp": 0,
+          "tn": 74,
+          "fp": 0,
+          "fn": 3
+        }
+      },
+      "baselineMetrics": {
+        "accuracy": 0.7532,
+        "precision": 0.0556,
+        "recall": 0.3333,
+        "f1": 0.0952,
+        "specificity": 0.7703,
+        "balancedAccuracy": 0.5518,
+        "positiveSupport": 3,
+        "negativeSupport": 74,
+        "confusionMatrix": {
+          "tp": 1,
+          "tn": 57,
+          "fp": 17,
+          "fn": 2
+        }
+      }
+    },
+    {
+      "splitFraction": 0.65,
+      "trainSamples": 100,
+      "testSamples": 54,
+      "trainPositives": 3,
+      "testPositives": 2,
+      "rfMetrics": {
+        "accuracy": 0.963,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "specificity": 1,
+        "balancedAccuracy": 0.5,
+        "positiveSupport": 2,
+        "negativeSupport": 52,
+        "confusionMatrix": {
+          "tp": 0,
+          "tn": 52,
+          "fp": 0,
+          "fn": 2
+        }
+      },
+      "baselineMetrics": {
+        "accuracy": 0.7778,
+        "precision": 0.0833,
+        "recall": 0.5,
+        "f1": 0.1429,
+        "specificity": 0.7885,
+        "balancedAccuracy": 0.6442,
+        "positiveSupport": 2,
+        "negativeSupport": 52,
+        "confusionMatrix": {
+          "tp": 1,
+          "tn": 41,
+          "fp": 11,
+          "fn": 1
+        }
+      }
+    },
+    {
+      "splitFraction": 0.8,
+      "trainSamples": 123,
+      "testSamples": 31,
+      "trainPositives": 4,
+      "testPositives": 1,
+      "rfMetrics": {
+        "accuracy": 0.9677,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "specificity": 1,
+        "balancedAccuracy": 0.5,
+        "positiveSupport": 1,
+        "negativeSupport": 30,
+        "confusionMatrix": {
+          "tp": 0,
+          "tn": 30,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "baselineMetrics": {
+        "accuracy": 0.7419,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "specificity": 0.7667,
+        "balancedAccuracy": 0.3833,
+        "positiveSupport": 1,
+        "negativeSupport": 30,
+        "confusionMatrix": {
+          "tp": 0,
+          "tn": 23,
+          "fp": 7,
+          "fn": 1
+        }
+      }
+    }
+  ]
 }

@@ -32,9 +32,9 @@
 
 'use strict';
 
-require('dotenv').config();
 const path = require('path');
 const fs = require('fs');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 // Ensure mongodb-memory-server resolves the cached binary regardless of cwd
 const localCachedBinary = path.join(__dirname, 'node_modules', '.cache', 'mongodb-memory-server', 'mongod-x64-win32-8.2.6.exe');
@@ -59,7 +59,7 @@ const {
   SCHEMA_VERSION
 } = require('./services/gemini/predictionIntelligence');
 const intelligenceController = require('./controllers/intelligenceController');
-const { ERROR_CODES, GeminiError } = require('./services/gemini/responseValidator');
+const { ERROR_CODES, GeminiError, parseAndValidateResponse } = require('./services/gemini/responseValidator');
 const jwt = require('jsonwebtoken');
 
 let passedTests = 0;
@@ -260,26 +260,49 @@ async function runTestSuite() {
     }
 
     // -------------------------------------------------------------------------
-    // TEST 3: Invalid Prediction Identifier
+    // TEST 3A: Malformed Prediction Identifier String
     // -------------------------------------------------------------------------
-    console.log('\n--- TEST 3: Invalid Prediction Identifier ---');
+    console.log('\n--- TEST 3A: Malformed Prediction Identifier String ---');
     try {
       const { res, getStatus, getBody } = createMockHttp({
-        params: { predictionId: 'invalid-id-without-coords' },
+        params: { predictionId: 'malformed-prediction-id-string' },
         user: { _id: adminUser._id, role: 'admin' }
       });
 
       await intelligenceController.explainPrediction(
-        { params: { predictionId: 'invalid-id' }, body: {}, user: adminUser },
+        { params: { predictionId: 'malformed-prediction-id-string' }, body: {}, user: adminUser },
         res
       );
 
       assert.strictEqual(getStatus(), 400);
       assert.strictEqual(getBody().success, false);
-      assert.ok(getBody().message.includes('Invalid geographic coordinates') || getBody().message.includes('Valid prediction'));
-      recordPass('Invalid prediction coordinates reject with HTTP 400');
+      assert.ok(getBody().message.includes('Malformed prediction identifier'), `Expected malformed identifier message, got: ${getBody().message}`);
+      recordPass('Malformed prediction identifier string rejects with HTTP 400');
     } catch (err) {
-      recordFail('Invalid prediction identifier failed', err);
+      recordFail('Malformed prediction identifier test failed', err);
+    }
+
+    // -------------------------------------------------------------------------
+    // TEST 3B: Invalid Prediction Coordinates (Out of Range)
+    // -------------------------------------------------------------------------
+    console.log('\n--- TEST 3B: Invalid Prediction Coordinates Out of Range ---');
+    try {
+      const { res, getStatus, getBody } = createMockHttp({
+        params: { predictionId: 'pred-99999_99999-Potholes' },
+        user: { _id: adminUser._id, role: 'admin' }
+      });
+
+      await intelligenceController.explainPrediction(
+        { params: { predictionId: 'pred-99999_99999-Potholes' }, body: { gridLat: 95.0, gridLon: 200.0, category: 'Potholes' }, user: adminUser },
+        res
+      );
+
+      assert.strictEqual(getStatus(), 400);
+      assert.strictEqual(getBody().success, false);
+      assert.ok(getBody().message.includes('Invalid geographic coordinates'), `Expected invalid coordinates message, got: ${getBody().message}`);
+      recordPass('Invalid geographic coordinates out of range reject with HTTP 400');
+    } catch (err) {
+      recordFail('Invalid prediction coordinates test failed', err);
     }
 
     // -------------------------------------------------------------------------
@@ -733,9 +756,218 @@ async function runTestSuite() {
     }
 
     // -------------------------------------------------------------------------
-    // TEST 25: Live Real Gemini API Smoke & Integration Test
+    // TEST 25: Gemini finishReason MAX_TOKENS Detection
     // -------------------------------------------------------------------------
-    console.log('\n--- TEST 25: Live Real Gemini API Integration Test ---');
+    console.log('\n--- TEST 25: Gemini finishReason MAX_TOKENS Detection ---');
+    try {
+      const tokenExceededClient = new GeminiClientService({ apiKey: 'mock-key', enabled: true, maxRetries: 0 });
+      tokenExceededClient.ai = {
+        models: {
+          generateContent: async () => ({
+            candidates: [{
+              finishReason: 'MAX_TOKENS',
+              content: { parts: [{ text: '{"summary": "Incomplete text truncated by token budget...' }] }
+            }]
+          })
+        }
+      };
+
+      await assert.rejects(
+        async () => {
+          await tokenExceededClient.generateStructuredResponse({ prompt: 'test prompt' });
+        },
+        (err) => {
+          return err.code === ERROR_CODES.MAX_TOKENS_EXCEEDED &&
+                 err.message.includes('maximum output token limit was reached');
+        }
+      );
+      recordPass('Gemini finishReason MAX_TOKENS detected and classified as MAX_TOKENS_EXCEEDED');
+    } catch (err) {
+      recordFail('finishReason MAX_TOKENS detection failed', err);
+    }
+
+    // -------------------------------------------------------------------------
+    // TEST 26: Missing Candidate Response / Empty Candidate Content
+    // -------------------------------------------------------------------------
+    console.log('\n--- TEST 26: Missing Candidate Response / Empty Candidate Content ---');
+    try {
+      const emptyCandidateClient = new GeminiClientService({ apiKey: 'mock-key', enabled: true, maxRetries: 0 });
+      emptyCandidateClient.ai = {
+        models: {
+          generateContent: async () => ({
+            candidates: []
+          })
+        }
+      };
+
+      await assert.rejects(
+        async () => {
+          await emptyCandidateClient.generateStructuredResponse({ prompt: 'test prompt' });
+        },
+        (err) => {
+          return err.code === ERROR_CODES.EMPTY_RESPONSE &&
+                 err.message.includes('empty text response or missing candidate parts');
+        }
+      );
+      recordPass('Missing candidate or empty response detected and classified as EMPTY_RESPONSE');
+    } catch (err) {
+      recordFail('Missing candidate handling failed', err);
+    }
+
+    // -------------------------------------------------------------------------
+    // TEST 27: Truncated Nested JSON Handling (TRUNCATED_RESPONSE)
+    // -------------------------------------------------------------------------
+    console.log('\n--- TEST 27: Truncated Nested JSON Handling ---');
+    try {
+      const incompleteJson = '{"summary": "Factual summary", "riskAssessment": {"level": "HIGH", "explanation": "Broken json';
+      assert.throws(
+        () => {
+          parseAndValidateResponse(incompleteJson);
+        },
+        (err) => {
+          return err.code === ERROR_CODES.TRUNCATED_RESPONSE &&
+                 err.message.includes('incomplete or truncated JSON');
+        }
+      );
+      recordPass('Incomplete nested JSON without closing brace classified as TRUNCATED_RESPONSE');
+    } catch (err) {
+      recordFail('Truncated nested JSON test failed', err);
+    }
+
+    // -------------------------------------------------------------------------
+    // TEST 28: Concise Recovery After Truncation
+    // -------------------------------------------------------------------------
+    console.log('\n--- TEST 28: Concise Recovery After Truncation ---');
+    try {
+      let callCount = 0;
+      const recoveringMockClient = {
+        isAvailable: () => true,
+        getModel: () => 'gemini-2.5-flash',
+        generateStructuredResponse: async () => {
+          callCount++;
+          if (callCount === 1) {
+            throw new GeminiError(
+              'Gemini response was truncated because maximum output token limit was reached.',
+              ERROR_CODES.MAX_TOKENS_EXCEEDED,
+              null,
+              false
+            );
+          }
+          return {
+            model: 'gemini-2.5-flash',
+            durationMs: 35,
+            data: {
+              summary: 'Concise recovered explanation under 150 chars',
+              predictionInterpretation: 'Elevated risk detected over 7-day horizon.',
+              observedHistoricalPatterns: ['3 issues in 90 days.'],
+              contributingFactors: ['Hypothesis: Monsoon runoff weakens pavement base.'],
+              riskAssessment: { level: 'HIGH', explanation: 'High concentration.' },
+              uncertaintyAndLimitations: ['Binary classification; probabilities uncalibrated.'],
+              recommendedInvestigations: ['Visual asphalt inspection.'],
+              suggestedInterventions: ['Deploy quick-fill team.'],
+              monitoringRecommendations: ['Track upcoming citizen reports.'],
+              confidenceExplanation: 'Grounded in 3 verified sample tickets.'
+            },
+            usage: { promptTokens: 120, candidateTokens: 90, totalTokens: 210 }
+          };
+        }
+      };
+
+      const recoveryResult = await explainPredictionIntelligence({
+        prediction: samplePrediction,
+        geminiClient: recoveringMockClient,
+        forceRefresh: true
+      });
+
+      assert.strictEqual(recoveryResult.success, true);
+      assert.strictEqual(recoveryResult.available, true);
+      assert.strictEqual(recoveryResult.metadata.recovered, true);
+      assert.strictEqual(callCount, 2);
+      assert.ok(recoveryResult.explanation);
+      assert.strictEqual(recoveryResult.explanation.summary, 'Concise recovered explanation under 150 chars');
+      recordPass('Concise recovery triggered after token limit truncation and succeeded');
+    } catch (err) {
+      recordFail('Concise recovery test failed', err);
+    }
+
+    // -------------------------------------------------------------------------
+    // TEST 29: Recovery Failure Handling (Preserves Evidence, Returns Unavailable State)
+    // -------------------------------------------------------------------------
+    console.log('\n--- TEST 29: Recovery Failure Handling ---');
+    try {
+      let failCount = 0;
+      const unrecoverableMockClient = {
+        isAvailable: () => true,
+        getModel: () => 'gemini-2.5-flash',
+        generateStructuredResponse: async () => {
+          failCount++;
+          throw new GeminiError(
+            'Truncated repeatedly',
+            ERROR_CODES.MAX_TOKENS_EXCEEDED,
+            null,
+            false
+          );
+        }
+      };
+
+      const failResult = await explainPredictionIntelligence({
+        prediction: samplePrediction,
+        geminiClient: unrecoverableMockClient,
+        forceRefresh: true
+      });
+
+      assert.strictEqual(failResult.success, false);
+      assert.strictEqual(failResult.available, false);
+      assert.strictEqual(failResult.explanation, null);
+      assert.ok(failResult.evidence);
+      assert.ok(failResult.prediction);
+      assert.strictEqual(failResult.metadata.recoveryAttempted, true);
+      assert.strictEqual(failResult.metadata.recoverySucceeded, false);
+      assert.strictEqual(failCount, 2);
+      recordPass('Recovery failure preserves evidence and returns safe unavailable state');
+    } catch (err) {
+      recordFail('Recovery failure test failed', err);
+    }
+
+    // -------------------------------------------------------------------------
+    // TEST 30: Provider Quota / Rate Limit Exhaustion Handling
+    // -------------------------------------------------------------------------
+    console.log('\n--- TEST 30: Provider Quota / Rate Limit Exhaustion Handling ---');
+    try {
+      const quotaMockClient = {
+        isAvailable: () => true,
+        getModel: () => 'gemini-2.5-flash',
+        generateStructuredResponse: async () => {
+          throw new GeminiError(
+            'Gemini rate limit or quota exceeded. Request can be retried after backoff.',
+            ERROR_CODES.RATE_LIMIT,
+            null,
+            true
+          );
+        }
+      };
+
+      const quotaResult = await explainPredictionIntelligence({
+        prediction: samplePrediction,
+        geminiClient: quotaMockClient,
+        forceRefresh: true
+      });
+
+      assert.strictEqual(quotaResult.success, false);
+      assert.strictEqual(quotaResult.available, false);
+      assert.strictEqual(quotaResult.explanation, null);
+      assert.strictEqual(quotaResult.metadata.errorCode, ERROR_CODES.RATE_LIMIT);
+      assert.ok(quotaResult.evidence);
+      assert.ok(quotaResult.prediction);
+      recordPass('Provider quota exhaustion gracefully handled with RATE_LIMIT code');
+    } catch (err) {
+      recordFail('Provider quota test failed', err);
+    }
+
+    // -------------------------------------------------------------------------
+    // TEST 31: Live Real Gemini API Smoke & Integration Test
+    // -------------------------------------------------------------------------
+    console.log('\n--- TEST 31: Live Real Gemini API Integration Test ---');
     if (originalClient.isAvailable()) {
       try {
         await resetEnvironment();

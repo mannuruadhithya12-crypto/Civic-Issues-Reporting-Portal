@@ -1,7 +1,14 @@
 require('dotenv').config();
+const assert = require('assert');
 const mongoose = require('mongoose');
 const path = require('path');
 const fs = require('fs');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+
+const localCachedBinary = path.join(__dirname, 'node_modules', '.cache', 'mongodb-memory-server', 'mongod-x64-win32-8.2.6.exe');
+if (fs.existsSync(localCachedBinary) && !process.env.MONGOMS_SYSTEM_BINARY) {
+    process.env.MONGOMS_SYSTEM_BINARY = localCachedBinary;
+}
 const PublicHistoricalIncident = require('./models/PublicHistoricalIncident');
 const Issue = require('./models/Issue');
 const { evaluateDataHealth } = require('./services/rlDataQualityService');
@@ -53,9 +60,16 @@ const mockCsvData = `sourceRecordId,reportedAt,category,description,latitude,lon
 SYNTHETIC-CSV-001,2025-06-01T10:00:00Z,Garbage,Synthetic CSV garbage test,40.7128,-74.0060
 SYNTHETIC-CSV-002,2025-06-02T10:00:00Z,Potholes,Synthetic CSV pothole test,40.7128,-74.0060`;
 
+let memServer = null;
 async function setupTestDb() {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log("Connected to MongoDB for isolated testing.");
+    if (process.env.USE_ATLAS_URI === 'true' && process.env.MONGO_URI) {
+        await mongoose.connect(process.env.MONGO_URI);
+        console.log("Connected to MongoDB for isolated testing.");
+    } else {
+        memServer = await MongoMemoryServer.create();
+        await mongoose.connect(memServer.getUri());
+        console.log("Connected to Isolated MongoMemoryServer for testing.");
+    }
 }
 
 function createMockReqRes(fileContent, mimeType, filename, body) {
@@ -116,12 +130,12 @@ async function runTests() {
         
         const previewResult = jsonReqRes.res.jsonResponse;
         console.log("Preview Result:", previewResult);
-        console.assert(jsonReqRes.res.statusCode === 200, "Preview should succeed");
-        console.assert(previewResult.totalRecords === 4, "Should parse 4 records");
-        console.assert(previewResult.validRecords === 2, "Should have 2 valid records");
-        console.assert(previewResult.invalidRecords === 1, "Should have 1 invalid record (missing date)");
-        console.assert(previewResult.duplicateRecords === 1, "Should detect 1 duplicate within file");
-        console.assert(previewResult.unknownCategories === 1, "Should detect 1 unknown category");
+        assert(jsonReqRes.res.statusCode === 200, "Preview should succeed");
+        assert(previewResult.totalRecords === 4, "Should parse 4 records");
+        assert(previewResult.validRecords === 2, "Should have 2 valid records");
+        assert(previewResult.invalidRecords === 1, "Should have 1 invalid record (missing date)");
+        assert(previewResult.duplicateRecords === 1, "Should detect 1 duplicate within file");
+        assert(previewResult.unknownCategories === 1, "Should detect 1 unknown category");
         console.log("✅ JSON Preview successful");
 
         console.log("\n2. Testing JSON Final Import & DB Uniqueness");
@@ -134,7 +148,7 @@ async function runTests() {
         await datasetImportController.uploadDataset(jsonUploadReqRes.req, jsonUploadReqRes.res);
         const uploadResult = jsonUploadReqRes.res.jsonResponse;
         console.log("Upload Result:", uploadResult);
-        console.assert(uploadResult.recordsImported === 2, "Should insert exactly 2 valid unique records");
+        assert(uploadResult.recordsImported === 2, "Should insert exactly 2 valid unique records");
 
         // Try importing the exact same file again to test DB deduplication
         const jsonUploadReqRes2 = createMockReqRes(
@@ -145,17 +159,17 @@ async function runTests() {
         );
         await datasetImportController.uploadDataset(jsonUploadReqRes2.req, jsonUploadReqRes2.res);
         const uploadResult2 = jsonUploadReqRes2.res.jsonResponse;
-        console.assert(uploadResult2.recordsImported === 0, "Should insert 0 records on second try (duplicates)");
+        assert(uploadResult2.recordsImported === 0, "Should insert 0 records on second try (duplicates)");
         console.log("✅ Database deduplication and unique indexes functioning correctly");
 
         console.log("\n3. Testing Category & Department Mapping");
         const savedRecord1 = await PublicHistoricalIncident.findOne({ sourceRecordId: 'SYNTHETIC-JSON-001' });
-        console.assert(savedRecord1.category === 'Potholes', "Pothole should map to Potholes");
-        console.assert(savedRecord1.categoryMappingStatus === 'MAPPED', "Should be MAPPED");
+        assert(savedRecord1.category === 'Potholes', "Pothole should map to Potholes");
+        assert(savedRecord1.categoryMappingStatus === 'MAPPED', "Should be MAPPED");
         
         const savedRecord2 = await PublicHistoricalIncident.findOne({ sourceRecordId: 'SYNTHETIC-JSON-002' });
-        console.assert(savedRecord2.category === 'Other', "Unknown should fall back to Other");
-        console.assert(savedRecord2.categoryMappingStatus === 'UNKNOWN', "Should be UNKNOWN");
+        assert(savedRecord2.category === 'Other', "Unknown should fall back to Other");
+        assert(savedRecord2.categoryMappingStatus === 'UNKNOWN', "Should be UNKNOWN");
         console.log("✅ Category mapping successful");
 
         console.log("\n4. Testing CSV Parsing");
@@ -166,7 +180,7 @@ async function runTests() {
             { sourceName: 'TEST_FIXTURE_CSV', sourceDataset: 'SYNTHETIC_TEST_CSV' }
         );
         await datasetImportController.uploadDataset(csvReqRes.req, csvReqRes.res);
-        console.assert(csvReqRes.res.jsonResponse.recordsImported === 2, "Should import 2 CSV records");
+        assert(csvReqRes.res.jsonResponse.recordsImported === 2, "Should import 2 CSV records");
         console.log("✅ CSV Import successful");
 
         console.log("\n5. Validating Strict Isolation from RL / Live Data");
@@ -174,7 +188,7 @@ async function runTests() {
         const rlCount = health.summary.eligibleTransitions;
         // Issue schema doesn't even have sourceRecordId, but we can just check if any TEST_FIXTURE leaked
         const leakedIssue = await Issue.findOne({ title: /Synthetic/i });
-        console.assert(!leakedIssue, "Public historical records MUST NOT leak into the live Issue collection");
+        assert(!leakedIssue, "Public historical records MUST NOT leak into the live Issue collection");
         
         const statsReqRes = { res: { jsonResponse: null, json: function(d) { this.jsonResponse = d; return this; } } };
         await datasetImportController.getStats(null, statsReqRes.res);
@@ -186,12 +200,20 @@ async function runTests() {
         // Clean up
         await PublicHistoricalIncident.deleteMany({ sourceName: 'TEST_FIXTURE_JSON' });
         await PublicHistoricalIncident.deleteMany({ sourceName: 'TEST_FIXTURE_CSV' });
+        for (const fn of ['test.json', 'test2.json', 'test3.json', 'test.csv']) {
+            const fp = path.join(__dirname, 'uploads', 'temp', fn);
+            if (fs.existsSync(fp)) fs.unlinkSync(fp);
+        }
         console.log("\n🧹 Cleaned up TEST_FIXTURE data");
 
         console.log("\nALL PUBLIC HISTORICAL IMPORT TESTS PASSED. NO SYNTHETIC DATA WAS ADDED TO THE PRODUCTION RL DATASET.");
+        await mongoose.disconnect();
+        if (memServer) await memServer.stop();
         process.exit(0);
     } catch (err) {
         console.error("Test failed:", err);
+        await mongoose.disconnect().catch(() => {});
+        if (memServer) await memServer.stop().catch(() => {});
         process.exit(1);
     }
 }

@@ -40,20 +40,18 @@ async function predictGeographicRisk(gridLat, gridLon, category) {
     const rawFeatures = await generateFeatures(gridLat, gridLon, category, cutoff);
     const vector = vectorizeFeatures(rawFeatures);
 
-    // 2. Predict (returns array of predicted classes, e.g., [0] or [1])
+    // 2. Predict genuine tree probability from RandomForestClassifier
     const prediction = artifacts.model.predict([vector])[0];
-
-    // Note: ml-random-forest predict returns the class. 
-    // We can also get probabilities using `predictProbability` if supported, but `predict` gives the class directly.
-    // For Risk Level, if prediction === 1 we consider it HIGH, else LOW.
-    // To make it granular, we'll map prediction == 1 to HIGH (82% risk) and 0 to LOW (20% risk) for the demo, 
-    // unless we use `predictProbability`. ml-random-forest often supports returning voting probabilities.
-    // Let's manually get voting probability if possible.
-    
-    // In ml-random-forest, prediction logic:
-    // If we can't get strict probabilities, we'll assign riskScores based on output.
-    let riskScore = prediction === 1 ? 82 : 21; 
-    let riskLevel = prediction === 1 ? 'HIGH' : 'LOW';
+    let rawProbability = null;
+    if (typeof artifacts.model.predictProbability === 'function') {
+        const probArr = artifacts.model.predictProbability([vector], 1);
+        const val = Array.isArray(probArr) ? probArr[0] : probArr;
+        if (typeof val === 'number' && Number.isFinite(val)) {
+            rawProbability = Math.max(0, Math.min(1, val));
+        }
+    }
+    const riskScore = rawProbability !== null ? Math.round(rawProbability * 100) : (prediction === 1 ? 50 : 0);
+    const riskLevel = prediction === 1 ? 'HIGH' : (rawProbability !== null && rawProbability >= 0.4 ? 'MEDIUM' : 'LOW');
 
     // 3. Explanation
     const factors = generateExplanation(vector, riskLevel);
@@ -63,6 +61,9 @@ async function predictGeographicRisk(gridLat, gridLon, category) {
         location: [gridLat, gridLon],
         category,
         riskScore,
+        rawProbability: rawProbability !== null ? Number(rawProbability.toFixed(4)) : null,
+        calibratedProbability: null,
+        confidenceStatus: artifacts.metadata.status || 'LOW_CONFIDENCE',
         riskLevel,
         horizonDays: PREDICTION_CONFIG.HORIZON_DAYS,
         factors,

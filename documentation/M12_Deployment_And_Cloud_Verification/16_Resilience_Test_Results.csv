@@ -1,0 +1,12 @@
+Test ID,Category,Scenario,Status,Observed Evidence
+M12-ENV-01,EnvValidation,"validateEnv blocks FORCE_MEMORY_DB, ALLOW_MEMORY_DB_FALLBACK, SEED_DEMO_DATA, wildcard CORS, and weak INTERNAL_ML_SECRET in production",PASS,All 6 production misconfigurations cleanly rejected; valid production env passes
+M12-FAILFAST-01,ProductionStartup,Production server exits non-zero when MONGO_URI is missing (no silent MemoryServer fallback),PASS,Exited code=1
+M12-FAILFAST-02,ProductionStartup,Production server exits non-zero when primary MongoDB host is unreachable,PASS,Exited code=1
+M12-PERSIST-01,PersistenceAndIndexes,Record persists cleanly across WiredTiger mongod restart & all schema indexes exist,PASS,"WiredTiger disk storage survived mongod restart, update verified, probe deleted"
+M12-MIG-01,MigrationAndBackup,Controlled migration dry-run separates provenance & verifies all schema indexes,PASS,"Dry-run & SHA-256 staging restore verified (demo excluded=1, genuine=0)"
+M12-ML-SEC-01,MLSecurity,"Python inference rejects unauthenticated calls (401), checks checksums & preserves productionEligible=false",PASS,Live :5055 healthy (RSS=133.3 MB); bad token rejected 401
+M12-ML-RESIL-01,MLResilience,PythonInferenceClient opens circuit breaker on repeated failures & degrades gracefully without crash,PASS,Circuit transitions CLOSED -> OPEN cleanly after 2 failures and resets to CLOSED
+M12-GEMINI-01,Monitoring,Gemini static diagnostics reports availability without billable probe,PASS,status=READY model=gemini-2.5-flash
+M12-ATLAS-01,CloudDatabase,MongoDB Atlas DNS SRV & direct shard connection,BLOCKED_NXDOMAIN,External Atlas cluster host ac-2c7ubon-shard-00-00.atgvyw6.mongodb.net returns NXDOMAIN across public DNS (8.8.8.8)
+M12-DOCKER-01,ContainerRuntime,Live docker compose build execution,NOT_EXECUTED,Docker CLI not installed on Windows host
+M12-STAGING-01,CloudStaging,Remote staging workflow verification,NOT_EXECUTED,Awaiting Atlas URI & hosting provider credentials

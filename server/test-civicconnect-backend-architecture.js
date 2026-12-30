@@ -1,10 +1,85 @@
 // server/test-civicconnect-backend-architecture.js
-const http = require('http');
+require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
+const express = require('express');
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+const { MongoMemoryServer } = require('mongodb-memory-server');
 
-const baseURL = 'http://localhost:5000';
+const localCachedBinary = path.join(__dirname, 'node_modules', '.cache', 'mongodb-memory-server', 'mongod-x64-win32-8.2.6.exe');
+if (fs.existsSync(localCachedBinary) && !process.env.MONGOMS_SYSTEM_BINARY) {
+    process.env.MONGOMS_SYSTEM_BINARY = localCachedBinary;
+}
 
 async function main() {
     console.log("=== RUNNING CIVICCONNECT BACKEND ARCHITECTURE INTEGRATION TESTS ===");
+
+    let memServer = null;
+    let httpServer = null;
+    let baseURL = 'http://localhost:5000';
+
+    try {
+        if (process.env.USE_LIVE_SERVER !== 'true') {
+            memServer = await MongoMemoryServer.create();
+            await mongoose.connect(memServer.getUri());
+
+            const app = express();
+            app.use(express.json());
+            app.get('/', (req, res) => res.json({ message: 'CivicConnect API running (Isolated Test Server)' }));
+            app.use('/api/auth', require('./routes/auth'));
+            app.use('/api/issues', require('./routes/issues'));
+            app.use('/api/admin/intelligence', require('./routes/intelligence'));
+            app.use('/api/admin/interventions', require('./routes/interventions'));
+            app.use('/api/admin/rl', require('./routes/reinforcementLearning'));
+            app.use('/api/admin/adaptive', require('./routes/adaptiveRoutes'));
+            app.use('/api/admin/operations', require('./routes/operations'));
+            app.use('/api/admin/dashboard', require('./routes/dashboard'));
+
+            await new Promise((resolve) => {
+                httpServer = app.listen(0, '127.0.0.1', resolve);
+            });
+            baseURL = `http://127.0.0.1:${httpServer.address().port}`;
+
+            const User = require('./models/User');
+            const Issue = require('./models/Issue');
+            const hashedPassword = await bcrypt.hash('admin123', 10);
+            const testAdmin = await User.create({
+                name: 'Architecture Test Admin',
+                email: 'admin@civic.gov',
+                password: hashedPassword,
+                role: 'admin'
+            });
+            await Issue.create([
+                {
+                    title: 'Architecture Test Road Crack',
+                    description: 'Isolated test issue in Koramangala',
+                    location: 'Koramangala, Bengaluru',
+                    locationName: 'Koramangala',
+                    department: 'Roads',
+                    category: 'Potholes',
+                    priority: 'high',
+                    priorityScore: 80,
+                    status: 'reported',
+                    coordinates: { type: 'Point', coordinates: [77.6271, 12.9352] },
+                    createdBy: testAdmin._id
+                },
+                {
+                    title: 'Architecture Test Streetlight',
+                    description: 'Isolated test issue in Indiranagar',
+                    location: 'Indiranagar, Bengaluru',
+                    locationName: 'Indiranagar',
+                    department: 'Streetlight failures',
+                    category: 'Streetlight failures',
+                    priority: 'normal',
+                    priorityScore: 55,
+                    status: 'in_progress',
+                    coordinates: { type: 'Point', coordinates: [77.6408, 12.9784] },
+                    createdBy: testAdmin._id
+                }
+            ]);
+            console.log(`✓ Isolated Test Express + MongoMemoryServer started at ${baseURL}`);
+        }
 
     // 1. Health check
     const rootRes = await fetch(`${baseURL}/`);
@@ -211,9 +286,14 @@ async function main() {
     console.log("\n==========================================================");
     console.log("ALL BACKEND SUBSYSTEM ENDPOINTS PASSED VERIFICATION CLEANLY!");
     console.log("==========================================================");
+    } finally {
+        if (httpServer) httpServer.close();
+        if (mongoose.connection.readyState !== 0) await mongoose.disconnect();
+        if (memServer) await memServer.stop();
+    }
 }
 
-main().catch(err => {
+main().then(() => process.exit(0)).catch(err => {
     console.error("❌ Test suite failed:", err);
     process.exit(1);
 });

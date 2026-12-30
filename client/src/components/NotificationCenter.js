@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
 import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -10,7 +10,7 @@ const NotificationCenter = () => {
     const { user } = useContext(AuthContext);
     const navigate = useNavigate();
 
-    const fetchNotifications = async () => {
+    const fetchNotifications = useCallback(async () => {
         if (!user) return;
         try {
             const [notifsRes, countRes] = await Promise.all([
@@ -22,7 +22,7 @@ const NotificationCenter = () => {
         } catch (err) {
             console.error("Failed to fetch notifications");
         }
-    };
+    }, [user]);
 
     useEffect(() => {
         fetchNotifications();
@@ -33,7 +33,7 @@ const NotificationCenter = () => {
         }, 30000);
 
         return () => clearInterval(intervalId);
-    }, [user]);
+    }, [fetchNotifications]);
 
     const handleRead = async (id, issueId) => {
         try {

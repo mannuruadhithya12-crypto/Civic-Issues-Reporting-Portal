@@ -13,9 +13,16 @@ async function runTests() {
     console.log("CIVICCONNECT SPRINT 8.5-8.9 DQN TESTS");
     console.log("==================================================\n");
 
+    let memServer = null;
     try {
-        await mongoose.connect(process.env.MONGO_URI);
-        console.log("✅ Database Connected.");
+        if (process.env.USE_ATLAS_URI === 'true' && process.env.MONGO_URI) {
+            await mongoose.connect(process.env.MONGO_URI);
+        } else {
+            const { MongoMemoryServer } = require('mongodb-memory-server');
+            memServer = await MongoMemoryServer.create();
+            await mongoose.connect(memServer.getUri());
+        }
+        console.log("✅ Isolated Test Database Connected.");
 
         // 1. DQN Configuration Tests
         console.assert(DQN_CONFIG.STATE_VERSION === 'state-v1', "Config state version must be state-v1");
@@ -73,6 +80,9 @@ async function runTests() {
     } catch (err) {
         console.error("Test failed:", err);
         process.exit(1);
+    } finally {
+        await mongoose.disconnect().catch(() => {});
+        if (memServer) await memServer.stop();
     }
 }
 

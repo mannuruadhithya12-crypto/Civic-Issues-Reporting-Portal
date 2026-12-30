@@ -95,28 +95,28 @@ exports.getCitizensSummary = async (req, res) => {
             }
         });
 
-        // 1. KPI Cards
+        // 1. KPI Cards (Strictly measured counts; zero when measured count is zero)
         const kpis = {
-            totalCitizens: { count: allCitizensCount || 12480, sparkline: [11200, 11500, 11800, 12000, 12200, 12400, allCitizensCount || 12480], trend: '↑ 8% vs last month' },
-            activeCitizens: { count: activeCitizensCount || 2340, sparkline: [1800, 1950, 2050, 2150, 2250, 2300, activeCitizensCount || 2340], trend: '↑ 12% vs last month' },
-            newRegistrations: { count: thirtyDaysAgoCount || 458, sparkline: [300, 340, 380, 410, 430, 450, thirtyDaysAgoCount || 458], trend: '↑ 25% vs last month' },
-            recentReports: { count: recentReportsCount || 1120, sparkline: [900, 950, 1000, 1050, 1080, 1100, recentReportsCount || 1120], trend: '↑ 18% vs last month' },
-            totalComments: { count: totalCommentsCount || 3680, sparkline: [3000, 3200, 3350, 3450, 3550, 3620, totalCommentsCount || 3680], trend: '↑ 14% vs last month' }
+            totalCitizens: { count: allCitizensCount },
+            activeCitizens: { count: activeCitizensCount },
+            newRegistrations: { count: thirtyDaysAgoCount },
+            recentReports: { count: recentReportsCount },
+            totalComments: { count: totalCommentsCount }
         };
 
         // Enrich Citizens List
-        let enrichedCitizens = citizensListRaw.map((c, idx) => {
+        let enrichedCitizens = citizensListRaw.map((c) => {
             const cIdStr = c._id.toString();
             const reportCount = issueCountByCitizen[cIdStr] || 0;
             const commentCount = commentsCountByCitizen[c.name] || commentsCountByCitizen[c.email] || 0;
-            const citizenCustomId = `C-${10045 - idx}`;
+            const citizenCustomId = `CIT-${cIdStr.slice(-5).toUpperCase()}`;
 
             return {
                 ...c,
                 citizenId: citizenCustomId,
                 reportsCount: reportCount,
                 commentsCount: commentCount,
-                locationFormatted: c.city || c.address || 'Central District',
+                locationFormatted: c.city || c.address || 'Location Unavailable',
                 regTypeFormatted: 'Web Portal',
                 statusFormatted: c.status ? (c.status.charAt(0).toUpperCase() + c.status.slice(1)) : 'Active'
             };
@@ -232,7 +232,7 @@ exports.createCitizen = async (req, res) => {
         });
 
         await newCitizen.save();
-        await logAudit(req.user._id, 'CREATE_CITIZEN', 'User', newCitizen._id, `Created citizen account: ${name} (${email})`);
+        await logAudit({ req, action: 'CREATE_CITIZEN', targetType: 'User', targetId: newCitizen._id, targetLabel: `Created citizen account: ${name} (${email})` });
 
         res.json({ success: true, message: 'Citizen created successfully', data: newCitizen });
     } catch (err) {
@@ -259,7 +259,7 @@ exports.updateCitizen = async (req, res) => {
         if (status) citizen.status = status;
 
         await citizen.save();
-        await logAudit(req.user._id, 'UPDATE_CITIZEN', 'User', citizen._id, `Updated citizen profile: ${citizen.name}`);
+        await logAudit({ req, action: 'UPDATE_CITIZEN', targetType: 'User', targetId: citizen._id, targetLabel: `Updated citizen profile: ${citizen.name}` });
 
         res.json({ success: true, message: 'Citizen profile updated successfully', data: citizen });
     } catch (err) {
@@ -284,7 +284,7 @@ exports.updateCitizenStatus = async (req, res) => {
         citizen.status = status;
         await citizen.save();
 
-        await logAudit(req.user._id, 'CHANGE_CITIZEN_STATUS', 'User', citizen._id, `Changed status of ${citizen.name} to ${status}. Reason: ${reason || 'Admin action'}`);
+        await logAudit({ req, action: 'CHANGE_CITIZEN_STATUS', targetType: 'User', targetId: citizen._id, targetLabel: `Changed status of ${citizen.name} to ${status}. Reason: ${reason || 'Admin action'}` });
 
         res.json({ success: true, message: `Citizen status updated to ${status}`, data: citizen });
     } catch (err) {
@@ -315,7 +315,7 @@ exports.messageCitizen = async (req, res) => {
         });
 
         await newNotification.save();
-        await logAudit(req.user._id, 'MESSAGE_CITIZEN', 'User', citizen._id, `Sent message to citizen ${citizen.name}: ${title}`);
+        await logAudit({ req, action: 'MESSAGE_CITIZEN', targetType: 'User', targetId: citizen._id, targetLabel: `Sent message to citizen ${citizen.name}: ${title}` });
 
         res.json({ success: true, message: `Message sent to ${citizen.name}` });
     } catch (err) {

@@ -1,0 +1,27 @@
+[dotenv@17.2.3] injecting env (6) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+======================================================================
+  CIVICCONNECT: GEMINI FOUNDATION OPERATIONAL SMOKE TEST              
+======================================================================
+
+1. Static Diagnostics:
+   - Status:           READY
+   - Available:        YES
+   - Model:            gemini-2.5-flash
+   - Key Fingerprint:  AQ.A...y_Bg
+   - Timeout:          15000ms
+   - Max Retries:      2
+   - Max Output Tokens:4096
+
+2. Executing Active Model Smoke Test...
+[Gemini] model=gemini-2.5-flash attempt=1 duration=1291ms tokens=87
+
+✓ Active Smoke Test PASSED!
+   - Status:      HEALTHY
+   - Model:       gemini-2.5-flash
+   - Latency:     1762ms
+   - Tokens:      Total: 87 (Prompt: 49, Candidate: 38)
+   - Payload:     {"status":"healthy","timestamp":"2023-10-27T10:00:00Z"}
+
+======================================================================
+  SMOKE TEST RESULT: SUCCESS (HEALTHY)
+======================================================================

@@ -5,17 +5,17 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-/* Force light gray background for Citizen Portal */
+/* Force cool off-white canvas for Citizen Portal */
 body {
-  background: #f8fafc !important;
+  background: var(--ui-bg, #F5F7FA) !important;
   margin: 0;
   padding: 0;
 }
 
 .citizen-app {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  color: #0f172a;
-  background-color: #f8fafc;
+  font-family: var(--ui-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  color: var(--ui-heading, #0F172A);
+  background-color: var(--ui-bg, #F5F7FA);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -352,10 +352,10 @@ body {
 }
 
 .citizen-sidebar-link.active {
-  background-color: #0066ff !important;
+  background-color: var(--ui-primary, #2563EB) !important;
   color: #ffffff !important;
   font-weight: 700;
-  box-shadow: 0 4px 14px rgba(0, 102, 255, 0.25);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22);
 }
 
 .citizen-sidebar-link.active svg {
@@ -412,15 +412,16 @@ body {
 }
 
 .citizen-hero-title {
-  font-size: 34px;
+  font-family: var(--ui-font-heading, 'Manrope', 'Inter', sans-serif);
+  font-size: 32px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ui-heading, #0F172A);
   line-height: 1.15;
-  letter-spacing: -0.8px;
+  letter-spacing: -0.025em;
 }
 
 .citizen-hero-title span {
-  color: #1d61f2;
+  color: var(--ui-primary, #2563EB);
 }
 
 .citizen-hero-subtitle {
@@ -504,13 +505,13 @@ body {
 
 .citizen-stat-card {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
+  border: 1px solid var(--ui-border, #E2E8F0);
+  border-radius: 14px;
   padding: 20px 22px;
   display: flex;
   align-items: center;
   gap: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  box-shadow: var(--ui-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.04));
   transition: all 0.2s ease;
 }
 
@@ -564,11 +565,12 @@ body {
 }
 
 .citizen-stat-value {
+  font-family: var(--ui-font-heading, 'Manrope', 'Inter', sans-serif);
   font-size: 24px;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--ui-heading, #0F172A);
   line-height: 1;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.02em;
 }
 
 .citizen-stat-trend {
@@ -603,7 +605,7 @@ body {
 /* 3. MAIN 2-COLUMN GRID */
 .citizen-main-grid {
   display: grid;
-  grid-template-columns: 1fr 380px;
+  grid-template-columns: minmax(0, 1fr) 380px;
   gap: 24px;
 }
 
@@ -611,12 +613,14 @@ body {
   display: flex;
   flex-direction: column;
   gap: 24px;
+  min-width: 0;
 }
 
 .citizen-right-col {
   display: flex;
   flex-direction: column;
   gap: 24px;
+  min-width: 0;
 }
 
 /* QUICK ACTIONS GRID */
@@ -1047,11 +1051,12 @@ body {
 /* 5 Summary Cards Row */
 .my-issues-summary-row {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
 }
 
 .my-issues-summary-card {
+  min-width: 0;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 20px;
@@ -1797,4 +1802,208 @@ body {
   border: 1px solid #f1f5f9;
   margin-top: 4px;
 }
+
+/* ================= CITIZEN NOTIFICATIONS & RESPONSIVE BREAKPOINTS (DEF-017) ================= */
+.citizen-notifications-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  gap: 24px;
+  align-items: start;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.citizen-notifications-grid > * {
+  min-width: 0;
+}
+
+@media (max-width: 1180px) {
+  .citizen-notifications-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  /* DEF-018: Collapse right panel & 4-column stat strip on tablet viewports cleanly */
+  .citizen-main-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .citizen-stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* DEF-019: Collapse 5-column /issues summary row below 1180px */
+  .my-issues-summary-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .my-issues-summary-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .my-issues-filters-row {
+    flex-wrap: wrap;
+  }
+  .citizen-hero-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px 20px;
+    gap: 20px;
+  }
+
+  .citizen-hero-left,
+  .citizen-hero-right,
+  .citizen-hero-badge-box {
+    max-width: 100%;
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .citizen-hero-quote-tag {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .citizen-header {
+    padding: 0 16px;
+  }
+
+  .citizen-header-search {
+    margin: 0 12px;
+    min-width: 0;
+  }
+
+  .citizen-layout-container {
+    flex-direction: column;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .citizen-sidebar {
+    width: 100%;
+  }
+
+  .citizen-sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .citizen-sidebar-link {
+    height: auto;
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .citizen-footer {
+    padding: 28px 16px;
+  }
+
+  .citizen-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .citizen-header {
+    height: auto;
+    min-height: 60px;
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .citizen-brand-subtitle {
+    display: none;
+  }
+
+  .citizen-header-search {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: 100%;
+    margin: 4px 0 0 0;
+  }
+
+  .citizen-header-right {
+    gap: 8px;
+  }
+
+  .citizen-user-details {
+    display: none;
+  }
+
+  /* DEF-018: Prevent horizontal overflow on 390px and 360px mobile viewports */
+  .citizen-hero-title {
+    font-size: 26px;
+  }
+
+  .citizen-stats-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .my-issues-summary-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter-search-box {
+    min-width: 100%;
+  }
+
+  .citizen-stat-card {
+    min-width: 0;
+    padding: 16px;
+  }
+
+  .citizen-quick-actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .citizen-card-box,
+  .citizen-hero-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .citizen-card-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .recent-issue-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .recent-issue-left {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .recent-issue-details {
+    min-width: 0;
+    flex: 1;
+    word-break: break-word;
+  }
+
+  .recent-issue-right {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .citizen-footer-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 20px !important;
+  }
+}
+
 

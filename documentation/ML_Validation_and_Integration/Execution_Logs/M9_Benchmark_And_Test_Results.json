@@ -1,0 +1,209 @@
+{
+  "executedAt": "2026-12-27T07:30:58.626Z",
+  "total": 23,
+  "passed": 23,
+  "failed": 0,
+  "benchmarks": {
+    "coldStartMs": 5949,
+    "idleMemoryRssMb": 578.2,
+    "sequential100": {
+      "totalWallMs": 9557,
+      "throughputReqPerSec": 10.46,
+      "p50Ms": 23.83,
+      "p95Ms": 45.89,
+      "minMs": 12,
+      "maxMs": 67.52
+    },
+    "concurrent20": {
+      "totalWallMs": 347,
+      "allSucceeded": true
+    },
+    "warmMemoryRssMb": 594.1
+  },
+  "tests": [
+    {
+      "id": "M5-01",
+      "suite": "Registry",
+      "desc": "Centralized registry lists all 10 models cleanly",
+      "status": "PASS",
+      "details": {
+        "count": 10
+      }
+    },
+    {
+      "id": "M5-02",
+      "suite": "Registry",
+      "desc": "All public/research/low-conf models have productionEligible=false",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M5-03",
+      "suite": "Registry",
+      "desc": "All 4 leak-free v2 bundles pass SHA-256 checksum verification",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M5-04",
+      "suite": "Governance",
+      "desc": "Local RF stays LOW_CONFIDENCE and DQN stays NOT_APPLICABLE (0/50)",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M5-05",
+      "suite": "Security",
+      "desc": "Tampered SHA-256 model bundle is rejected and blocked from loading",
+      "status": "PASS",
+      "details": {
+        "rejectedReason": "SHA-256 checksum mismatch (expected 0000deadbeef_tampered_checksum, got f98a1ad32d7f921aed00f179c70697731f591796f86cde9ec97e6dafd74a3486)"
+      }
+    },
+    {
+      "id": "M6-01",
+      "suite": "Inference",
+      "desc": "Localhost Python inference service cold-started & passed health check",
+      "status": "PASS",
+      "details": {
+        "coldStartMs": 5949,
+        "rssMb": 578.2
+      }
+    },
+    {
+      "id": "M6-02",
+      "suite": "Security",
+      "desc": "Internal ML endpoint rejects missing/wrong secret token with 401",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M6-03",
+      "suite": "Security",
+      "desc": "Arbitrary/unregistered modelId blocked with 400",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M6-04",
+      "suite": "Validation",
+      "desc": "Negative lag feature rejected cleanly by schema bounds check",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M6-05",
+      "suite": "BBMP",
+      "desc": "BBMP endpoint handles Koramangala query deterministically (calibrated output or honest unseen abstain)",
+      "status": "PASS",
+      "details": {
+        "abstain": false,
+        "calProb": 0.4439
+      }
+    },
+    {
+      "id": "M6-06",
+      "suite": "GeoIsolation",
+      "desc": "Bengaluru GPS coordinates without ward refuse ward-model extrapolation",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M6-07",
+      "suite": "NYCGrid",
+      "desc": "NYC 250m grid prediction returns calibrated probability inside NYC bbox",
+      "status": "PASS",
+      "details": {
+        "calProb": 0.3605,
+        "rawProb": 0.7242
+      }
+    },
+    {
+      "id": "M6-08",
+      "suite": "GeoIsolation",
+      "desc": "Out-of-domain Mumbai query fails closed without cross-city fallback",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M6-09",
+      "suite": "Governance",
+      "desc": "Exact duration regression request stays rejected (RMSE 782h heavy tail)",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M6-10",
+      "suite": "NYCSLA",
+      "desc": "NYC 72h SLA returns calibrated probability & null exactDurationHours",
+      "status": "PASS",
+      "details": {
+        "calProb": 0.3383,
+        "agency": "DOT"
+      }
+    },
+    {
+      "id": "M6-11",
+      "suite": "RoutingAudit",
+      "desc": "Citizen free-text routing blocked from NYC structured taxonomy model",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M6-12",
+      "suite": "RoutingAudit",
+      "desc": "OOV NYC descriptor triggers abstention instead of guessing",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M9-BENCH",
+      "suite": "Performance",
+      "desc": "100 sequential + 20 concurrent inference requests succeeded cleanly",
+      "status": "PASS",
+      "details": {
+        "totalWallMs": 9557,
+        "throughputReqPerSec": 10.46,
+        "p50Ms": 23.83,
+        "p95Ms": 45.89,
+        "minMs": 12,
+        "maxMs": 67.52
+      }
+    },
+    {
+      "id": "M6-13",
+      "suite": "Resilience",
+      "desc": "Circuit breaker trips OPEN after 3 connection failures and fails fast",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M9-RBAC",
+      "suite": "Security",
+      "desc": "Registry & prediction endpoints enforce 401 unauth, 403 citizen, 200 admin",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M8-01",
+      "suite": "ShadowMode",
+      "desc": "Shadow prediction never mutates Issue/InterventionOutcome tables & excludes seeded demo issues",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M8-02",
+      "suite": "DQNGate",
+      "desc": "DQN safety gate preserves 0/50 eligible transitions and INSUFFICIENT_DATA / NOT_TRAINED",
+      "status": "PASS",
+      "details": {}
+    },
+    {
+      "id": "M7-01",
+      "suite": "Gemini",
+      "desc": "M7 wrapper strips PII from prompt and enforces EXPLANATION_ONLY governance boundary",
+      "status": "PASS",
+      "details": {}
+    }
+  ]
+}

@@ -1,0 +1,1557 @@
+{
+  "status": "PRIVATE_LOCAL_BRANCH_COMMIT_CANDIDATE_NOT_PUSHED",
+  "purpose": "Allowlisted native Node/CRA cloud academic demonstration source, no private data or trained model artifacts",
+  "entries": [
+    {
+      "path": ".dockerignore",
+      "bytes": 319,
+      "sha256": "a8f42a23fb91813cadac3a9c6f3d6cdae986c50894020ba8960205c7d65e6d16"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 422,
+      "sha256": "984620f4e671eac1e5120cc14e9726aab3edc8aa4927f8df4061949cc29900f7"
+    },
+    {
+      "path": "client/Dockerfile",
+      "bytes": 825,
+      "sha256": "e3ac5657cd8415261393fd9fa7ae62a272c8c25575ef0a41e9c7b108d4fd7a1c"
+    },
+    {
+      "path": "client/nginx.conf",
+      "bytes": 689,
+      "sha256": "9e4eb5b0e2a165e3d50cbd1e30febd4e92e9fa356691d1f50619e0a7b665d1ea"
+    },
+    {
+      "path": "client/package-lock.json",
+      "bytes": 678568,
+      "sha256": "45d0332d071daaa07c3a9dc3082eafe78f15c74526f364e8133bc2759fd257e6"
+    },
+    {
+      "path": "client/package.json",
+      "bytes": 1556,
+      "sha256": "b20300856dedf16fcaec783c821f986f546f81bae2d774e4e5631f7bc7abd9b5"
+    },
+    {
+      "path": "client/public/favicon.ico",
+      "bytes": 3870,
+      "sha256": "3d10f7da6c603178340081668c4ac5b3ae9743ca9a262ab0fcd312fbb9f48bdd"
+    },
+    {
+      "path": "client/public/index.html",
+      "bytes": 1764,
+      "sha256": "12a1b162e333264616245d82eae52fd038e32fad9bbc367c01e1660f91ba8c05"
+    },
+    {
+      "path": "client/public/logo192.png",
+      "bytes": 5347,
+      "sha256": "c386396ec70db3608075b5fbfaac4ab1ccaa86ba05a68ab393ec551eb66c3e00"
+    },
+    {
+      "path": "client/public/logo512.png",
+      "bytes": 9664,
+      "sha256": "9ea4f4da7050c0cc408926f6a39c253624e9babb1d43c7977cd821445a60b461"
+    },
+    {
+      "path": "client/public/manifest.json",
+      "bytes": 517,
+      "sha256": "33fdb99cc2cd3ad8e1815b18b7005eb3f58048990d80ee7c73aed28ab69a4e19"
+    },
+    {
+      "path": "client/public/robots.txt",
+      "bytes": 70,
+      "sha256": "e5ab0d231eeb01b4a982d1c79a6729cac9797ad15a69247e4f28ba6afc149b4c"
+    },
+    {
+      "path": "client/src/App.css",
+      "bytes": 1418,
+      "sha256": "198ea1c30964d0a8c461f0937dda4fd663e082843c358c0f3a544039d8627735"
+    },
+    {
+      "path": "client/src/App.js",
+      "bytes": 8533,
+      "sha256": "06ef5a6a09932482fb9de1923c03ffd9e407434db125ac5dc6cc5296706ea921"
+    },
+    {
+      "path": "client/src/components/CategoryCard.js",
+      "bytes": 3488,
+      "sha256": "8479b3272919b0ffadd1e7d7ec57e5f9ea40f120d0983d1ba331bbfdcd4e93de"
+    },
+    {
+      "path": "client/src/components/CivicIntelligence/AnomalyDetection.js",
+      "bytes": 4646,
+      "sha256": "a3c29901ebb7a08c7df6d7ab65fea0ce377813c673b9a7d386f5932233fe9d8a"
+    },
+    {
+      "path": "client/src/components/CivicIntelligence/CategoryAnalytics.js",
+      "bytes": 5827,
+      "sha256": "e5d82e12775a494e2891d67eddbde690fa9468dc297d8a002a9c82d66dae0296"
+    },
+    {
+      "path": "client/src/components/CivicIntelligence/DepartmentAnalytics.js",
+      "bytes": 2617,
+      "sha256": "df29d8e08c987df9e772dfc3be5e996690bb96d8b391cbf8873550a26e050cc3"
+    },
+    {
+      "path": "client/src/components/CivicIntelligence/GeographicAnalysis.js",
+      "bytes": 46278,
+      "sha256": "920fb92be028dfc25bb3503e57edd0e7fdaf4b1608188935a9c28adf774d0398"
+    },
+    {
+      "path": "client/src/components/CivicIntelligence/IntelligenceOverview.js",
+      "bytes": 5436,
+      "sha256": "9ecac0feb4e50c80cabc3f90412e4413e040170ed3c1485ca675cfe6923c0b70"
+    },
+    {
+      "path": "client/src/components/CivicIntelligence/IssueHeatmap.js",
+      "bytes": 6086,
+      "sha256": "c238acadbc85bc7d3711b50b645e75c5576f6854a48845c83225276f4f286892"
+    },
+    {
+      "path": "client/src/components/CivicIntelligence/RealtimeInsights.js",
+      "bytes": 8844,
+      "sha256": "7a0fe3dfb6b6a835a56ec4110c522e576853df316c0070e94f44b86d9eda2073"
+    },
+    {
+      "path": "client/src/components/CivicIntelligence/RecurringIssues.js",
+      "bytes": 1848,
+      "sha256": "52f87e287aabe2bc5679269a135d97f9241ad76b979d11b43b588d61b7bc12a8"
+    },
+    {
+      "path": "client/src/components/CivicIntelligence/ReportsExport.js",
+      "bytes": 9017,
+      "sha256": "b241fea476b212d4e26233644c8182a77e7a60b2c5afc626918a120d5b54dc52"
+    },
+    {
+      "path": "client/src/components/CivicIntelligence/SlaPerformance.js",
+      "bytes": 4903,
+      "sha256": "a2225f8db4868dd4a179037207241ccb5284445a96d6648046e67aa2586ab00f"
+    },
+    {
+      "path": "client/src/components/CivicIntelligence/TrendChart.js",
+      "bytes": 1692,
+      "sha256": "ab4ce8b5c78b875707b97af2b324f8350798cce5d81b13e0da15dec40d40f55c"
+    },
+    {
+      "path": "client/src/components/DecisionSupport/ActionRecommendations.js",
+      "bytes": 2796,
+      "sha256": "c977ca1dea4d2946da45c3cfb5fe78201c8e3911d4f94727cf2a1c57b1052e40"
+    },
+    {
+      "path": "client/src/components/DecisionSupport/DecisionSupportDashboard.js",
+      "bytes": 1277,
+      "sha256": "92da946b441b57c5fde3dc21cd4378c7a2010bca3673930b71325ac7519a8665"
+    },
+    {
+      "path": "client/src/components/DecisionSupport/DepartmentWorkload.js",
+      "bytes": 3103,
+      "sha256": "5b0485dacd888a984041c578eaf84db32da6b563985fe451045803c9562783b4"
+    },
+    {
+      "path": "client/src/components/DecisionSupport/ExplainabilityPanel.js",
+      "bytes": 2495,
+      "sha256": "904c6993b8c79715703caf595280a31451041c473cdc59aa654018e4d72e11a8"
+    },
+    {
+      "path": "client/src/components/DecisionSupport/PriorityIssues.js",
+      "bytes": 3700,
+      "sha256": "65f6e82972e1e1ec982182a8c033f4c9d8234435b430c1664c50ec8ea8e0c912"
+    },
+    {
+      "path": "client/src/components/DecisionSupport/SLARiskPanel.js",
+      "bytes": 2066,
+      "sha256": "f3df0496f77ce952a5c365b14e76508c5f1b1607f35c062270b095e540558dea"
+    },
+    {
+      "path": "client/src/components/DecisionSupport/WhatIfSimulator.js",
+      "bytes": 5060,
+      "sha256": "30d0459fa31821e69069f0fdb44b18d5c0db41a3a4efd6d9e92912efff6a8457"
+    },
+    {
+      "path": "client/src/components/DepartmentCard.js",
+      "bytes": 10054,
+      "sha256": "fa8773b877133ee98709cde75943bf241208d54d46981a358236d49bca997e27"
+    },
+    {
+      "path": "client/src/components/ImageViewer.js",
+      "bytes": 2121,
+      "sha256": "d97ccd0ea599ba8fb6833f8ca168fc81a8661d56f43b335a673a4f123c3b77dc"
+    },
+    {
+      "path": "client/src/components/IssueWizard/IssueWizard.js",
+      "bytes": 10110,
+      "sha256": "607543981d0502f2acc3cf8a33ba995fb3109b4e7536848ec45f283c6e9fd70b"
+    },
+    {
+      "path": "client/src/components/IssueWizard/Step1Category.js",
+      "bytes": 8226,
+      "sha256": "3a5026a53dc6dd31a5dfaeec512d3a6741cd6629dab07b2e6b4fbb726c08ae67"
+    },
+    {
+      "path": "client/src/components/IssueWizard/Step2Details.js",
+      "bytes": 25140,
+      "sha256": "653e27996777411a7ed394cd7b4dc4ec3e35671cea72e3c0ff1bd39b46a0cd64"
+    },
+    {
+      "path": "client/src/components/IssueWizard/Step3Location.js",
+      "bytes": 20967,
+      "sha256": "17661f5b9ba9f3045aa788254f178b6cd898893f422e59b4286153fe75ea505d"
+    },
+    {
+      "path": "client/src/components/IssueWizard/Step4Evidence.js",
+      "bytes": 10509,
+      "sha256": "93b02b1939746639060b627ad174980b8a9bd411f691ae780d840d5cffdeb153"
+    },
+    {
+      "path": "client/src/components/IssueWizard/Step5Review.js",
+      "bytes": 29618,
+      "sha256": "6276d84d6fffa16c1469d2a3383ae14067dc85c0cf114681035c4257fcd70df1"
+    },
+    {
+      "path": "client/src/components/IssueWizard/Step6Success.js",
+      "bytes": 4524,
+      "sha256": "9547d74895f0c22f18baf1d30526f2bfea62173d18289c541707e507dde39b14"
+    },
+    {
+      "path": "client/src/components/IssueWizard/create_all.js",
+      "bytes": 23733,
+      "sha256": "9b4002f6f9cda3f7b2bb10861fd88a60232e7e17332e4ec5992e9c3013c4f48a"
+    },
+    {
+      "path": "client/src/components/NotificationBell.js",
+      "bytes": 13111,
+      "sha256": "51a857565c46d4db27264bf8bd8cef0fba80168bc991aa3d32fc4a809151165f"
+    },
+    {
+      "path": "client/src/components/NotificationCenter.js",
+      "bytes": 5847,
+      "sha256": "fe7f03f0096968d8fa42f90c08dd2c969d60bd4f89424710a49871fac92ba36e"
+    },
+    {
+      "path": "client/src/components/ParticleBackground.js",
+      "bytes": 2442,
+      "sha256": "f9af9e2f86f0d03f600e72422467fc41ba7a55a396f24cded0f3d53ee8302ddc"
+    },
+    {
+      "path": "client/src/components/PredictiveIntelligence/ModelHealthPanel.js",
+      "bytes": 4338,
+      "sha256": "28fe90189f0a344b378efe2c6383a294d58812b3bed1f221e66d2d4f5f29f877"
+    },
+    {
+      "path": "client/src/components/PredictiveIntelligence/PredictedRisks.js",
+      "bytes": 18542,
+      "sha256": "b2548b37f6f441c28dc52777b80f6afeb6186ee5b8dccaf65b1fc3747742787d"
+    },
+    {
+      "path": "client/src/components/PredictiveIntelligence/PredictiveDashboard.js",
+      "bytes": 2564,
+      "sha256": "c316122c51742131f3d660a7032cebec3537515b269c83d13ca94b29490f322f"
+    },
+    {
+      "path": "client/src/components/PredictiveIntelligence/PredictiveRiskMap.js",
+      "bytes": 4453,
+      "sha256": "80d31feeaafc9ddc72086ec89db9b5264126e543201ae844d9bd958d5b190db1"
+    },
+    {
+      "path": "client/src/components/admin/AdaptiveIntelligenceCenter.js",
+      "bytes": 14905,
+      "sha256": "0b0db9ab2dea9995e102176f20a3b8bca549ae69f54639010a343b1cb0679dc5"
+    },
+    {
+      "path": "client/src/components/admin/AdminAIAnalyst.js",
+      "bytes": 22234,
+      "sha256": "ad1fe9c93d862588a29ec96046b1b108c0f76e975fa4e5c39dcb77757f12e911"
+    },
+    {
+      "path": "client/src/components/admin/AdminCitizensCenter.js",
+      "bytes": 20322,
+      "sha256": "4084d44641f1a4a30822f6b0ff634bfe528497fbedbbfe24c9fff0850e5fb584"
+    },
+    {
+      "path": "client/src/components/admin/AdminHelpSupport.js",
+      "bytes": 17176,
+      "sha256": "7bb1faab13dd08081f7e76a338ddc3fc953824893754dc115d7205084b7f496a"
+    },
+    {
+      "path": "client/src/components/admin/AdminNotificationsCenter.js",
+      "bytes": 21274,
+      "sha256": "e991d1967611057296654a85cb7f094ca63ba046dd8cf7cc78ec7c82b049db3f"
+    },
+    {
+      "path": "client/src/components/admin/CivicIssuesCenter.js",
+      "bytes": 33993,
+      "sha256": "6d73101d34ac0b885815efbaac61d00c16708e9977a6fcb5643770e4f70ce5d1"
+    },
+    {
+      "path": "client/src/components/admin/CommandCenter.js",
+      "bytes": 26877,
+      "sha256": "791e2cd5bdcb4dc6872dd59460905b527a805d347f6d1c75f2d02c9f53481145"
+    },
+    {
+      "path": "client/src/components/admin/CommandCenterModals.js",
+      "bytes": 25316,
+      "sha256": "9c2dfd5f4690a27a99f4d3071e8064e681c9617752a3af8f53de442a679de1ac"
+    },
+    {
+      "path": "client/src/components/admin/IntelligenceCenter.js",
+      "bytes": 38739,
+      "sha256": "e0fd89c802be732013a39349ce79db03653714411ee15409919d192c53d241f3"
+    },
+    {
+      "path": "client/src/components/admin/InterventionCenter.js",
+      "bytes": 21230,
+      "sha256": "ac0ae596497c41765f4504fd16a73cebb66173e886e77ed1b3f01d7bf3db5547"
+    },
+    {
+      "path": "client/src/components/admin/LiveMapCenter.js",
+      "bytes": 26858,
+      "sha256": "2c13de0f8752879e22c244b9b28c848f1b0608b63167836ee664cc6d9ee368cf"
+    },
+    {
+      "path": "client/src/components/admin/LiveOperationsCenter.js",
+      "bytes": 23390,
+      "sha256": "d378abbdaf044eb6647fb16f04da0bbb707607efac99019198fcd9e2ab914bdb"
+    },
+    {
+      "path": "client/src/components/admin/RLModelCenter.js",
+      "bytes": 14866,
+      "sha256": "8a98d62c7dadafdecf2c6596f55c11a56bae12691a4f5daa02f3b679f123991f"
+    },
+    {
+      "path": "client/src/components/admin/ReportsCenter.js",
+      "bytes": 22049,
+      "sha256": "e626dd5b7aa341af0a3ee0cb0d46df26bd6fc6328e4a7bc7f6b23d36dfde17c0"
+    },
+    {
+      "path": "client/src/components/admin/SettingsAuditCenter.js",
+      "bytes": 30787,
+      "sha256": "1e1c4d5b3ac688caecc17aa33a0e3da260dcfdc7638b80af294deb419993db13"
+    },
+    {
+      "path": "client/src/components/admin/WorkerManagement.js",
+      "bytes": 20379,
+      "sha256": "f9d224cd084f53e3e070b985aaf73bbe05c929782b39d9e36e8f7c5f3e389692"
+    },
+    {
+      "path": "client/src/components/citizen/CitizenAIAssistant.js",
+      "bytes": 23947,
+      "sha256": "113deed9a521926884fe86a17050f4aac47a3d1cae850c73bdfaf8564ddcd6aa"
+    },
+    {
+      "path": "client/src/components/common/Badge.js",
+      "bytes": 1069,
+      "sha256": "0b90a7f7c7c02a1709ccdce8678e785d26ea0cc2c7ce04f065920355c1875998"
+    },
+    {
+      "path": "client/src/components/common/Button.js",
+      "bytes": 1563,
+      "sha256": "ee3af2bcc0b81da6ca0f1b0d2428deba0361397270302b9439917bb27707295a"
+    },
+    {
+      "path": "client/src/components/common/Card.js",
+      "bytes": 318,
+      "sha256": "642d433fa148916083c5b877195336a1ed5f59873dd12c41ffd666831451f743"
+    },
+    {
+      "path": "client/src/components/common/DataModeControls.js",
+      "bytes": 3380,
+      "sha256": "0ee522ff2513dec5a61c8bc36561a70c834cf6d62004171bb44053a8d795d996"
+    },
+    {
+      "path": "client/src/components/common/Spinner.js",
+      "bytes": 846,
+      "sha256": "1253bedce49e9df6346f8446ad1c1b0fde0ec35cb371c72150185971dd6b0aab"
+    },
+    {
+      "path": "client/src/components/ui/Icons.js",
+      "bytes": 9340,
+      "sha256": "28b6cd0162ab5d2aacb341fad090fcdbae74fdec77746da65ed63cc512314e2b"
+    },
+    {
+      "path": "client/src/components/ui/index.js",
+      "bytes": 17016,
+      "sha256": "deeed132389c9428559cd8bab883655d5a6942070cdc5586737ac67b1887a6fd"
+    },
+    {
+      "path": "client/src/components/worker/TaskExecution.js",
+      "bytes": 7966,
+      "sha256": "f771eec056bd8b6cb7c3944070070da6e9151fd73eb65b3b1326a8974e26318a"
+    },
+    {
+      "path": "client/src/components/worker/WorkerAIAssistant.js",
+      "bytes": 28679,
+      "sha256": "d80841294fecb7e593fa8cde6bccf22b12de8775a6fcb530c7a3566a7c1c4155"
+    },
+    {
+      "path": "client/src/context/AuthContext.js",
+      "bytes": 2385,
+      "sha256": "3f656a901405f2cdfa232895c2d3a1edfba45e755b0987cafab15e1faea6fd1b"
+    },
+    {
+      "path": "client/src/context/DataModeContext.js",
+      "bytes": 1110,
+      "sha256": "a27c7cd49bb03da50840dfc6f52462983fd0bfe00ba2c1341e5f548286d9c039"
+    },
+    {
+      "path": "client/src/context/RealTimeContext.js",
+      "bytes": 4200,
+      "sha256": "63238f964963337d81b63ce8fe1c9e4cd6420b727486ff7a8d4f4ab2dca68f51"
+    },
+    {
+      "path": "client/src/context/ThemeContext.js",
+      "bytes": 1471,
+      "sha256": "57f616c3f2712954ba667aad8e88213de12a5f1011e056910858df605e59697c"
+    },
+    {
+      "path": "client/src/index.css",
+      "bytes": 29955,
+      "sha256": "7850245f78ddff28aed8308e2ee6f509a75b6e4bc5ef0f56983a4c8fcb47e821"
+    },
+    {
+      "path": "client/src/index.js",
+      "bytes": 514,
+      "sha256": "4af5926e94494b6812d730ac6dbba6a42c28964669cd1b4b3a7d7e03605ff434"
+    },
+    {
+      "path": "client/src/layouts/AdminLayout.js",
+      "bytes": 19650,
+      "sha256": "7ee99e8d7b4bef4e20fd754b61633ee1198bde937e14361818f40a389a44f397"
+    },
+    {
+      "path": "client/src/layouts/CitizenLayout.js",
+      "bytes": 18882,
+      "sha256": "6c899a92490489717e18b2bf97524b89d3a7227c346a53da95f82f0638537572"
+    },
+    {
+      "path": "client/src/layouts/WorkerLayout.js",
+      "bytes": 14409,
+      "sha256": "9ba83b5456228a6da90f4da8fb2dd874a2ddf4c2d8d6c9078a30c317b66eb090"
+    },
+    {
+      "path": "client/src/logo.svg",
+      "bytes": 2632,
+      "sha256": "6000b0e9b0b05b3f112de04f0d039768a1db63588ff9b6ef7099dbd71632f383"
+    },
+    {
+      "path": "client/src/pages/AdminDashboard.js",
+      "bytes": 9773,
+      "sha256": "d83cc09056669de0843df883b7e0063e553232966bc1364245ff95dde1adcd37"
+    },
+    {
+      "path": "client/src/pages/CivicMap.js",
+      "bytes": 39691,
+      "sha256": "5d9967734d0337ae4b3a98af9cff8f8139c34c29605fdaa56baf6aa75d077151"
+    },
+    {
+      "path": "client/src/pages/ForgotPassword.js",
+      "bytes": 4421,
+      "sha256": "a3645c2dfd6bb0d9740d8b07ddd4f4f0958d8ac0ce3d02e4461653526f77b201"
+    },
+    {
+      "path": "client/src/pages/HelpSupport.js",
+      "bytes": 53208,
+      "sha256": "e68dffdeb6524f8df05569ecb4ae7a677db10c6f53d17f45b338eef771b89722"
+    },
+    {
+      "path": "client/src/pages/Home.js",
+      "bytes": 32478,
+      "sha256": "2de522f123e7644b4cc0f2a1765826b4f51ba753080567316fe695063e3e39a9"
+    },
+    {
+      "path": "client/src/pages/IssueDetails.js",
+      "bytes": 14465,
+      "sha256": "9ae1622ca417b31480bec401c5821ae33991e657bb39e15d435b7c7da9d01897"
+    },
+    {
+      "path": "client/src/pages/IssuesList.js",
+      "bytes": 24829,
+      "sha256": "5df3198c2d45ffad270723df1170462f28561af7720448193561f63f0c00edc8"
+    },
+    {
+      "path": "client/src/pages/Login.js",
+      "bytes": 21324,
+      "sha256": "599d9d2b6e918e6f72767c7515d354f8ef624a5b3db4d287521632b00975f3ac"
+    },
+    {
+      "path": "client/src/pages/Notifications.js",
+      "bytes": 42616,
+      "sha256": "c609ba3b275415cfac874824c20e42e974fde5b2960c0274f5c3c3330fac4b13"
+    },
+    {
+      "path": "client/src/pages/Profile.js",
+      "bytes": 72733,
+      "sha256": "bc122b1e18aa1e7374df10a5b918dcaf69455bf0986c45562afd1607e034ce6a"
+    },
+    {
+      "path": "client/src/pages/Register.js",
+      "bytes": 27821,
+      "sha256": "46c46c6620dfd7877a4fec527ca7041fd89f4a0dacf723cf2f2494628e0fb5bb"
+    },
+    {
+      "path": "client/src/pages/ResetPassword.js",
+      "bytes": 5453,
+      "sha256": "e48030d35e3ac602220a6da2f6842d546ca4ecbfa5ccfd33302560107fd42356"
+    },
+    {
+      "path": "client/src/pages/Settings.js",
+      "bytes": 38198,
+      "sha256": "5dc4eb40ae1fb4563bf4a35f31708715b15e73a0d7738f45e1b3968f0602770c"
+    },
+    {
+      "path": "client/src/pages/SubmitIssue.js",
+      "bytes": 1993,
+      "sha256": "391c07fb38d31e4b35eb29396c5a8a71e08cb857409f43a9919d5a120148d52e"
+    },
+    {
+      "path": "client/src/pages/WorkerDashboard.js",
+      "bytes": 19070,
+      "sha256": "9f85d6fcdbbe7fd722950b45641c66e265a073d4bb623ddfd8f7c224340c5a0c"
+    },
+    {
+      "path": "client/src/pages/worker/MyTasks.js",
+      "bytes": 19680,
+      "sha256": "7cf07cf0fb5158a10d01b282815df87981cf91ecaf5dce019e531d1a8f7bb39f"
+    },
+    {
+      "path": "client/src/pages/worker/TaskDetails.js",
+      "bytes": 53708,
+      "sha256": "a50663be67fc1c116aa69d5bed1f9e883eaec614ab5c3c4bc067c1af38bcfcb6"
+    },
+    {
+      "path": "client/src/pages/worker/TaskExecutionWizard.js",
+      "bytes": 18724,
+      "sha256": "ec2e8a365273b576a48a3cd5ee6cb1e5ee43fe7dcfea84732d2806c5a7cf5a05"
+    },
+    {
+      "path": "client/src/pages/worker/TaskHistory.js",
+      "bytes": 5763,
+      "sha256": "b63430b54f0256899f45c2323c8be550ee3bc2309e353411710dcb59ebcdadbe"
+    },
+    {
+      "path": "client/src/pages/worker/WorkerHelp.js",
+      "bytes": 12171,
+      "sha256": "1d05e3701bd220798f4d249931c01746d6c6eb03a0714ee5fe371bf91abdef9f"
+    },
+    {
+      "path": "client/src/pages/worker/WorkerMap.js",
+      "bytes": 12996,
+      "sha256": "dc9517d7055334fdf1caad819ea994788fd16e4c341764a48296f18abf82c2dd"
+    },
+    {
+      "path": "client/src/pages/worker/WorkerNotifications.js",
+      "bytes": 13174,
+      "sha256": "c087e26d0102c1e36d37bd56e734e514793ad7f46c05fd2e3b5ef8d3740917c3"
+    },
+    {
+      "path": "client/src/pages/worker/WorkerProfile.js",
+      "bytes": 16052,
+      "sha256": "421b5c24ead75450d1f08d92f5bbe8503e7f210779dfc66368a199dcff4e9c24"
+    },
+    {
+      "path": "client/src/reportWebVitals.js",
+      "bytes": 375,
+      "sha256": "5efbb84cbed52b82cab1165c816c92390b0a5d752e490ca564172a14e3a84a6d"
+    },
+    {
+      "path": "client/src/services/api.js",
+      "bytes": 1016,
+      "sha256": "2e8def241a99603a39968c31bbb387655f1d60896ef363a688eaddbe8d8ccdfc"
+    },
+    {
+      "path": "client/src/styles/admin.css",
+      "bytes": 9055,
+      "sha256": "aec4f2a79362c54832afb2642dad07551c3b77a1da7da139f46b5cb3308085ba"
+    },
+    {
+      "path": "client/src/styles/adminAnalyst.css",
+      "bytes": 10137,
+      "sha256": "12723757e9b0bccf5b5d6777619e77e8bf61ddf1289f31266f6178928992d849"
+    },
+    {
+      "path": "client/src/styles/citizen.css",
+      "bytes": 35915,
+      "sha256": "0e07041cfd86a45a122f1e96aa830d684f8525ebc3ff4fefa563c54ec9ba749a"
+    },
+    {
+      "path": "client/src/styles/citizenAIAssistant.css",
+      "bytes": 10015,
+      "sha256": "76e6e6b354975020456d80b49fb2a87e70f263497a96bc412ad624ce4371713c"
+    },
+    {
+      "path": "client/src/styles/components.css",
+      "bytes": 12350,
+      "sha256": "6adaf811a4de4698a1af5bc08d11a50eff44ed1ea7514d63c6a25729d4fa4cc8"
+    },
+    {
+      "path": "client/src/styles/globals.css",
+      "bytes": 1440,
+      "sha256": "0b366adb553bc137a1b5abf9a752a76a12bf3cbcf0072fbe5a6dc986aead37d7"
+    },
+    {
+      "path": "client/src/styles/intelligenceCenter.css",
+      "bytes": 15490,
+      "sha256": "37fd54513bc4ecc0fc82a6ce70c4b907e5528e2c745ed63d77666b09fd897d02"
+    },
+    {
+      "path": "client/src/styles/layouts.css",
+      "bytes": 4485,
+      "sha256": "d84c314a3c0576c5411c559dd21ceaf4f08c3506c2d6fb719c57317c65ac9758"
+    },
+    {
+      "path": "client/src/styles/login.css",
+      "bytes": 10573,
+      "sha256": "3f1c063ba2aaa9848df9a1cd43c574c69fcd7dd66e39dd6c3f2529b1e93ac193"
+    },
+    {
+      "path": "client/src/styles/responsive.css",
+      "bytes": 2340,
+      "sha256": "ce4450d05741e848e9b8469467123ab869469cf73f2fa579909e5536c724b3ff"
+    },
+    {
+      "path": "client/src/styles/tokens.css",
+      "bytes": 5239,
+      "sha256": "6296ec0c3a2515160eb98aff74fac9e6df4290df999a55975b88c9fe3c33b68f"
+    },
+    {
+      "path": "client/src/styles/typography.css",
+      "bytes": 1128,
+      "sha256": "8549e14542185288ea76bbc5015f8ce46c695e706caa701788a1742a2a0aeb2a"
+    },
+    {
+      "path": "client/src/styles/utilities.css",
+      "bytes": 2394,
+      "sha256": "c9951dff7a3f4a598c2d33d50ee115600e73d64ee6e3d362371774762391bb0b"
+    },
+    {
+      "path": "client/src/styles/worker.css",
+      "bytes": 9959,
+      "sha256": "0a297d3b09851d84e16aea62048275cddfac2f9e1c889ca73df8ad1ccca018ee"
+    },
+    {
+      "path": "client/src/styles/workerAIAssistant.css",
+      "bytes": 13340,
+      "sha256": "7b1f0946945317002f7c2a877a094febba301d194fe61c74c181d3e59741ae5c"
+    },
+    {
+      "path": "server/Dockerfile",
+      "bytes": 683,
+      "sha256": "f999dbff780a36e0b972402c3f437c54d21590e6c42e602eab83cedff09062d3"
+    },
+    {
+      "path": "server/config/analytics.js",
+      "bytes": 330,
+      "sha256": "842f926f0d2347a7a7fb45768665687f2dcc9f4c4ab959312dbeee2235f0a927"
+    },
+    {
+      "path": "server/config/decisionSupport.js",
+      "bytes": 409,
+      "sha256": "ba94b8af0159465e7b006b421ea41eb10923d48d0bf4f87cf2ec6868a958d921"
+    },
+    {
+      "path": "server/config/departments.js",
+      "bytes": 342,
+      "sha256": "b6cf7c491520e73d129ae5094308599c00b55451cec84c5245f80922ac0079a2"
+    },
+    {
+      "path": "server/config/geminiConfig.js",
+      "bytes": 4100,
+      "sha256": "1c0ed6567354d06465649abafc0a0db9fe08fc4b68c44de0f0dbcaf7f79c0e9d"
+    },
+    {
+      "path": "server/config/interventionOptimization.js",
+      "bytes": 2953,
+      "sha256": "9ff82d015628eaab63417f52531682eecd05c507d6b068a9f431e2d280c8ffbd"
+    },
+    {
+      "path": "server/config/prediction.js",
+      "bytes": 1197,
+      "sha256": "f193f4b180587fbded895e1fd180613f7c4799648f1777d286189e49d0870853"
+    },
+    {
+      "path": "server/config/reinforcementLearning.js",
+      "bytes": 756,
+      "sha256": "fa1564f12abff0f27818018323650ae8c575104dc25d47ab1eeaea06b67f2be6"
+    },
+    {
+      "path": "server/config/securityHeaders.js",
+      "bytes": 1814,
+      "sha256": "2c379d40aa75f678c4cbd0c45a5bf3d295e72c84151f192784f924106493bd21"
+    },
+    {
+      "path": "server/config/validateEnv.js",
+      "bytes": 7518,
+      "sha256": "667d8f1440b6be2c06af14e0a8ea9d1ce3ff9de8d1976698127b00a9443332d1"
+    },
+    {
+      "path": "server/controllers/adaptiveController.js",
+      "bytes": 12554,
+      "sha256": "939cbdbf7ede5b2398e8f9f15a7ea23b678c57eb0e486340e084cc7a7d0e4a39"
+    },
+    {
+      "path": "server/controllers/adminAnalystController.js",
+      "bytes": 7703,
+      "sha256": "c67452a205500be624d2b822c3d4e369c74b9ceef55ee7e4410211e846feed8b"
+    },
+    {
+      "path": "server/controllers/adminCitizensController.js",
+      "bytes": 13001,
+      "sha256": "6ce321572a497553c2d227fb02bb8f50cc4e16f38cbefa13c634dad09036eda7"
+    },
+    {
+      "path": "server/controllers/adminCommandCenterController.js",
+      "bytes": 25168,
+      "sha256": "91d0aeb7a8ea2806d782a380fb3888178e3c9b8821cb3b33f33837e8e5f943b3"
+    },
+    {
+      "path": "server/controllers/adminLiveMapController.js",
+      "bytes": 11845,
+      "sha256": "35c26db047e8f85cfcb77904c31b0cb6ed920290d5e0e225de150496c1fc277e"
+    },
+    {
+      "path": "server/controllers/adminLiveOperationsController.js",
+      "bytes": 15131,
+      "sha256": "6ab99cdc996e0d1ce9f5f6f3a88860f33176a56d76de49b398853cc54f47af2a"
+    },
+    {
+      "path": "server/controllers/adminNotificationsController.js",
+      "bytes": 10896,
+      "sha256": "3cd28cec78e1c4d657b122110ec32d061204e970b01c80d89ebd119fdffc1511"
+    },
+    {
+      "path": "server/controllers/aiController.js",
+      "bytes": 1134,
+      "sha256": "e621764a5cac0678f9134eb5080330996c23e0d536982c747cb697568f7c9f76"
+    },
+    {
+      "path": "server/controllers/aiGovernanceController.js",
+      "bytes": 9189,
+      "sha256": "8fefe442c31f67c12f55f1bcd9370bee8f8a005f5c89d0b2eb6761c46914f35b"
+    },
+    {
+      "path": "server/controllers/analyticsController.js",
+      "bytes": 6296,
+      "sha256": "146200fe4c18df637352d3df60557565c3549a30e2747453442a7fdd26d19a33"
+    },
+    {
+      "path": "server/controllers/citizenAssistantController.js",
+      "bytes": 7326,
+      "sha256": "22e6d1e1fc780b60f09433af38976866793e567287a82904292db9058bca2a3d"
+    },
+    {
+      "path": "server/controllers/dashboardController.js",
+      "bytes": 8623,
+      "sha256": "9030b3bddfb7be40183fe56bbc8c51c92fc3521292a2d0f72981a14f1e1b009e"
+    },
+    {
+      "path": "server/controllers/datasetImportController.js",
+      "bytes": 13714,
+      "sha256": "ea41da7cf81747b4d3182464e75a5b3f804abbadf315891e60335adf6277c2a3"
+    },
+    {
+      "path": "server/controllers/decisionSupportController.js",
+      "bytes": 5347,
+      "sha256": "0f37296daa6cc759c4e710ed288be2e37d7f38c2089a9b8754617c5edbb84854"
+    },
+    {
+      "path": "server/controllers/intelligenceController.js",
+      "bytes": 26440,
+      "sha256": "78b17912991d1def1ee2e5750414cd330a31ec3d5d1bfac1df65ab01093ee37c"
+    },
+    {
+      "path": "server/controllers/interventionController.js",
+      "bytes": 24574,
+      "sha256": "c5f8a6db40b9d949ac52988e0f8ad11a2b47e4295d094edf70cdd0395b9d1c22"
+    },
+    {
+      "path": "server/controllers/issueController.js",
+      "bytes": 45167,
+      "sha256": "136fc304c30c70b2a0b24dc54000aebae672357120240696166f8926415f8a4e"
+    },
+    {
+      "path": "server/controllers/notificationController.js",
+      "bytes": 6910,
+      "sha256": "5a7591ac222f250fa3f51d5db05ffafb2d7a1d26a87ddde919f935248f8c584b"
+    },
+    {
+      "path": "server/controllers/operationsController.js",
+      "bytes": 2040,
+      "sha256": "c59b0b52d61c685a367f0b0da61666a33d5729baa9d54ce11b3c1dd9c5a6181d"
+    },
+    {
+      "path": "server/controllers/predictionController.js",
+      "bytes": 10153,
+      "sha256": "c61a42240a0040b06028c7f727977c64e0e8209d3c1b08efb9f6d93df02294c2"
+    },
+    {
+      "path": "server/controllers/rlController.js",
+      "bytes": 15448,
+      "sha256": "6e49ab335adb87557cf243df300cfc7f20ffa957aeb1192bccd614041a4a2cd7"
+    },
+    {
+      "path": "server/controllers/workerAssistantController.js",
+      "bytes": 15484,
+      "sha256": "21c2a7c7e94e47314e531bb0c81820cf2973b758d5653a2546a2fc8e40a89640"
+    },
+    {
+      "path": "server/controllers/workerController.js",
+      "bytes": 20206,
+      "sha256": "c8f5bf31285d77e65a515a4f50e18f981c2a1d4241dbcedb9f8d26606de54d7c"
+    },
+    {
+      "path": "server/events/eventEmitter.js",
+      "bytes": 1514,
+      "sha256": "f0fdd18852943d1049ef947934da01d06c22855c4cf48bf3e4c0e8a8f1c00478"
+    },
+    {
+      "path": "server/index.js",
+      "bytes": 20128,
+      "sha256": "ced51d5682821631f35c557e77b74619738b85de0a128b411d0cf140b9a920ba"
+    },
+    {
+      "path": "server/middleware/auth.js",
+      "bytes": 2539,
+      "sha256": "14593e7597b496453aa69e061da8e1c648f44f06fff8d23832d1d08c32ea938c"
+    },
+    {
+      "path": "server/middleware/rateLimiters.js",
+      "bytes": 2204,
+      "sha256": "8d8e32adb994961e70d4cb8b0c835d23199fbd8325a8d66a39bc54722f0e3e58"
+    },
+    {
+      "path": "server/middleware/upload.js",
+      "bytes": 828,
+      "sha256": "26b96ae2a823701522b448012fead73a49ec0fd98bbf46409aad49f28da2308b"
+    },
+    {
+      "path": "server/ml/Dockerfile",
+      "bytes": 1232,
+      "sha256": "a3689a2cb6d98dc9641ba6e995ba106174cfb009dd49362def019ac2692f76ec"
+    },
+    {
+      "path": "server/ml/datasetBuilder.js",
+      "bytes": 5363,
+      "sha256": "69e3e211c3805fa4010c69040711819bb37b66540b245c52362d43e3210653bc"
+    },
+    {
+      "path": "server/ml/evaluate.js",
+      "bytes": 1666,
+      "sha256": "e9bad04cc021eb931e49098fbed8db77ccde57fa589efbda5bdf3ed3ab3935ee"
+    },
+    {
+      "path": "server/ml/registry/modelRegistry.json",
+      "bytes": 15195,
+      "sha256": "0f22287ef86562855650f5982cda0ecdeebd6b5a2191afbc85bf350f3a14f595"
+    },
+    {
+      "path": "server/ml/reinforcementLearning/actionEncoder.js",
+      "bytes": 3636,
+      "sha256": "f334ac8d301fbcbd5c31a22bb02c95d334d398e038895ce8656542645b5a6528"
+    },
+    {
+      "path": "server/ml/reinforcementLearning/datasetBuilder.js",
+      "bytes": 3441,
+      "sha256": "ea0fe906566c2cad7b37eab5c5b15ebc04597a6215296208278e52b6677250cc"
+    },
+    {
+      "path": "server/ml/reinforcementLearning/dqn/actionSelector.js",
+      "bytes": 2263,
+      "sha256": "2d4df926fa455151375ed4abbfb08dbe3a7773e276ac4063485534c60b88f698"
+    },
+    {
+      "path": "server/ml/reinforcementLearning/dqn/dqnAgent.js",
+      "bytes": 7605,
+      "sha256": "ba842e1acf37a5b14dd2a8aab1c24c36bc96d95b5b686c88221cd22a1d3c5e98"
+    },
+    {
+      "path": "server/ml/reinforcementLearning/dqn/dqnConfig.js",
+      "bytes": 507,
+      "sha256": "03c312030b31c3ec6c111a4cdb56768215f42e2f64121c9015eea78a5a6b14c6"
+    },
+    {
+      "path": "server/ml/reinforcementLearning/dqn/qNetwork.js",
+      "bytes": 1052,
+      "sha256": "5114c3a5ceacd2de5be88291de9b1eb14121745ffc047d73542601e0fe708828"
+    },
+    {
+      "path": "server/ml/reinforcementLearning/dqn/replayBuffer.js",
+      "bytes": 976,
+      "sha256": "c39eb2c30bff09c623c2832631d63a1881b260d41e154359748023c1b72eda2b"
+    },
+    {
+      "path": "server/ml/reinforcementLearning/stateEncoder.js",
+      "bytes": 2417,
+      "sha256": "22c16c4e565939a3b4d84c22f10b4a84ef1b04b717484760a9ca266eca39e7f5"
+    },
+    {
+      "path": "server/ml/reinforcementLearning/stateSpecification.js",
+      "bytes": 1032,
+      "sha256": "3af2f7131d4c4ae29bff9c8abe6bbf5b8e3a355bea78dbd5daad70631c292390"
+    },
+    {
+      "path": "server/ml/train.js",
+      "bytes": 6025,
+      "sha256": "8bbbbd51f25c7cf7a45bf7d401ea50515d17f576cbb801f0443eb93fa2fcfd46"
+    },
+    {
+      "path": "server/models/AIAuditLog.js",
+      "bytes": 2760,
+      "sha256": "f0265d96bd001ac5d5050c64b9ad5355f94baab7afec0d7088ef9649b4b75aba"
+    },
+    {
+      "path": "server/models/AIIncident.js",
+      "bytes": 2677,
+      "sha256": "7f02e98022cb7fb2fc948fc7907b0109ac81f4c4b5e73d1d40e06c6e5688badc"
+    },
+    {
+      "path": "server/models/AIModelVersion.js",
+      "bytes": 1948,
+      "sha256": "7620556c9dca1806c6c17321ecdf742013064e821c86ec34fe18e8590426f6f7"
+    },
+    {
+      "path": "server/models/AIPromptVersion.js",
+      "bytes": 1735,
+      "sha256": "5aa3b9a3ce33fada57d3c3977772146a326b75cca3eefbe1a70ff22989c6609c"
+    },
+    {
+      "path": "server/models/AIQualityEvent.js",
+      "bytes": 2117,
+      "sha256": "48414e65392a11d4eeaf039c0a6b626aebab729c31a177fff3ad2b9f10a3176d"
+    },
+    {
+      "path": "server/models/AIRequestEvent.js",
+      "bytes": 3937,
+      "sha256": "01bf55b85ff5e3e550b08620fa9d8751c5afbc18ba8a20dabb35e6e4660fb288"
+    },
+    {
+      "path": "server/models/AISecurityEvent.js",
+      "bytes": 2642,
+      "sha256": "adac1e01c959b732c9553d6e4e8b161f55e4aaae6c81d58961d17e2e99901421"
+    },
+    {
+      "path": "server/models/AIUsageRecord.js",
+      "bytes": 2038,
+      "sha256": "5a15824039d9e1916412d6263ea276024fe8b3552a0034325c97dc06932e58f0"
+    },
+    {
+      "path": "server/models/AdaptivePolicy.js",
+      "bytes": 1442,
+      "sha256": "846f2b7a3f73559703c7748125fd8e7cd0ba2e78a2692a79cfcebe49294f818a"
+    },
+    {
+      "path": "server/models/AnalystConversation.js",
+      "bytes": 2308,
+      "sha256": "971d554304a9f80ae276582802fffaabcd154d8e4285a15c222068176a36e868"
+    },
+    {
+      "path": "server/models/Announcement.js",
+      "bytes": 492,
+      "sha256": "7e2da1d88e07206b15fc2df2adfc4df7c764874542723ff01c358a001637093a"
+    },
+    {
+      "path": "server/models/AuditLog.js",
+      "bytes": 849,
+      "sha256": "83347d6f4cf98c8c981dc2137f0feea8312f8043b2e6682cc9a672c84526b08c"
+    },
+    {
+      "path": "server/models/Campaign.js",
+      "bytes": 1136,
+      "sha256": "4fa46d8c5669197dd09b0277a1e171876758054ec4b8ef0c8296df2cd5c677f0"
+    },
+    {
+      "path": "server/models/CitizenAIConversation.js",
+      "bytes": 3278,
+      "sha256": "4e83c4a6f3645ca61fadd42a1a95d6c6f78e8a8e0ef2e13e15b7aa2eb9da384b"
+    },
+    {
+      "path": "server/models/DecisionRecord.js",
+      "bytes": 1847,
+      "sha256": "a700e2a3f6c5bcd0b4b7ae40b0282f296b6c2247226f64c508c078149a9ffc3b"
+    },
+    {
+      "path": "server/models/FAQ.js",
+      "bytes": 494,
+      "sha256": "dfab28883b3e381f89b33c45193d340103fa4dd92e6201ac2aac4d82463a00f1"
+    },
+    {
+      "path": "server/models/InterventionOutcome.js",
+      "bytes": 3408,
+      "sha256": "bf1cf60d98f030f6f0d8aa22e4864749ea9627fae927884536a211c35a6fb0ae"
+    },
+    {
+      "path": "server/models/Issue.js",
+      "bytes": 4661,
+      "sha256": "8c933f73341bd3c18fa05d1b4b9fafe9580da4d8d7edd3307ecd887f3fa805ba"
+    },
+    {
+      "path": "server/models/Notification.js",
+      "bytes": 709,
+      "sha256": "7a469c048fdd066171b50ce50a80fccaf72e24c7bd2a14a3ddec17ce13b138bf"
+    },
+    {
+      "path": "server/models/PublicHistoricalIncident.js",
+      "bytes": 1613,
+      "sha256": "fadc2dae86b820dca1151c9a97bc3d72e3fab5abb5c1750c1b7839668227053e"
+    },
+    {
+      "path": "server/models/RLModel.js",
+      "bytes": 732,
+      "sha256": "f1a13d9fd623a5a159b570617a81bf851699a87718f4d9a94e13c7c7cd0645dd"
+    },
+    {
+      "path": "server/models/RLTrainingRun.js",
+      "bytes": 1295,
+      "sha256": "0f162c9ac8aabdade76321bf6a098c144c2912dc5899e3b4d06e4424cda877bb"
+    },
+    {
+      "path": "server/models/Report.js",
+      "bytes": 754,
+      "sha256": "1f021571ac9297f2c20054676e0606c64555cb68097e50a9183795f4b525f823"
+    },
+    {
+      "path": "server/models/ShadowPredictionLog.js",
+      "bytes": 2176,
+      "sha256": "f8f486fa3ca8390f5ade295d40829e8e8d8eb029088fc01a39b7631058a79242"
+    },
+    {
+      "path": "server/models/SupportTicket.js",
+      "bytes": 1266,
+      "sha256": "66490efd9855a5fd4e56a7d52df65af6a0428f8513c44a5214fb32dd59c21c29"
+    },
+    {
+      "path": "server/models/SystemSettings.js",
+      "bytes": 1524,
+      "sha256": "e33d82e1b5eb29936767a619836d853c732783d86d0018ef847562cc6baa53c4"
+    },
+    {
+      "path": "server/models/User.js",
+      "bytes": 2157,
+      "sha256": "84ae8825dd80e90688823d7b25b0e917761741f63dc250947d9cc9652c1f5276"
+    },
+    {
+      "path": "server/models/WorkerAIConversation.js",
+      "bytes": 4197,
+      "sha256": "9f8c314992ea48bfb1d0b150d01c4f0927b34e851177ae7343e81fcd26c56649"
+    },
+    {
+      "path": "server/package-lock.json",
+      "bytes": 135650,
+      "sha256": "cc3e08ca5a6c4b3348a0b222310de1419929580880088884266be76665062427"
+    },
+    {
+      "path": "server/package.json",
+      "bytes": 1863,
+      "sha256": "33bbfc7385222e8e73e54275e746c2eeb9db262b85dcda2c78462b04c7a19568"
+    },
+    {
+      "path": "server/routes/adaptiveRoutes.js",
+      "bytes": 1392,
+      "sha256": "84219019d182ebe8f012439a729d1a223048a78c4f39869e21a73dd8b4aeb38e"
+    },
+    {
+      "path": "server/routes/admin.js",
+      "bytes": 18595,
+      "sha256": "adaab5949ed131c5c3f09f3439cfd9001b13b509dda1c907501c561487d1b2e4"
+    },
+    {
+      "path": "server/routes/adminAnalyst.js",
+      "bytes": 698,
+      "sha256": "87013f7b860fb2144b53b7c0f3d13a7b9fc71c7ff9763f17f244a0d03b7b372a"
+    },
+    {
+      "path": "server/routes/ai.js",
+      "bytes": 393,
+      "sha256": "b9097062d7e92efc33648052b6c541370095a54dda659c9aae3ed0a5e15728f6"
+    },
+    {
+      "path": "server/routes/aiGovernance.js",
+      "bytes": 1856,
+      "sha256": "a89905d0ba7facfff6e771d49c27803a71c7bf26610a2fde51696ddea7d66238"
+    },
+    {
+      "path": "server/routes/analytics.js",
+      "bytes": 1036,
+      "sha256": "ddd9cf9ac69f01b47d89e2db7082433618dc12b8974163f576dbdfdbf313d414"
+    },
+    {
+      "path": "server/routes/announcements.js",
+      "bytes": 540,
+      "sha256": "54fed7f3c9e0b2681d45d80094d0ee54d4328e9aa4d5d9f3ae0f79579bc39688"
+    },
+    {
+      "path": "server/routes/auth.js",
+      "bytes": 6490,
+      "sha256": "315180746a3704822dc0235470d694fcd34934fb8d4b56563830a32d2c24b8c2"
+    },
+    {
+      "path": "server/routes/citizenAssistant.js",
+      "bytes": 1201,
+      "sha256": "5cadd1e35d693dfa30337f52b5e3eb5b1f51cd606e49cc3b38dfef16f6d327ef"
+    },
+    {
+      "path": "server/routes/dashboard.js",
+      "bytes": 727,
+      "sha256": "5bc4bbe1fea9638261e997c6e6cc0fa3bd46dc632ef9532ec9674eb86f949c3d"
+    },
+    {
+      "path": "server/routes/datasetImport.js",
+      "bytes": 625,
+      "sha256": "248aa9dbdede883c7c8cc325552bcea313c4eb29a02e3b682b38b6438eaa3c24"
+    },
+    {
+      "path": "server/routes/decisionSupport.js",
+      "bytes": 799,
+      "sha256": "778e248e02ceff11240cb21b5006cc05c0b3e752fcd71c515b081e3ffea00827"
+    },
+    {
+      "path": "server/routes/intelligence.js",
+      "bytes": 1391,
+      "sha256": "f6c7e85501e2f824631ed2415e2c41698a1fee091b63dbedfba0d0da489f2a4b"
+    },
+    {
+      "path": "server/routes/interventions.js",
+      "bytes": 1691,
+      "sha256": "e1f3a9443c7e1e6344fad9442e70469e5a64766771827745bb6b5614e9aba5bf"
+    },
+    {
+      "path": "server/routes/issues.js",
+      "bytes": 1975,
+      "sha256": "61b747aa9bd49eff9798acbc58a154c1bd47b85a195f66576c26c21e7963d1c0"
+    },
+    {
+      "path": "server/routes/location.js",
+      "bytes": 1612,
+      "sha256": "d43284636aa7154c09aa483c92df934b4b5f5886a9eed9d0ea8a90bd968f0470"
+    },
+    {
+      "path": "server/routes/notifications.js",
+      "bytes": 960,
+      "sha256": "ff76d7d2a8404164c95075d63bda005e406eac31a281cc946c65d0443416d120"
+    },
+    {
+      "path": "server/routes/operations.js",
+      "bytes": 405,
+      "sha256": "45170b68a4e764d761d38adaafde33a5170f8774cb81a965bcd39e81dc494218"
+    },
+    {
+      "path": "server/routes/predictions.js",
+      "bytes": 1519,
+      "sha256": "23b18a14ac2b69883c3d658b9e7379d58b0b857188bd85ae7d3dc36bb72b725b"
+    },
+    {
+      "path": "server/routes/reinforcementLearning.js",
+      "bytes": 1135,
+      "sha256": "902c3e46794511dbafae14a7f67e5b5db86084c692ba0519eb2af263276fc697"
+    },
+    {
+      "path": "server/routes/support.js",
+      "bytes": 8596,
+      "sha256": "71fb34cd22b712ef427ff796428772cd3889f91b759a824a41ff7ec7393f9309"
+    },
+    {
+      "path": "server/routes/users.js",
+      "bytes": 11483,
+      "sha256": "772b53e39a5260fa1e971c8813cf2373d18ce8adbbd994da152889e373989cfd"
+    },
+    {
+      "path": "server/routes/workerAssistant.js",
+      "bytes": 1500,
+      "sha256": "da53d62e3befbda44f2341c1bab01bb6cf3603536761e89680e35ad464ad8b8f"
+    },
+    {
+      "path": "server/routes/workers.js",
+      "bytes": 1248,
+      "sha256": "47a8f6d4974a10571dad7e8adc361ec865b4f3c7c06f61a6b76693a272725a71"
+    },
+    {
+      "path": "server/services/adaptiveDecisionEngine.js",
+      "bytes": 8714,
+      "sha256": "45afbae8cb04a5af498028487fe09d8f00ba1a12be615354dc5be96efc764e0f"
+    },
+    {
+      "path": "server/services/adaptiveStateService.js",
+      "bytes": 4806,
+      "sha256": "5fc0e9e78fb6401a5fbfc3b202c219d0549829ddaa86aacee05b8ec4dc226393"
+    },
+    {
+      "path": "server/services/aiGovernance/aiAuditService.js",
+      "bytes": 3821,
+      "sha256": "8b11767552642645beb6aa23cbd7f46df81c26036fdd99bb4f2193db4c6c3bdd"
+    },
+    {
+      "path": "server/services/aiGovernance/aiGovernanceService.js",
+      "bytes": 12570,
+      "sha256": "f235f4d2338344277451d5fa521266bd66663a5f55c0c5c1f09e2a3ca81bf0b0"
+    },
+    {
+      "path": "server/services/aiGovernance/aiIncidentService.js",
+      "bytes": 9230,
+      "sha256": "8548d3730dbeacbe107fa4851eb50cdde2de3283a2e179dc5d2d9cb8b2885a71"
+    },
+    {
+      "path": "server/services/aiGovernance/aiModelRegistry.js",
+      "bytes": 6347,
+      "sha256": "a055535ed6752606ebdeb4c1e08b68727136947c1ecb4e9f33c659d1d7aaf812"
+    },
+    {
+      "path": "server/services/aiGovernance/aiPromptRegistry.js",
+      "bytes": 8198,
+      "sha256": "c9c28c5b713c89ea56d55ae5d36802fa013f3d2d82266e60e45e02a5f74382b7"
+    },
+    {
+      "path": "server/services/aiGovernance/aiQualityService.js",
+      "bytes": 4503,
+      "sha256": "462133479c9192c5070e53878aa4bbbbe4fbb774748b21e10878ba15f03e47b5"
+    },
+    {
+      "path": "server/services/aiGovernance/aiRetentionService.js",
+      "bytes": 5176,
+      "sha256": "8c7726dbf773cf38192d5547822dc64344f1ef2f101d37cc30f40abdf0db9ab7"
+    },
+    {
+      "path": "server/services/aiGovernance/aiSecurityService.js",
+      "bytes": 4758,
+      "sha256": "6dd2234db678552b3cbaaa3d6ed8dc929cb86565189f3b2a821a0652adad980b"
+    },
+    {
+      "path": "server/services/aiGovernance/aiTelemetryService.js",
+      "bytes": 5691,
+      "sha256": "8f8b2690116b48f8aa886f9bfbf40c2e070771ff4e6f40be8a9c5bdfbc3fcc51"
+    },
+    {
+      "path": "server/services/aiGovernance/aiUsageService.js",
+      "bytes": 6726,
+      "sha256": "1b2b827b0bb29b6653507520f8bc676a4f38f7175c092857bd3d5fa9f9b3c23f"
+    },
+    {
+      "path": "server/services/aiGovernance/eventSchema.js",
+      "bytes": 5844,
+      "sha256": "b9d62b71235f9e8781193d5ebea1bfb7accca816992dc3439e25c7c6a33b92cb"
+    },
+    {
+      "path": "server/services/aiGovernance/index.js",
+      "bytes": 1274,
+      "sha256": "65612d98d41dd5bd46c379caff2e42f2444c8bdd6e89d3f539fbd983393d6f33"
+    },
+    {
+      "path": "server/services/aiService.js",
+      "bytes": 5846,
+      "sha256": "4ddb8bb255a01bd7b94be63fa69a6122c1f324b64dbbf167c8126854943d5025"
+    },
+    {
+      "path": "server/services/analyticsService.js",
+      "bytes": 3945,
+      "sha256": "224d184bc2075a800cc21e962374409f10e0d33f2b38399d4442c889f7fbec71"
+    },
+    {
+      "path": "server/services/anomalyService.js",
+      "bytes": 3192,
+      "sha256": "fba04418f714b6899d0887381ab1f5e1b7d1fae0aa98bd90526563ec0fb20be6"
+    },
+    {
+      "path": "server/services/auditService.js",
+      "bytes": 2053,
+      "sha256": "0dcf733cbfb5a6a78a079e4ce65a64487d637f5f87d0dc6929c757489fd01d41"
+    },
+    {
+      "path": "server/services/championChallengerService.js",
+      "bytes": 3561,
+      "sha256": "585768bcf3826481269de2d76e29418de014d8ef6c408ea767d355df5b1ee874"
+    },
+    {
+      "path": "server/services/clusteringService.js",
+      "bytes": 5866,
+      "sha256": "fdd59a01cdfd06a6a4eedf42b5a5fe77b9067723a101b913f136b43a59974075"
+    },
+    {
+      "path": "server/services/dqnEvaluationService.js",
+      "bytes": 4777,
+      "sha256": "dc81c05915141f276d086ba504dd8780821e697c36cc6b994f44171c874474b5"
+    },
+    {
+      "path": "server/services/dqnTrainingService.js",
+      "bytes": 6195,
+      "sha256": "bcb2c6541c1cb0d72c47183ec522a4bad937b369739494c17bfe53c786cf102c"
+    },
+    {
+      "path": "server/services/duplicateMatchingEngine.js",
+      "bytes": 24796,
+      "sha256": "8db0853fcc3fed23047069d6435d85fc6b2f06d4d48be9abe87d25e22a3fc009"
+    },
+    {
+      "path": "server/services/duplicateService.js",
+      "bytes": 981,
+      "sha256": "941e05eba76655ac74d8d213c84ed9c31b65494cd9617cad601ab5ef6bf78048"
+    },
+    {
+      "path": "server/services/evidenceService.js",
+      "bytes": 2981,
+      "sha256": "ad9669677f397c37518556f504d44c4e1b3cd76df3185e8a9dfef097ce7ee46f"
+    },
+    {
+      "path": "server/services/featureEngineeringService.js",
+      "bytes": 5924,
+      "sha256": "95d2299267b2055b9ecee2df6a52e79095f985cda3896477bc433f31cf2b999f"
+    },
+    {
+      "path": "server/services/gemini/adminAnalyst.js",
+      "bytes": 52224,
+      "sha256": "eb190bf07cd830fb61ae61a59f2ae3be274ed729b2a412bbb63109f6060efb53"
+    },
+    {
+      "path": "server/services/gemini/citizenAssistant.js",
+      "bytes": 63037,
+      "sha256": "f176cb8c81f77b0d63e8e888105f65fdbde0cde24bd1f62f05df361cb020712c"
+    },
+    {
+      "path": "server/services/gemini/duplicateIntelligence.js",
+      "bytes": 13500,
+      "sha256": "0e407a0044e2f6dda2bf0e4a92a988091875749bcc831cf0954f49bc4d7d03e4"
+    },
+    {
+      "path": "server/services/gemini/geminiClient.js",
+      "bytes": 15259,
+      "sha256": "114509fd3c41f0c197f2700a7b2b9d3c623fa807f280c573fb0345d89245e9e1"
+    },
+    {
+      "path": "server/services/gemini/geminiDiagnostics.js",
+      "bytes": 3426,
+      "sha256": "144420a40f1f5d08d55d2a7ac5d02ddbc4f5f5b495be5bf306aa522a4cdb46c6"
+    },
+    {
+      "path": "server/services/gemini/hotspotIntelligence.js",
+      "bytes": 18937,
+      "sha256": "5b2f32409f94366a915da68b974a8611451ff86436717c50e4eb2104bc900e51"
+    },
+    {
+      "path": "server/services/gemini/issueIntelligence.js",
+      "bytes": 14046,
+      "sha256": "f24589cb1c7ad59a82c5c2cf893598c68f908c7fe40a7073645489fb7bbb484d"
+    },
+    {
+      "path": "server/services/gemini/predictionIntelligence.js",
+      "bytes": 42966,
+      "sha256": "e775d69681b4679d4fadd0700dedb84a6fc3783aafdb33da2f0d176166194bd3"
+    },
+    {
+      "path": "server/services/gemini/prompts/index.js",
+      "bytes": 1609,
+      "sha256": "5d30867aef235259a39cf51da4faf3a319e6f61f569b115e9651b6a43cd14d56"
+    },
+    {
+      "path": "server/services/gemini/responseValidator.js",
+      "bytes": 7502,
+      "sha256": "fe82f95747eef191dffb95c9b0a67b21281724d5c89f6e9da389138717cabb02"
+    },
+    {
+      "path": "server/services/gemini/workerAssistant.js",
+      "bytes": 84524,
+      "sha256": "a96466e8ccbb1aa9f391dd5b45269a84297074618b7a08930b7cdafd54dcd0d2"
+    },
+    {
+      "path": "server/services/hotspotService.js",
+      "bytes": 20855,
+      "sha256": "8a627980f55b9d1a48fa49a4877752d8ef04aa46b1515a655f002c6afa2e0a12"
+    },
+    {
+      "path": "server/services/inferenceTraceService.js",
+      "bytes": 2870,
+      "sha256": "16d7b99599197303d1a77e9d09cd3f084bf3fd322930a74e3ee741decb2504e1"
+    },
+    {
+      "path": "server/services/interventionEvaluationService.js",
+      "bytes": 3236,
+      "sha256": "d3a6f0f7f38ae7dbaa24d7b39e81c17775715ff44ced1af11ff6bbfd6a82d393"
+    },
+    {
+      "path": "server/services/interventionService.js",
+      "bytes": 1160,
+      "sha256": "b7e700f5c7fcca47a68fd7304f3ced06277e9b4a543a3e683e2970a9322fc234"
+    },
+    {
+      "path": "server/services/issueStatusService.js",
+      "bytes": 1027,
+      "sha256": "e3e9ce0b17b0f89cb3e54354fb7624be6992a6d93c957b1a2b8e3994db7cd021"
+    },
+    {
+      "path": "server/services/locationService.js",
+      "bytes": 3881,
+      "sha256": "fb6d49ff1e4fb07e857452aa967698329bbabcbd75fd5ac9fd1154d9b41f342d"
+    },
+    {
+      "path": "server/services/modelRegistryService.js",
+      "bytes": 6148,
+      "sha256": "9057fdd72e11fb5d0a666fdb92fafc1bac5c79efcbf700537ab52989936699cb"
+    },
+    {
+      "path": "server/services/modelRouterService.js",
+      "bytes": 17282,
+      "sha256": "07498a039a7e77294cbda4c80ec2f77508a32fb01d7e8361c41d5dadf5ba42d1"
+    },
+    {
+      "path": "server/services/notificationService.js",
+      "bytes": 815,
+      "sha256": "a302435a6ee936afa1c920449e04b2f45d64a5bbef60c489d4e6cc3b1240c382"
+    },
+    {
+      "path": "server/services/optimizationService.js",
+      "bytes": 7402,
+      "sha256": "7cad34ced3deb0fb808a33e109295a110ac2dc5aafd2d3106658fe5a8eb70a6f"
+    },
+    {
+      "path": "server/services/outputValidatorService.js",
+      "bytes": 4788,
+      "sha256": "c8fa58ffbe792c1266c3e2233915b4ff4634cae30e180a6d1c0656ca281041dc"
+    },
+    {
+      "path": "server/services/predictionExplanationService.js",
+      "bytes": 1566,
+      "sha256": "95ef033c6f28b7babf0104c2515d8bf86d2a8ee1e3659c01e693a2439c0ce5fb"
+    },
+    {
+      "path": "server/services/predictionService.js",
+      "bytes": 3246,
+      "sha256": "42f739411f66dc699cde0e43e4d3cb23df95b0766d50aafd6cb1a2a2122409b5"
+    },
+    {
+      "path": "server/services/priorityService.js",
+      "bytes": 4909,
+      "sha256": "613b7cb9aee64cf8402d31c34669662f6cb89f38aae25782dfd7d71bb3d20b2e"
+    },
+    {
+      "path": "server/services/provenanceService.js",
+      "bytes": 2846,
+      "sha256": "915dbe3dba5a32a104c1b0f4d9727286dd87bcc493afd10930161f133fdd659a"
+    },
+    {
+      "path": "server/services/pythonInferenceClient.js",
+      "bytes": 7595,
+      "sha256": "cd00f57cb92a35ecbfc9cb1ed222a63a679909323b4830cedbc76a797f275c06"
+    },
+    {
+      "path": "server/services/recommendationService.js",
+      "bytes": 1914,
+      "sha256": "d4d664064b6f506808c2b9d8746450d8bc98aa7f1a69cbf5405b290b066b2be5"
+    },
+    {
+      "path": "server/services/reportService.js",
+      "bytes": 648,
+      "sha256": "597075e3a3ab36c2bae404126c40b1d7778e304ebf7234f038f1d756cc234cdf"
+    },
+    {
+      "path": "server/services/rlDataQualityService.js",
+      "bytes": 8475,
+      "sha256": "d98733fee0a9a37ac619edd734990557703953a75ab79a4a94162b84431f0b11"
+    },
+    {
+      "path": "server/services/rlDataService.js",
+      "bytes": 602,
+      "sha256": "4723d0ae233606f031e2905b609331e6f81dc4a790a71eb2c7aca811f762b070"
+    },
+    {
+      "path": "server/services/runtimeFeaturePipeline.js",
+      "bytes": 7271,
+      "sha256": "d815c3d5836d0a8e647ff7132e3f707370d5a255422221b5ac6085472fe043d9"
+    },
+    {
+      "path": "server/services/safetyConstraintEngine.js",
+      "bytes": 3592,
+      "sha256": "437aef30b5a5859180268cda72ba89e983e4aebb76a89a76591ca1114a703588"
+    },
+    {
+      "path": "server/services/shadowModeService.js",
+      "bytes": 7094,
+      "sha256": "3e88440455cef1fdeff21ed17bc3409829dd7bea9329001afd64c99a0ac17beb"
+    },
+    {
+      "path": "server/services/simulationService.js",
+      "bytes": 2204,
+      "sha256": "5f76b9d637f27c41c870f73ec3b18fdf91f28894520eca9b168270ee8aae6dee"
+    },
+    {
+      "path": "server/services/slaAnalyticsService.js",
+      "bytes": 2800,
+      "sha256": "c71160ff29f2348b445d115a88f7e403ce12f560a91d0153515e56e17d95e2ee"
+    },
+    {
+      "path": "server/services/slaRiskService.js",
+      "bytes": 1908,
+      "sha256": "2b10f2bd119694eea55995914d87eab3cf033b490bebbf53b9442d739b497a75"
+    },
+    {
+      "path": "server/services/slaService.js",
+      "bytes": 1049,
+      "sha256": "860080bbb9e94d1b88bc4f0c7a16bab309b8d87f4aad9d31f79f8865ebb961d4"
+    },
+    {
+      "path": "server/services/weatherService.js",
+      "bytes": 5002,
+      "sha256": "a0921800669adb17c01d64fe3e59d9fe8a4278c79df6248d440051a3d2315044"
+    },
+    {
+      "path": "server/services/workloadService.js",
+      "bytes": 2374,
+      "sha256": "59be48fd64d51e35c8fdf3c04a8f6cbd38c1a89d3db3a8dc769af43a8d4f7e0b"
+    }
+  ],
+  "total_files": 298,
+  "total_bytes": 3591369,
+  "relative_require_missing": [],
+  "conditional_or_sensitive_dependencies_excluded": [
+    {
+      "source": "server/index.js",
+      "path": "server/seedDatabase.js",
+      "reason": "development-only branch; default demo accounts excluded from production closure"
+    }
+  ],
+  "candidate_secret_shape_hits": [],
+  "limitations": [
+    "Static literal require traversal is not proof of runtime closure; isolated startup required with same allowlist.",
+    "Model registry metadata included; actual model artifact paths will not resolve on cloud and must remain unavailable.",
+    "Production readiness additionally requires root SPA route fix, secure staging media policy, DB cloud access, deployment user approval and verified provider account.",
+    "Excluded old uncommitted documents and participant consent files, raw datasets, .env files, backups, test fixtures and local models; no upload/publish performed."
+  ],
+  "deployment_only_modified_files": [
+    "server/index.js",
+    "server/controllers/issueController.js",
+    "server/controllers/adminLiveOperationsController.js"
+  ],
+  "deployment_only_change": "GET / passes through existing SPA if CRA build exists; bounded in-memory fields-only multipart parser rejects any file before existing upload storage; /uploads (404) and /api/dataset-import (403) disabled.; Citizen and admin operations forced isDemo:true/provenance SEEDED_DEMO, raw issue body log removed.; password issuance/reset disabled until secure mail integration, request logs omit query strings (which may include SSE auth tokens).",
+  "release_branch_proposal": "m15-academic-staging (not created or pushed; preserve existing history and review before any publication)",
+  "release_blockers": [
+    "Cloud credentials, approved migration and secure restricted cloud connectivity/deployment still require independent evidence; no production claim.",
+    "Public staging must use synthetic explicitly authorized test accounts/fixtures only, never actual participant data."
+  ],
+  "build_command": "npm ci --prefix client && npm run build --prefix client && npm ci --prefix server --omit=dev",
+  "start_command": "cd server && npm start",
+  "build_env": {
+    "CI": "true",
+    "REACT_APP_API_URL": "/api"
+  },
+  "runtime_env_names": [
+    "MONGO_URI",
+    "NODE_ENV",
+    "PORT",
+    "JWT_SECRET",
+    "CORS_ORIGIN",
+    "TRUST_PROXY_HOPS",
+    "SEED_DEMO_DATA",
+    "FORCE_MEMORY_DB",
+    "ALLOW_MEMORY_DB_FALLBACK",
+    "GEMINI_ENABLED",
+    "INTERNAL_ML_SECRET"
+  ],
+  "private_local_snapshot": "C:\\Users\\mannu\\AppData\\Local\\CivicConnect\\M15_Deployment_Snapshot\\20261227_141525",
+  "staging_limitations": [
+    "Text-only complaint/support/worker forms supported where existing backend supports fields-only requests; all photo/evidence/avatar/attachment uploads and public media retrieval disabled. Dataset import disabled even for admins. No genuine participant or operational data permitted.",
+    "Changes apply only to isolated deployment snapshot, not user working tree. No hosted deployment or credentials provisioned.",
+    "Model artifacts deliberately excluded; registry governs shadow mode and productionEligible=false. Python ML/Gemini disabled/unavailable in zero-cost demo.",
+    "Forgot/reset password routes disabled (403) until secure email delivery; registration/login unchanged."
+  ],
+  "candidate_remote_repo_slug": "mannuruadhithya12-crypto/Civic-Issues-Reporting-Portal",
+  "candidate_branch": "m15-academic-staging",
+  "candidate_commit": "a21ca239d85dd959715a9c4f511a1b34ccbd9cfd",
+  "parent_commit": "c84fd37acb84ab8226553a40e80ac63ae7398763",
+  "candidate_tree": "841d462ff3158bf962f499e25a5c830cd8c25c39",
+  "candidate_tree_files_verified": 298,
+  "candidate_source_secret_shape_hits": 0
+}

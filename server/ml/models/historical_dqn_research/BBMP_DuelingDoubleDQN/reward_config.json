@@ -1,0 +1,17 @@
+{
+  "version": "reward-sim-v2",
+  "weights": {
+    "backlog_reduction_benefit": 2.2,
+    "timely_resolution_benefit": 1.6,
+    "recurrence_reduction_benefit": 1.4,
+    "intervention_cost_penalty": 1.15,
+    "delay_penalty": 1.45,
+    "overload_penalty": 1.25,
+    "constraint_violation_penalty": 5.0
+  },
+  "anti_hacking_guarantees": [
+    "Each unit of backlog can only contribute once to backlog_reduction_benefit upon decrement from unresolved queue.",
+    "Finite 12-week budget constrains overuse of expensive actions (cost 4500-12000 vs episode budget 36000).",
+    "Constraint violations (cost > remaining budget or workers > available pool) incur fixed -5.0 penalty and zero capacity effect."
+  ]
+}

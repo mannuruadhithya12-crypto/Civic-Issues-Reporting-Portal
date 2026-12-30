@@ -1,0 +1,989 @@
+{
+  "executedAt": "2026-12-26T11:29:53.834Z",
+  "environment": {
+    "frontend": "http://localhost:3000",
+    "backend": "http://localhost:5000",
+    "browser": "Google Chrome via Playwright"
+  },
+  "walkthroughs": [
+    {
+      "id": "CIT-01",
+      "role": "Citizen",
+      "screenName": "Login",
+      "route": "/login",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Login form rendered"
+    },
+    {
+      "id": "CIT-02",
+      "role": "Citizen",
+      "screenName": "Registration (Role Lock Check)",
+      "route": "/register",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Public registration locked to Citizen role"
+    },
+    {
+      "id": "CIT-03",
+      "role": "Citizen",
+      "screenName": "Citizen Dashboard",
+      "route": "/",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "CIT-04",
+      "role": "Citizen",
+      "screenName": "Report Issue",
+      "route": "/submit",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "CIT-05",
+      "role": "Citizen",
+      "screenName": "My Issues",
+      "route": "/issues",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "CIT-06",
+      "role": "Citizen",
+      "screenName": "Civic Map",
+      "route": "/map",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Leaflet map rendered"
+    },
+    {
+      "id": "CIT-07",
+      "role": "Citizen",
+      "screenName": "Notifications",
+      "route": "/notifications",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "CIT-08",
+      "role": "Citizen",
+      "screenName": "Citizen AI Assistant",
+      "route": "/ai-assistant",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "CIT-09",
+      "role": "Citizen",
+      "screenName": "Profile",
+      "route": "/profile",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "CIT-10",
+      "role": "Citizen",
+      "screenName": "Settings",
+      "route": "/settings",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "CIT-11",
+      "role": "Citizen",
+      "screenName": "Help and Support",
+      "route": "/help",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "ADM-01",
+      "role": "Admin",
+      "screenName": "Command Center",
+      "route": "/admin",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Command Center & Bengaluru Leaflet map mounted"
+    },
+    {
+      "id": "ADM-02",
+      "role": "Admin",
+      "screenName": "Civic Issues & Detail Drawer",
+      "route": "/admin/civic",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Issues table & interaction verified"
+    },
+    {
+      "id": "ADM-03",
+      "role": "Admin",
+      "screenName": "Citizens Directory",
+      "route": "/admin/citizens",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "ADM-04",
+      "role": "Admin",
+      "screenName": "Worker Management",
+      "route": "/admin/workers",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "ADM-05",
+      "role": "Admin",
+      "screenName": "Live Map (Bengaluru)",
+      "route": "/admin/live-map",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "ADM-06",
+      "role": "Admin",
+      "screenName": "Intelligence Center (Overview)",
+      "route": "/admin/intelligence",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "ADM-07",
+      "role": "Admin",
+      "screenName": "Geographic Hotspots Tab",
+      "route": "/admin/intelligence",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Geographic Hotspots tab rendered"
+    },
+    {
+      "id": "ADM-08",
+      "role": "Admin",
+      "screenName": "Predictive Intelligence Tab",
+      "route": "/admin/intelligence",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Predictive Intelligence LOW_CONFIDENCE gated view rendered"
+    },
+    {
+      "id": "ADM-09",
+      "role": "Admin",
+      "screenName": "Intervention Center",
+      "route": "/admin/interventions",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "ADM-10",
+      "role": "Admin",
+      "screenName": "RL Model Center (Data Health & Gate)",
+      "route": "/admin/rl",
+      "status": "PASS",
+      "overflow": false,
+      "details": "INSUFFICIENT_DATA readiness gate shown"
+    },
+    {
+      "id": "ADM-11",
+      "role": "Admin",
+      "screenName": "Adaptive Intelligence & Policy Governance",
+      "route": "/admin/adaptive",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "ADM-12",
+      "role": "Admin",
+      "screenName": "Admin AI Analyst",
+      "route": "/admin/ai-analyst",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "ADM-13",
+      "role": "Admin",
+      "screenName": "Live Operations",
+      "route": "/admin/live",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "ADM-14",
+      "role": "Admin",
+      "screenName": "Admin Notifications",
+      "route": "/admin/notifications",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "ADM-15",
+      "role": "Admin",
+      "screenName": "Reports & Analytics",
+      "route": "/admin/reports",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "ADM-16",
+      "role": "Admin",
+      "screenName": "Settings & RL Floor",
+      "route": "/admin/settings",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Settings RL Safety tab (Floor: 50) verified"
+    },
+    {
+      "id": "DOC-03",
+      "role": "Admin",
+      "screenName": "Masked Configuration (AI Diagnostics)",
+      "route": "/admin/settings",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Masked server-side AI configuration captured cleanly"
+    },
+    {
+      "id": "ADM-17",
+      "role": "Admin",
+      "screenName": "Admin Help & Support",
+      "route": "/admin/help",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Isolated inside AdminLayout sidebar"
+    },
+    {
+      "id": "WRK-01",
+      "role": "Worker",
+      "screenName": "Worker Dashboard",
+      "route": "/worker",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Authentic counts & Rajesh Kumar welcome verified"
+    },
+    {
+      "id": "WRK-02",
+      "role": "Worker",
+      "screenName": "My Tasks",
+      "route": "/worker/tasks",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Lifecycle tabs & zero Due Today on Completed verified"
+    },
+    {
+      "id": "WRK-03",
+      "role": "Worker",
+      "screenName": "Task Map",
+      "route": "/worker/map",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "WRK-04",
+      "role": "Worker",
+      "screenName": "Task Details",
+      "route": "/worker/tasks",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Navigated to /worker/tasks/6b2f9d233e79009839e7e8eb"
+    },
+    {
+      "id": "WRK-05",
+      "role": "Worker",
+      "screenName": "Worker AI Field Assistant",
+      "route": "/worker/assistant",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Composer visible=true, chipsWidth=816"
+    },
+    {
+      "id": "WRK-06",
+      "role": "Worker",
+      "screenName": "Worker Notifications",
+      "route": "/worker/notifications",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Rendered cleanly"
+    },
+    {
+      "id": "WRK-07",
+      "role": "Worker",
+      "screenName": "Worker Profile",
+      "route": "/worker/profile",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Verified RK initials & zero fabricated rating"
+    },
+    {
+      "id": "WRK-08",
+      "role": "Worker",
+      "screenName": "Worker Help & Support",
+      "route": "/worker/help",
+      "status": "PASS",
+      "overflow": false,
+      "details": "Verified support view (no fake 1-800 number)"
+    }
+  ],
+  "responsiveChecks": [
+    {
+      "id": "USB-VIEW-01",
+      "viewport": "1920x1080",
+      "status": "PASS",
+      "routes": [
+        {
+          "route": "/worker/assistant",
+          "viewport": "1920x1080",
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "horizontalOverflow": false,
+          "bodyTextLen": 5017
+        },
+        {
+          "route": "/worker",
+          "viewport": "1920x1080",
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "horizontalOverflow": false,
+          "bodyTextLen": 1822
+        }
+      ]
+    },
+    {
+      "id": "USB-VIEW-02",
+      "viewport": "1440x900",
+      "status": "PASS",
+      "routes": [
+        {
+          "route": "/worker/assistant",
+          "viewport": "1440x900",
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "horizontalOverflow": false,
+          "bodyTextLen": 5017
+        },
+        {
+          "route": "/worker",
+          "viewport": "1440x900",
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "horizontalOverflow": false,
+          "bodyTextLen": 1822
+        }
+      ]
+    },
+    {
+      "id": "USB-VIEW-03",
+      "viewport": "1024x768",
+      "status": "PASS",
+      "routes": [
+        {
+          "route": "/worker/assistant",
+          "viewport": "1024x768",
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "horizontalOverflow": false,
+          "bodyTextLen": 5017
+        },
+        {
+          "route": "/worker",
+          "viewport": "1024x768",
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "horizontalOverflow": false,
+          "bodyTextLen": 1822
+        }
+      ]
+    },
+    {
+      "id": "USB-VIEW-04",
+      "viewport": "768x1024",
+      "status": "PASS",
+      "routes": [
+        {
+          "route": "/worker/assistant",
+          "viewport": "768x1024",
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "horizontalOverflow": false,
+          "bodyTextLen": 855
+        },
+        {
+          "route": "/worker",
+          "viewport": "768x1024",
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "horizontalOverflow": false,
+          "bodyTextLen": 1807
+        }
+      ]
+    },
+    {
+      "id": "USB-VIEW-05",
+      "viewport": "390x844",
+      "status": "PASS",
+      "routes": [
+        {
+          "route": "/worker/assistant",
+          "viewport": "390x844",
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "horizontalOverflow": false,
+          "bodyTextLen": 855
+        },
+        {
+          "route": "/worker",
+          "viewport": "390x844",
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "horizontalOverflow": false,
+          "bodyTextLen": 1807
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "id": "CIT-01",
+      "role": "Citizen",
+      "screenName": "Login",
+      "route": "/login",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Citizen/01_Login.png",
+      "capturedAt": "2026-12-26T11:29:55.849Z"
+    },
+    {
+      "id": "CIT-02",
+      "role": "Citizen",
+      "screenName": "Registration (Role Lock Check)",
+      "route": "/register",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Citizen/02_Register.png",
+      "capturedAt": "2026-12-26T11:29:57.101Z"
+    },
+    {
+      "id": "CIT-03",
+      "role": "Citizen",
+      "screenName": "Citizen Dashboard",
+      "route": "/",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Citizen/03_Citizen_Dashboard.png",
+      "capturedAt": "2026-12-26T11:30:00.687Z"
+    },
+    {
+      "id": "CIT-04",
+      "role": "Citizen",
+      "screenName": "Report Issue",
+      "route": "/submit",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Citizen/04_Report_Issue.png",
+      "capturedAt": "2026-12-26T11:30:02.164Z"
+    },
+    {
+      "id": "CIT-05",
+      "role": "Citizen",
+      "screenName": "My Issues",
+      "route": "/issues",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Citizen/05_My_Issues.png",
+      "capturedAt": "2026-12-26T11:30:03.792Z"
+    },
+    {
+      "id": "CIT-06",
+      "role": "Citizen",
+      "screenName": "Civic Map",
+      "route": "/map",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Citizen/06_Civic_Map.png",
+      "capturedAt": "2026-12-26T11:30:05.778Z"
+    },
+    {
+      "id": "CIT-07",
+      "role": "Citizen",
+      "screenName": "Notifications",
+      "route": "/notifications",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Citizen/07_Notifications.png",
+      "capturedAt": "2026-12-26T11:30:07.233Z"
+    },
+    {
+      "id": "CIT-08",
+      "role": "Citizen",
+      "screenName": "Citizen AI Assistant",
+      "route": "/ai-assistant",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Citizen/08_Citizen_AI_Assistant.png",
+      "capturedAt": "2026-12-26T11:30:08.817Z"
+    },
+    {
+      "id": "CIT-09",
+      "role": "Citizen",
+      "screenName": "Profile",
+      "route": "/profile",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Citizen/09_Profile.png",
+      "capturedAt": "2026-12-26T11:30:10.257Z"
+    },
+    {
+      "id": "CIT-10",
+      "role": "Citizen",
+      "screenName": "Settings",
+      "route": "/settings",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Citizen/10_Settings.png",
+      "capturedAt": "2026-12-26T11:30:11.689Z"
+    },
+    {
+      "id": "CIT-11",
+      "role": "Citizen",
+      "screenName": "Help and Support",
+      "route": "/help",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Citizen/11_Help_Support.png",
+      "capturedAt": "2026-12-26T11:30:13.149Z"
+    },
+    {
+      "id": "ADM-01",
+      "role": "Admin",
+      "screenName": "Command Center",
+      "route": "/admin",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/01_Command_Center.png",
+      "capturedAt": "2026-12-26T11:30:22.214Z"
+    },
+    {
+      "id": "ADM-02",
+      "role": "Admin",
+      "screenName": "Civic Issues & Detail Drawer",
+      "route": "/admin/civic",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/02_Civic_Issues.png",
+      "capturedAt": "2026-12-26T11:30:24.538Z"
+    },
+    {
+      "id": "ADM-03",
+      "role": "Admin",
+      "screenName": "Citizens Directory",
+      "route": "/admin/citizens",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/03_Citizens.png",
+      "capturedAt": "2026-12-26T11:30:26.238Z"
+    },
+    {
+      "id": "ADM-04",
+      "role": "Admin",
+      "screenName": "Worker Management",
+      "route": "/admin/workers",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/04_Workers.png",
+      "capturedAt": "2026-12-26T11:30:27.926Z"
+    },
+    {
+      "id": "ADM-05",
+      "role": "Admin",
+      "screenName": "Live Map (Bengaluru)",
+      "route": "/admin/live-map",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/05_Live_Map.png",
+      "capturedAt": "2026-12-26T11:30:30.219Z"
+    },
+    {
+      "id": "ADM-06",
+      "role": "Admin",
+      "screenName": "Intelligence Center (Overview)",
+      "route": "/admin/intelligence",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/06_Intelligence_Center.png",
+      "capturedAt": "2026-12-26T11:30:32.088Z"
+    },
+    {
+      "id": "ADM-07",
+      "role": "Admin",
+      "screenName": "Geographic Hotspots Tab",
+      "route": "/admin/intelligence",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/07_Geographic_Hotspots.png",
+      "capturedAt": "2026-12-26T11:30:35.411Z"
+    },
+    {
+      "id": "ADM-08",
+      "role": "Admin",
+      "screenName": "Predictive Intelligence Tab",
+      "route": "/admin/intelligence",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/08_Predictive_Intelligence.png",
+      "capturedAt": "2026-12-26T11:30:37.979Z"
+    },
+    {
+      "id": "ADM-09",
+      "role": "Admin",
+      "screenName": "Intervention Center",
+      "route": "/admin/interventions",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/09_Intervention_Center.png",
+      "capturedAt": "2026-12-26T11:30:39.803Z"
+    },
+    {
+      "id": "ADM-10",
+      "role": "Admin",
+      "screenName": "RL Model Center (Data Health & Gate)",
+      "route": "/admin/rl",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/10_RL_Model_Center.png",
+      "capturedAt": "2026-12-26T11:30:41.580Z"
+    },
+    {
+      "id": "ADM-11",
+      "role": "Admin",
+      "screenName": "Adaptive Intelligence & Policy Governance",
+      "route": "/admin/adaptive",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/11_Adaptive_Intelligence.png",
+      "capturedAt": "2026-12-26T11:30:43.351Z"
+    },
+    {
+      "id": "ADM-12",
+      "role": "Admin",
+      "screenName": "Admin AI Analyst",
+      "route": "/admin/ai-analyst",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/12_Admin_AI_Analyst.png",
+      "capturedAt": "2026-12-26T11:30:45.165Z"
+    },
+    {
+      "id": "ADM-13",
+      "role": "Admin",
+      "screenName": "Live Operations",
+      "route": "/admin/live",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/13_Live_Operations.png",
+      "capturedAt": "2026-12-26T11:30:47.186Z"
+    },
+    {
+      "id": "ADM-14",
+      "role": "Admin",
+      "screenName": "Admin Notifications",
+      "route": "/admin/notifications",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/14_Notifications.png",
+      "capturedAt": "2026-12-26T11:30:48.818Z"
+    },
+    {
+      "id": "ADM-15",
+      "role": "Admin",
+      "screenName": "Reports & Analytics",
+      "route": "/admin/reports",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/15_Reports_Analytics.png",
+      "capturedAt": "2026-12-26T11:30:50.442Z"
+    },
+    {
+      "id": "ADM-16",
+      "role": "Admin",
+      "screenName": "Settings & RL Floor",
+      "route": "/admin/settings",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/16_Settings.png",
+      "capturedAt": "2026-12-26T11:30:52.457Z"
+    },
+    {
+      "id": "DOC-03",
+      "role": "Admin",
+      "screenName": "Masked Configuration (AI Diagnostics)",
+      "route": "/admin/settings",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Supporting_Documents/Masked_Configuration.png",
+      "capturedAt": "2026-12-26T11:30:54.488Z"
+    },
+    {
+      "id": "ADM-17",
+      "role": "Admin",
+      "screenName": "Admin Help & Support",
+      "route": "/admin/help",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Admin/17_Help_Support.png",
+      "capturedAt": "2026-12-26T11:30:56.025Z"
+    },
+    {
+      "id": "WRK-01",
+      "role": "Worker",
+      "screenName": "Worker Dashboard",
+      "route": "/worker",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Worker/01_Worker_Dashboard.png",
+      "capturedAt": "2026-12-26T11:30:59.895Z"
+    },
+    {
+      "id": "WRK-02",
+      "role": "Worker",
+      "screenName": "My Tasks",
+      "route": "/worker/tasks",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Worker/02_My_Tasks.png",
+      "capturedAt": "2026-12-26T11:31:02.188Z"
+    },
+    {
+      "id": "WRK-03",
+      "role": "Worker",
+      "screenName": "Task Map",
+      "route": "/worker/map",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Worker/03_Task_Map.png",
+      "capturedAt": "2026-12-26T11:31:04.330Z"
+    },
+    {
+      "id": "WRK-04",
+      "role": "Worker",
+      "screenName": "Task Details",
+      "route": "/worker/tasks",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Worker/04_Task_Details.png",
+      "capturedAt": "2026-12-26T11:31:06.906Z"
+    },
+    {
+      "id": "WRK-05",
+      "role": "Worker",
+      "screenName": "Worker AI Field Assistant",
+      "route": "/worker/assistant",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Worker/05_AI_Assistant.png",
+      "capturedAt": "2026-12-26T11:31:08.678Z"
+    },
+    {
+      "id": "WRK-06",
+      "role": "Worker",
+      "screenName": "Worker Notifications",
+      "route": "/worker/notifications",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Worker/06_Notifications.png",
+      "capturedAt": "2026-12-26T11:31:10.203Z"
+    },
+    {
+      "id": "WRK-07",
+      "role": "Worker",
+      "screenName": "Worker Profile",
+      "route": "/worker/profile",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Worker/07_Profile.png",
+      "capturedAt": "2026-12-26T11:31:11.713Z"
+    },
+    {
+      "id": "WRK-08",
+      "role": "Worker",
+      "screenName": "Worker Help & Support",
+      "route": "/worker/help",
+      "path": "D:/CSP-V2/Civic-Issues-Reporting-Portal/documentation/KARE_Field_Case_Study/Screenshots/Worker/08_Help_Support.png",
+      "capturedAt": "2026-12-26T11:31:13.150Z"
+    },
+    {
+      "id": "WRK-MOB-01",
+      "role": "Worker",
+      "screenName": "Worker AI Assistant (390px Mobile)",
+      "route": "/worker/assistant",
+      "path": "Screenshots/Worker/09_AI_Assistant_Mobile_390px.png",
+      "capturedAt": "2026-12-26T11:31:23.755Z"
+    },
+    {
+      "id": "ADM-MOB-01",
+      "role": "Admin",
+      "screenName": "Admin AI Analyst (390px Mobile)",
+      "route": "/admin/ai-analyst",
+      "path": "Screenshots/Admin/18_Admin_AI_Analyst_Mobile_390px.png",
+      "capturedAt": "2026-12-26T11:31:27.108Z"
+    },
+    {
+      "id": "CIT-MOB-01",
+      "role": "Citizen",
+      "screenName": "Citizen Notifications (390px Mobile)",
+      "route": "/notifications",
+      "path": "Screenshots/Citizen/12_Notifications_Mobile_390px.png",
+      "capturedAt": "2026-12-26T11:31:34.406Z"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "url": "http://localhost:3000/",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/submit",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/issues",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/map",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/notifications",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/profile",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/settings",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/help",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker/tasks",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker/map",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker/tasks",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker/assistant",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker/notifications",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker/profile",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker/help",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker/assistant",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker/assistant",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker/assistant",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker/assistant",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker/assistant",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/worker/assistant",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/notifications",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/notifications",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/notifications",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/notifications",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "url": "http://localhost:3000/notifications",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    }
+  ],
+  "server5xxErrors": [],
+  "adminMobileCheck": {
+    "route": "/admin/ai-analyst",
+    "viewport": "390x844",
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "horizontalOverflow": false,
+    "bodyTextLen": 1119
+  },
+  "citizenNotificationResponsive": [
+    {
+      "route": "/notifications",
+      "viewport": "1920x1080",
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "horizontalOverflow": false,
+      "bodyTextLen": 1964,
+      "markAllVisible": true,
+      "status": "PASS"
+    },
+    {
+      "route": "/notifications",
+      "viewport": "1440x900",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "horizontalOverflow": false,
+      "bodyTextLen": 1964,
+      "markAllVisible": true,
+      "status": "PASS"
+    },
+    {
+      "route": "/notifications",
+      "viewport": "1024x768",
+      "scrollWidth": 1024,
+      "innerWidth": 1024,
+      "horizontalOverflow": false,
+      "bodyTextLen": 1964,
+      "markAllVisible": true,
+      "status": "PASS"
+    },
+    {
+      "route": "/notifications",
+      "viewport": "768x1024",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "horizontalOverflow": false,
+      "bodyTextLen": 1964,
+      "markAllVisible": true,
+      "status": "PASS"
+    },
+    {
+      "route": "/notifications",
+      "viewport": "390x844",
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "horizontalOverflow": false,
+      "bodyTextLen": 1909,
+      "markAllVisible": true,
+      "status": "PASS"
+    }
+  ]
+}
